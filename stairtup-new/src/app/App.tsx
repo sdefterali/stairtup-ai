@@ -41,6 +41,7 @@ const AdminLayout = lazy(() => import('@/admin/super-admin/AdminLayout'))
 const AIBrainsPage = lazy(() => import('@/admin/super-admin/ai-brains/AIBrainsPage'))
 const UsersPage = lazy(() => import('@/admin/super-admin/users/UsersPage'))
 const OnboardingQuestionsPage = lazy(() => import('@/admin/super-admin/onboarding/OnboardingQuestionsPage'))
+const XPConfigPage = lazy(() => import('@/admin/super-admin/xp-config/XPConfigPage'))
 const SettingsPage = lazy(() => import('@/admin/startup-admin/settings/SettingsPage'))
 const MembersPage = lazy(() => import('@/admin/startup-admin/members/MembersPage'))
 
@@ -123,6 +124,7 @@ function AppRoutes() {
               <Route path="ai-brains" element={<AIBrainsPage />} />
               <Route path="users" element={<UsersPage />} />
               <Route path="onboarding" element={<OnboardingQuestionsPage />} />
+              <Route path="xp-config" element={<XPConfigPage />} />
             </Route>
 
             {/* Startup Admin */}

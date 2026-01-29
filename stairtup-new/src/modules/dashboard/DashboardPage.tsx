@@ -14,6 +14,7 @@ import NorthStar from './components/NorthStar'
 import NotificationFeed from './components/NotificationFeed'
 import AIInsights from './components/AIInsights'
 import WelcomeAnalysisModal from './components/WelcomeAnalysisModal'
+import LevelUpAnimation from './components/LevelUpAnimation'
 
 export default function DashboardPage() {
   const activeProject = useProjectStore((s) => s.activeProject)
@@ -93,6 +94,9 @@ export default function DashboardPage() {
 
       {/* Welcome modal */}
       <WelcomeAnalysisModal />
+
+      {/* Level-up & XP animations */}
+      <LevelUpAnimation />
     </div>
   )
 }

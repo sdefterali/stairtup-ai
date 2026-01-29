@@ -6,6 +6,7 @@ import { useProjectStore } from '@/core/store/projectStore'
 import { useOnboardingStore } from './store'
 import { completeOnboarding, runFastInsight, inferCategory } from './api'
 import { getUserProjects } from '@/modules/project/api'
+import { awardOnboardingXP } from '@/modules/progress/progressTracker'
 import { toast } from '@/shared/ui'
 import type { Project } from '@/modules/project/types'
 
@@ -116,6 +117,11 @@ export default function JourneyComplete() {
 
       // Trigger fast insight (non-blocking)
       triggerFastInsight(projectId)
+
+      // Award onboarding XP (non-blocking)
+      awardOnboardingXP(projectId, firebaseUser.uid).catch((err) =>
+        console.warn('[onboarding] XP award failed:', err)
+      )
 
       // Try to fetch the created project from Firestore
       try {

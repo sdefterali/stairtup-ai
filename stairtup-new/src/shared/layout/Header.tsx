@@ -96,16 +96,6 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-3">
-        {/* Spark AI */}
-        <button
-          onClick={() => navigate('/mentor')}
-          className="relative w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-lg hover:shadow-xl"
-          title="Spark AI"
-        >
-          <i className="fas fa-brain text-white"></i>
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white dark:border-[#0f1117] animate-pulse"></span>
-        </button>
-
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
@@ -117,13 +107,6 @@ export default function Header() {
           ) : (
             <i className="fas fa-moon text-gray-600"></i>
           )}
-        </button>
-
-        {/* Filter Dropdown */}
-        <button className="hidden sm:flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1a1d2e] transition-colors">
-          <i className="fas fa-calendar text-sm"></i>
-          <span className="text-sm">Last month</span>
-          <i className="fas fa-chevron-down text-xs"></i>
         </button>
 
         {/* Notifications */}
@@ -181,6 +164,16 @@ export default function Header() {
             </div>
           )}
         </div>
+
+        {/* Spark AI */}
+        <button
+          onClick={() => navigate('/mentor')}
+          className="relative w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 shadow-lg hover:shadow-xl"
+          title="Spark AI"
+        >
+          <i className="fas fa-brain text-white"></i>
+          <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white dark:border-[#0f1117] animate-pulse"></span>
+        </button>
       </div>
     </header>
   )
