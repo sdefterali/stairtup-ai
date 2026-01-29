@@ -17,13 +17,13 @@ interface ProgressState {
   overallProgress: number
   moduleProgress: Record<string, number>
   isAnimatingLevelUp: boolean
-  animationProgress: number
+  animatedXP: number
 
   setProgress: (data: Partial<ProgressState>) => void
   addXP: (amount: number) => void
   addBadge: (badge: BadgeDefinition) => void
   startLevelUpAnimation: () => void
-  updateAnimationProgress: (progress: number) => void
+  updateAnimatedXP: (xp: number) => void
   endLevelUpAnimation: () => void
   reset: () => void
 }
@@ -39,7 +39,7 @@ export const useProgressStore = create<ProgressState>((set) => ({
   overallProgress: 0,
   moduleProgress: {},
   isAnimatingLevelUp: false,
-  animationProgress: 0,
+  animatedXP: 0,
 
   setProgress: (data) => set((s) => ({ ...s, ...data })),
   addXP: (amount) =>
@@ -50,11 +50,11 @@ export const useProgressStore = create<ProgressState>((set) => ({
       totalXP: s.totalXP + badge.xpBonus,
     })),
   startLevelUpAnimation: () =>
-    set({ isAnimatingLevelUp: true, animationProgress: 0 }),
-  updateAnimationProgress: (progress) =>
-    set({ animationProgress: progress }),
+    set({ isAnimatingLevelUp: true, animatedXP: 0 }),
+  updateAnimatedXP: (xp) =>
+    set({ animatedXP: xp }),
   endLevelUpAnimation: () =>
-    set({ isAnimatingLevelUp: false, animationProgress: 0 }),
+    set({ isAnimatingLevelUp: false, animatedXP: 0 }),
   reset: () =>
     set({
       totalXP: 0,
@@ -67,6 +67,6 @@ export const useProgressStore = create<ProgressState>((set) => ({
       overallProgress: 0,
       moduleProgress: {},
       isAnimatingLevelUp: false,
-      animationProgress: 0,
+      animatedXP: 0,
     }),
 }))

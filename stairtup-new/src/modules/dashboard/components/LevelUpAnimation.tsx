@@ -12,7 +12,7 @@ interface RewardsData {
 
 export default function LevelUpAnimation() {
   const activeProject = useProjectStore((s) => s.activeProject)
-  const { setProgress, startLevelUpAnimation, updateAnimationProgress, endLevelUpAnimation } = useProgressStore()
+  const { setProgress, startLevelUpAnimation, updateAnimatedXP, endLevelUpAnimation } = useProgressStore()
   const [xpGain, setXPGain] = useState(0)
   const [showXP, setShowXP] = useState(false)
   const [levelUp, setLevelUp] = useState(false)
@@ -41,11 +41,12 @@ export default function LevelUpAnimation() {
     setLevelUp(false)
   }
 
-  const startRingAnimation = (onComplete: () => void) => {
+  const startXPBarAnimation = (targetXP: number, onComplete: () => void) => {
     startLevelUpAnimation()
 
     const duration = 2000 // 2 seconds
     const steps = 100
+    const xpPerStep = targetXP / steps
     const stepDuration = duration / steps
 
     let currentStep = 0
@@ -57,7 +58,7 @@ export default function LevelUpAnimation() {
     animationInterval.current = setInterval(() => {
       currentStep++
       if (currentStep >= steps) {
-        updateAnimationProgress(100)
+        updateAnimatedXP(targetXP)
         clearInterval(animationInterval.current!)
         animationInterval.current = null
         setTimeout(() => {
@@ -65,7 +66,7 @@ export default function LevelUpAnimation() {
           onComplete()
         }, 300) // Small delay at 100% before completing
       } else {
-        updateAnimationProgress(currentStep)
+        updateAnimatedXP(Math.round(currentStep * xpPerStep))
       }
     }, stepDuration)
   }
@@ -107,8 +108,8 @@ export default function LevelUpAnimation() {
               setNewLevel(currentLevel.level)
               setNewLevelName(currentLevel.name)
 
-              // Start ring animation
-              startRingAnimation(() => {
+              // Start XP bar animation (0 → currentXP)
+              startXPBarAnimation(currentXP, () => {
                 // After ring animation completes, update store and show modal
                 setProgress({
                   totalXP: currentXP,
@@ -152,8 +153,8 @@ export default function LevelUpAnimation() {
             setNewLevel(currentLevel.level)
             setNewLevelName(currentLevel.name)
 
-            // Start ring animation
-            startRingAnimation(() => {
+            // Start XP bar animation
+            startXPBarAnimation(currentXP, () => {
               // After ring animation completes, update store and show modal
               setProgress({
                 totalXP: currentXP,

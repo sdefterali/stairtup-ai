@@ -3,30 +3,30 @@ import { useProgressStore } from '@/core/store/progressStore'
 import { getLevelForXP, getXPToNextLevel, getNextLevel } from '@/modules/progress/levelSystem'
 
 export default function ProgressRingWidget() {
-  const { totalXP, overallProgress, isAnimatingLevelUp, animationProgress } = useProgressStore()
-  const currentLevel = getLevelForXP(totalXP)
-  const nextLevel = getNextLevel(currentLevel.level)
-  const { current, needed } = getXPToNextLevel(totalXP)
+  const { totalXP, overallProgress, isAnimatingLevelUp, animatedXP } = useProgressStore()
 
-  // Use animation progress when leveling up, otherwise use overall progress
-  const displayProgress = isAnimatingLevelUp ? animationProgress : overallProgress
+  // Use animated XP during level-up animation, otherwise use actual XP
+  const displayXP = isAnimatingLevelUp ? animatedXP : totalXP
+  const currentLevel = getLevelForXP(displayXP)
+  const nextLevel = getNextLevel(currentLevel.level)
+  const { current, needed } = getXPToNextLevel(displayXP)
 
   return (
     <Card padding="lg" className="flex flex-col items-center text-center">
       <ProgressRing
-        value={displayProgress}
+        value={overallProgress}
         size={160}
         strokeWidth={10}
-        label={isAnimatingLevelUp ? "Leveling Up" : "Overall"}
-        sublabel={isAnimatingLevelUp ? "" : "Progress"}
+        label="Overall"
+        sublabel="Progress"
       />
 
       <div className="mt-6 animate-scale-in animation-delay-200">
-        <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+        <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 transition-all duration-500">
           Level {currentLevel.level} — {currentLevel.name}
         </p>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          {totalXP.toLocaleString()} XP
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 transition-all duration-500">
+          {displayXP.toLocaleString()} XP
         </p>
       </div>
 
