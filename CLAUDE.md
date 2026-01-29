@@ -31,23 +31,61 @@ Stairtup V2.0 is a modular AI-powered startup ecosystem built with React + Fireb
 ### When Making Changes
 1. **Code Change** → Auto-build (`npm run build` for functions, `npm run build` for frontend)
 2. **Functions Change** → Auto-restart emulator if needed
-3. **Emulator Restart** → **MUST** run `npm run seed` to reload demo data (Auth users, projects, etc.)
+3. **Emulator Restart** → Data persistence enabled (auto-imports from `emulator-data/`)
 4. **Config Change** → Verify by reading the updated file
 5. **All Changes** → Test the actual user flow end-to-end
 
-⚠️ **IMPORTANT**: When emulators restart, all data is wiped. Always run `npm run seed` after restart to reload demo users and test data.
+### Firebase Emulator Data Persistence
+
+**✅ CRITICAL: Emulators NOW have data persistence enabled!**
+
+- **Data Location**: `stairtup-new/emulator-data/`
+- **Auto-Import**: On start, emulators load data from `emulator-data/`
+- **Auto-Export**: On exit (Ctrl+C), emulators save data automatically
+- **Never commit**: `emulator-data/` is in `.gitignore`
+
+**Available Scripts:**
+```bash
+# Normal start (WITH persistence - recommended)
+npm run emulators
+# → Imports existing data, exports on exit
+
+# Fresh start (WITHOUT persistence)
+npm run emulators:fresh
+# → Starts clean, no import
+
+# Manual export (save current state)
+npm run emulators:export
+# → Manually save data to emulator-data/
+
+# Seed demo data (first time or after fresh start)
+npm run seed
+# → Creates demo users and projects
+```
 
 ### Common Operations
 ```bash
-# After Functions changes
-npm run build && docker restart stairtup-emulators && sleep 10 && npm run seed
+# After Functions changes (data persists)
+npm run build && docker restart stairtup-emulators && sleep 10
+# No seed needed - data is restored automatically
 
-# After Firestore rules changes
-docker restart stairtup-emulators && sleep 10 && npm run seed
+# After Firestore rules changes (data persists)
+docker restart stairtup-emulators && sleep 10
+# No seed needed - data is restored automatically
 
-# After any breaking change
-npm run build && docker restart stairtup-emulators && sleep 10 && npm run seed
+# Fresh start with demo data
+npm run emulators:fresh
+# Then in another terminal:
+npm run seed
+
+# If data gets corrupted or you want to reset
+rm -rf emulator-data && npm run emulators:fresh && npm run seed
 ```
+
+⚠️ **IMPORTANT**:
+- Always shut down emulators with **Ctrl+C** (not kill/force quit) to save data
+- If using Docker, prefer switching to `npm run emulators` for automatic persistence
+- Back up `emulator-data/` folder periodically for safety
 
 ---
 
