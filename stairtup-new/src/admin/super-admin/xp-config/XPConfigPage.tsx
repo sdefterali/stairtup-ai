@@ -210,7 +210,7 @@ export default function XPConfigPage() {
       <CollapsibleSection
         title="XP Rewards per Action"
         description="Configure how much XP users earn for completing different actions"
-        defaultOpen={true}
+        defaultOpen={false}
         headerActions={
           <Button
             size="sm"
@@ -265,7 +265,7 @@ export default function XPConfigPage() {
       <CollapsibleSection
         title="Streak Multipliers"
         description="Multiply XP rewards based on user's current streak"
-        defaultOpen={true}
+        defaultOpen={false}
       >
         <div className="space-y-3">
           {(Object.keys(config.streakMultipliers) as unknown as Array<keyof XPConfig['streakMultipliers']>).map(

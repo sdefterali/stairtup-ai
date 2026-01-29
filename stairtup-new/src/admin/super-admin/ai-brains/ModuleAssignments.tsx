@@ -27,7 +27,7 @@ export default function ModuleAssignments({ assignments, providers, onChange }: 
     <CollapsibleSection
       title="Module AI Assignments"
       description="Configure which AI provider and model each module uses"
-      defaultOpen={true}
+      defaultOpen={false}
     >
       {providers.length === 0 ? (
         <div className="text-sm text-gray-500 dark:text-gray-400 text-center py-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">

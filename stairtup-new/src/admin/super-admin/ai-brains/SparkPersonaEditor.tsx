@@ -15,7 +15,7 @@ export default function SparkPersonaEditor({ persona, onChange }: Props) {
     <CollapsibleSection
       title="Spark Persona"
       description="Customize the AI mentor's personality and behavior"
-      defaultOpen={true}
+      defaultOpen={false}
     >
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

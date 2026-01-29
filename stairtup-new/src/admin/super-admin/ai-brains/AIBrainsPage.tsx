@@ -158,7 +158,7 @@ export default function AIBrainsPage() {
       <CollapsibleSection
         title="AI Providers"
         description="Configure API keys and enable AI providers"
-        defaultOpen={true}
+        defaultOpen={false}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {providers.map((provider) => (

@@ -23,8 +23,22 @@ export async function callAI(params: AIRequestParams): Promise<AIResponse> {
   const startTime = Date.now()
   const fn = ACTION_MAP[params.action]
 
+  console.log('[callAI] Starting AI request:', {
+    action: params.action,
+    moduleId: params.moduleId,
+    projectId: params.projectId,
+    messagesCount: params.messages.length,
+    context: params.context,
+  })
+
   try {
     const result = await fn(params)
+    console.log('[callAI] AI request successful:', {
+      action: params.action,
+      moduleId: params.moduleId,
+      duration: Date.now() - startTime,
+      contentLength: result.data.content.length,
+    })
     const duration = Date.now() - startTime
 
     // Debug logging (admin only, checked in UI)
@@ -57,6 +71,15 @@ export async function callAI(params: AIRequestParams): Promise<AIResponse> {
     return result.data
   } catch (error) {
     const duration = Date.now() - startTime
+
+    console.error('[callAI] AI request failed:', {
+      action: params.action,
+      moduleId: params.moduleId,
+      projectId: params.projectId,
+      duration,
+      error: error instanceof Error ? error.message : String(error),
+      errorDetails: error,
+    })
 
     // Log error
     if (useAIDebugStore.getState().isEnabled) {

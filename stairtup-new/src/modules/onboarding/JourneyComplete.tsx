@@ -68,6 +68,7 @@ export default function JourneyComplete() {
   }
 
   async function triggerFastInsight(projectId: string) {
+    console.log('[JourneyComplete] triggerFastInsight called for project:', projectId)
     const coreProfileData = {
       problem: answers.problem as string,
       solution: answers.solution as string,
@@ -79,12 +80,20 @@ export default function JourneyComplete() {
         targetAudience: answers.audience as string,
       }),
     }
+    console.log('[JourneyComplete] Core profile data prepared:', coreProfileData)
 
     try {
+      console.log('[JourneyComplete] Calling runFastInsight...')
       await runFastInsight(projectId, coreProfileData)
+      console.log('[JourneyComplete] runFastInsight completed successfully')
       // Success toast handled by overview widget via real-time listener
     } catch (error) {
-      console.error('[onboarding] Fast insight error:', error)
+      console.error('[JourneyComplete] Fast insight error:', error)
+      console.error('[JourneyComplete] Error details:', {
+        message: error instanceof Error ? error.message : String(error),
+        type: typeof error,
+        fullError: error,
+      })
       // Silent failure - user can run deep analysis later
     }
   }

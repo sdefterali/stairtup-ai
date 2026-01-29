@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { loadOnboardingQuestions, saveOnboardingQuestions } from '@/modules/onboarding/api'
-import { Button, toast } from '@/shared/ui'
+import { Button, toast, CollapsibleSection } from '@/shared/ui'
 import type { OnboardingQuestion } from '@/modules/onboarding/types'
 import SortableQuestionRow from './SortableQuestionRow'
 import QuestionEditor from './QuestionEditor'
@@ -108,60 +108,73 @@ export default function OnboardingQuestionsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Onboarding Questions
-          </h2>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Onboarding Configuration
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Configure the wizard questions new users see when creating a project.
+            Configure the wizard questions new users see when creating a project
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Button variant="secondary" onClick={handleAdd}>
-            + Add Question
-          </Button>
-          <Button onClick={handleSaveConfig} loading={saving}>
-            Save Configuration
-          </Button>
-        </div>
+        <Button onClick={handleSaveConfig} loading={saving}>
+          Save Configuration
+        </Button>
       </div>
 
       {/* Question list */}
-      <div className="bg-white dark:bg-[var(--color-dark-card)] rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-        {/* Header */}
-        <div className="grid grid-cols-[40px_1fr_100px_80px_120px_80px] gap-2 px-4 py-2.5 bg-gray-50 dark:bg-[var(--color-dark-card)]/50 border-b border-gray-200 dark:border-gray-800 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-          <span>#</span>
-          <span>Title</span>
-          <span>Type</span>
-          <span>Required</span>
-          <span>Maps To</span>
-          <span>Actions</span>
-        </div>
-
-        {/* Sortable rows */}
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={questions.map((q) => q.id)} strategy={verticalListSortingStrategy}>
-            {questions.map((q, i) => (
-              <SortableQuestionRow
-                key={q.id}
-                question={q}
-                index={i}
-                typeColor={TYPE_COLORS[q.type] ?? 'default'}
-                deleteConfirm={deleteConfirm}
-                onEdit={() => handleEdit(q)}
-                onDeleteRequest={() => setDeleteConfirm(q.id)}
-                onDeleteConfirm={() => handleDelete(q.id)}
-                onDeleteCancel={() => setDeleteConfirm(null)}
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
-
-        {questions.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
-            No questions configured. Click "Add Question" to get started.
+      <CollapsibleSection
+        title="Onboarding Questions"
+        description={`${questions.length} question${questions.length !== 1 ? 's' : ''} configured`}
+        defaultOpen={false}
+        headerActions={
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={(e: React.MouseEvent) => {
+              e.stopPropagation()
+              handleAdd()
+            }}
+          >
+            + Add Question
+          </Button>
+        }
+      >
+        <div className="bg-white dark:bg-[var(--color-dark-card)] rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+          {/* Header */}
+          <div className="grid grid-cols-[40px_1fr_100px_80px_120px_80px] gap-2 px-4 py-2.5 bg-gray-50 dark:bg-[var(--color-dark-card)]/50 border-b border-gray-200 dark:border-gray-800 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <span>#</span>
+            <span>Title</span>
+            <span>Type</span>
+            <span>Required</span>
+            <span>Maps To</span>
+            <span>Actions</span>
           </div>
-        )}
-      </div>
+
+          {/* Sortable rows */}
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={questions.map((q) => q.id)} strategy={verticalListSortingStrategy}>
+              {questions.map((q, i) => (
+                <SortableQuestionRow
+                  key={q.id}
+                  question={q}
+                  index={i}
+                  typeColor={TYPE_COLORS[q.type] ?? 'default'}
+                  deleteConfirm={deleteConfirm}
+                  onEdit={() => handleEdit(q)}
+                  onDeleteRequest={() => setDeleteConfirm(q.id)}
+                  onDeleteConfirm={() => handleDelete(q.id)}
+                  onDeleteCancel={() => setDeleteConfirm(null)}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+
+          {questions.length === 0 && (
+            <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+              No questions configured. Click "Add Question" to get started.
+            </div>
+          )}
+        </div>
+      </CollapsibleSection>
 
       {/* Editor modal */}
       <QuestionEditor

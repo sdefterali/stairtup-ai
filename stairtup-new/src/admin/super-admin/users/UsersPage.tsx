@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { queryCollection } from '@/core/firebase/firestore'
 import { orderBy } from 'firebase/firestore'
-import { Input } from '@/shared/ui'
+import { Input, CollapsibleSection } from '@/shared/ui'
 import type { UserProfile } from '@/core/store/authStore'
 import UserTable from './UserTable'
 import UserDetailPanel from './UserDetailPanel'
@@ -47,11 +47,17 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {/* Header with Search */}
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-          Users ({users.length})
-        </h2>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            User Management
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            Manage user accounts and permissions ({users.length} total)
+          </p>
+        </div>
         <div className="w-64">
           <Input
             placeholder="Search users..."
@@ -61,25 +67,32 @@ export default function UsersPage() {
         </div>
       </div>
 
-      <div className="flex gap-6">
-        <div className={selectedUser ? 'flex-1 min-w-0' : 'w-full'}>
-          <UserTable
-            users={filtered}
-            selectedId={selectedUser?.id || null}
-            onSelect={setSelectedUser}
-          />
-        </div>
-
-        {selectedUser && (
-          <div className="w-80 flex-shrink-0">
-            <UserDetailPanel
-              user={selectedUser}
-              onClose={() => setSelectedUser(null)}
-              onUpdated={handleUserUpdated}
+      {/* User Table */}
+      <CollapsibleSection
+        title="Users"
+        description={`${filtered.length} user${filtered.length !== 1 ? 's' : ''} ${search ? 'matching search' : ''}`}
+        defaultOpen={false}
+      >
+        <div className="flex gap-6">
+          <div className={selectedUser ? 'flex-1 min-w-0' : 'w-full'}>
+            <UserTable
+              users={filtered}
+              selectedId={selectedUser?.id || null}
+              onSelect={setSelectedUser}
             />
           </div>
-        )}
-      </div>
+
+          {selectedUser && (
+            <div className="w-80 flex-shrink-0">
+              <UserDetailPanel
+                user={selectedUser}
+                onClose={() => setSelectedUser(null)}
+                onUpdated={handleUserUpdated}
+              />
+            </div>
+          )}
+        </div>
+      </CollapsibleSection>
     </div>
   )
 }

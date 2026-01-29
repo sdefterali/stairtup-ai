@@ -386,11 +386,15 @@ export async function runFastInsight(
 - Be honest but constructive`
 
   try {
+    console.log('[runFastInsight] Starting AI analysis for project:', projectId)
+    console.log('[runFastInsight] Core profile data:', coreProfileData)
+
     const response = await analyze(projectId, 'fast-insight', prompt, {
       responseFormat: 'json',
       maxTokens: 300,
     })
 
+    console.log('[runFastInsight] AI response received:', response)
     const parsed = JSON.parse(response.content)
     const insight: FastInsight = {
       score: typeof parsed.score === 'number' ? Math.min(100, Math.max(0, parsed.score)) : 50,
@@ -405,7 +409,12 @@ export async function runFastInsight(
 
     return insight
   } catch (error) {
-    console.error('[onboarding] Fast insight failed:', error)
+    console.error('[runFastInsight] Fast insight failed:', error)
+    console.error('[runFastInsight] Error details:', {
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      fullError: error,
+    })
     // Return fallback insight
     const fallback: FastInsight = {
       score: 50,
