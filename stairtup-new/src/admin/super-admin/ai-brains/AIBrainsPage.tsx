@@ -115,14 +115,13 @@ export default function AIBrainsPage() {
         providers: sanitizedProviders,
         assignments,
         sparkPersona,
-        updatedAt: serverTimestamp(),
       })
       // Save API keys separately for security
       const keys: Record<string, string> = {}
       for (const p of providers) {
         if (p.apiKey) keys[p.id] = p.apiKey
       }
-      await setDocument('config', 'ai-keys', { ...keys, updatedAt: serverTimestamp() })
+      await setDocument('config', 'ai-keys', keys)
       toast.success('AI configuration saved!')
     } catch (err) {
       console.error('[ai-brains] Save failed:', err)

@@ -16,10 +16,15 @@ interface ProgressState {
   lastActiveDate: string
   overallProgress: number
   moduleProgress: Record<string, number>
+  isAnimatingLevelUp: boolean
+  animationProgress: number
 
   setProgress: (data: Partial<ProgressState>) => void
   addXP: (amount: number) => void
   addBadge: (badge: BadgeDefinition) => void
+  startLevelUpAnimation: () => void
+  updateAnimationProgress: (progress: number) => void
+  endLevelUpAnimation: () => void
   reset: () => void
 }
 
@@ -33,6 +38,8 @@ export const useProgressStore = create<ProgressState>((set) => ({
   lastActiveDate: '',
   overallProgress: 0,
   moduleProgress: {},
+  isAnimatingLevelUp: false,
+  animationProgress: 0,
 
   setProgress: (data) => set((s) => ({ ...s, ...data })),
   addXP: (amount) =>
@@ -42,6 +49,12 @@ export const useProgressStore = create<ProgressState>((set) => ({
       badges: [...s.badges, { id: badge.id, earnedAt: new Date().toISOString() }],
       totalXP: s.totalXP + badge.xpBonus,
     })),
+  startLevelUpAnimation: () =>
+    set({ isAnimatingLevelUp: true, animationProgress: 0 }),
+  updateAnimationProgress: (progress) =>
+    set({ animationProgress: progress }),
+  endLevelUpAnimation: () =>
+    set({ isAnimatingLevelUp: false, animationProgress: 0 }),
   reset: () =>
     set({
       totalXP: 0,
@@ -53,5 +66,7 @@ export const useProgressStore = create<ProgressState>((set) => ({
       lastActiveDate: '',
       overallProgress: 0,
       moduleProgress: {},
+      isAnimatingLevelUp: false,
+      animationProgress: 0,
     }),
 }))

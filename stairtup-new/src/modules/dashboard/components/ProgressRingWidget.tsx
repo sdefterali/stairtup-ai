@@ -3,19 +3,22 @@ import { useProgressStore } from '@/core/store/progressStore'
 import { getLevelForXP, getXPToNextLevel, getNextLevel } from '@/modules/progress/levelSystem'
 
 export default function ProgressRingWidget() {
-  const { totalXP, overallProgress } = useProgressStore()
+  const { totalXP, overallProgress, isAnimatingLevelUp, animationProgress } = useProgressStore()
   const currentLevel = getLevelForXP(totalXP)
   const nextLevel = getNextLevel(currentLevel.level)
   const { current, needed } = getXPToNextLevel(totalXP)
 
+  // Use animation progress when leveling up, otherwise use overall progress
+  const displayProgress = isAnimatingLevelUp ? animationProgress : overallProgress
+
   return (
     <Card padding="lg" className="flex flex-col items-center text-center">
       <ProgressRing
-        value={overallProgress}
+        value={displayProgress}
         size={160}
         strokeWidth={10}
-        label="Overall"
-        sublabel="Progress"
+        label={isAnimatingLevelUp ? "Leveling Up" : "Overall"}
+        sublabel={isAnimatingLevelUp ? "" : "Progress"}
       />
 
       <div className="mt-6 animate-scale-in animation-delay-200">

@@ -12,17 +12,15 @@ interface RewardsData {
 
 export default function LevelUpAnimation() {
   const activeProject = useProjectStore((s) => s.activeProject)
-  const { setProgress } = useProgressStore()
+  const { setProgress, startLevelUpAnimation, updateAnimationProgress, endLevelUpAnimation } = useProgressStore()
   const [xpGain, setXPGain] = useState(0)
   const [showXP, setShowXP] = useState(false)
-  const [showCounter, setShowCounter] = useState(false)
-  const [counterValue, setCounterValue] = useState(0)
   const [levelUp, setLevelUp] = useState(false)
   const [newLevel, setNewLevel] = useState(0)
   const [newLevelName, setNewLevelName] = useState('')
   const previousXP = useRef<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const counterInterval = useRef<NodeJS.Timeout | null>(null)
+  const animationInterval = useRef<NodeJS.Timeout | null>(null)
 
   // Check if we've shown the level-up for this project's current level
   const getStorageKey = (projectId: string, level: number) =>
@@ -43,31 +41,31 @@ export default function LevelUpAnimation() {
     setLevelUp(false)
   }
 
-  const startCounterAnimation = (targetXP: number, onComplete: () => void) => {
-    setShowCounter(true)
-    setCounterValue(0)
+  const startRingAnimation = (onComplete: () => void) => {
+    startLevelUpAnimation()
 
     const duration = 2000 // 2 seconds
     const steps = 100
-    const increment = targetXP / steps
     const stepDuration = duration / steps
 
     let currentStep = 0
 
-    if (counterInterval.current) {
-      clearInterval(counterInterval.current)
+    if (animationInterval.current) {
+      clearInterval(animationInterval.current)
     }
 
-    counterInterval.current = setInterval(() => {
+    animationInterval.current = setInterval(() => {
       currentStep++
       if (currentStep >= steps) {
-        setCounterValue(targetXP)
-        setShowCounter(false)
-        clearInterval(counterInterval.current!)
-        counterInterval.current = null
-        onComplete()
+        updateAnimationProgress(100)
+        clearInterval(animationInterval.current!)
+        animationInterval.current = null
+        setTimeout(() => {
+          endLevelUpAnimation()
+          onComplete()
+        }, 300) // Small delay at 100% before completing
       } else {
-        setCounterValue(Math.round(currentStep * increment))
+        updateAnimationProgress(currentStep)
       }
     }, stepDuration)
   }
@@ -115,25 +113,23 @@ export default function LevelUpAnimation() {
               setNewLevel(currentLevel.level)
               setNewLevelName(currentLevel.name)
 
-              // Start counter animation
-              startCounterAnimation(currentXP, () => {
-                // After counter completes, update store and show modal
+              // Start ring animation
+              startRingAnimation(() => {
+                // After ring animation completes, update store and show modal
                 setProgress({
                   totalXP: currentXP,
                   level: currentLevel.level,
                   levelName: currentLevel.name,
                 })
 
-                // Show modal after counter animation
-                setTimeout(() => {
-                  setLevelUp(true)
-                  // Play level-up sound
-                  if (audioRef.current) {
-                    audioRef.current.play().catch(() => {
-                      // Audio play failed - user interaction needed
-                    })
-                  }
-                }, 300) // Small delay after counter
+                // Show modal
+                setLevelUp(true)
+                // Play level-up sound
+                if (audioRef.current) {
+                  audioRef.current.play().catch(() => {
+                    // Audio play failed - user interaction needed
+                  })
+                }
               })
             } else {
               // No level-up, just update store
@@ -168,25 +164,23 @@ export default function LevelUpAnimation() {
             setNewLevel(currentLevel.level)
             setNewLevelName(currentLevel.name)
 
-            // Start counter animation
-            startCounterAnimation(gain, () => {
-              // After counter completes, update store and show modal
+            // Start ring animation
+            startRingAnimation(() => {
+              // After ring animation completes, update store and show modal
               setProgress({
                 totalXP: currentXP,
                 level: currentLevel.level,
                 levelName: currentLevel.name,
               })
 
-              // Show modal after counter animation
-              setTimeout(() => {
-                setLevelUp(true)
-                // Play level-up sound
-                if (audioRef.current) {
-                  audioRef.current.play().catch(() => {
-                    // Audio play failed - user interaction needed
-                  })
-                }
-              }, 300) // Small delay after counter
+              // Show modal
+              setLevelUp(true)
+              // Play level-up sound
+              if (audioRef.current) {
+                audioRef.current.play().catch(() => {
+                  // Audio play failed - user interaction needed
+                })
+              }
             })
           } else {
             // No level-up, just update store
@@ -214,8 +208,8 @@ export default function LevelUpAnimation() {
 
     return () => {
       clearInterval(interval)
-      if (counterInterval.current) {
-        clearInterval(counterInterval.current)
+      if (animationInterval.current) {
+        clearInterval(animationInterval.current)
       }
     }
   }, [activeProject, setProgress])
@@ -228,20 +222,6 @@ export default function LevelUpAnimation() {
         src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3"
         preload="auto"
       />
-
-      {/* XP Counter Animation */}
-      {showCounter && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm pointer-events-none">
-          <div className="text-center">
-            <div className="text-8xl font-bold text-white mb-4 animate-pulse">
-              {counterValue} XP
-            </div>
-            <div className="text-2xl text-gray-300">
-              Leveling up...
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Floating XP Gain */}
       {showXP && (
