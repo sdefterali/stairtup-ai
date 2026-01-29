@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getDocument, setDocument } from '@/core/firebase/firestore'
-import { toast, Button } from '@/shared/ui'
+import { toast, Button, CollapsibleSection } from '@/shared/ui'
 import ProviderCard from './ProviderCard'
 import ModuleAssignments from './ModuleAssignments'
 import SparkPersonaEditor from './SparkPersonaEditor'
@@ -139,28 +139,46 @@ export default function AIBrainsPage() {
   if (!loaded) return null
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">AI Providers</h2>
-        <Button onClick={save} loading={saving}>Save Configuration</Button>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            AI Brains
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            Configure AI providers and module assignments
+          </p>
+        </div>
+        <Button onClick={save} loading={saving}>
+          Save Configuration
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {providers.map((provider) => (
-          <ProviderCard
-            key={provider.id}
-            provider={provider}
-            onChange={(updates) => updateProvider(provider.id, updates)}
-          />
-        ))}
-      </div>
+      {/* AI Providers */}
+      <CollapsibleSection
+        title="AI Providers"
+        description="Configure API keys and enable AI providers"
+        defaultOpen={true}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {providers.map((provider) => (
+            <ProviderCard
+              key={provider.id}
+              provider={provider}
+              onChange={(updates) => updateProvider(provider.id, updates)}
+            />
+          ))}
+        </div>
+      </CollapsibleSection>
 
+      {/* Module Assignments */}
       <ModuleAssignments
         assignments={assignments}
         providers={providers.filter((p) => p.enabled)}
         onChange={updateAssignment}
       />
 
+      {/* Spark Persona */}
       <SparkPersonaEditor
         persona={sparkPersona}
         onChange={setSparkPersona}

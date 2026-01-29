@@ -1,4 +1,4 @@
-import { Card, Select } from '@/shared/ui'
+import { Card, Select, CollapsibleSection } from '@/shared/ui'
 import type { ProviderConfig, ModuleAIAssignment } from './AIBrainsPage'
 
 interface Props {
@@ -24,16 +24,15 @@ export default function ModuleAssignments({ assignments, providers, onChange }: 
   }
 
   return (
-    <div className="space-y-3">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Module AI Assignments</h2>
-      <p className="text-sm text-gray-500 dark:text-gray-400">Configure which AI provider and model each module uses.</p>
-
+    <CollapsibleSection
+      title="Module AI Assignments"
+      description="Configure which AI provider and model each module uses"
+      defaultOpen={true}
+    >
       {providers.length === 0 ? (
-        <Card padding="md">
-          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
-            Enable at least one AI provider above to configure assignments.
-          </p>
-        </Card>
+        <div className="text-sm text-gray-500 dark:text-gray-400 text-center py-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+          Enable at least one AI provider above to configure assignments.
+        </div>
       ) : (
         <div className="space-y-2">
           {/* Header */}
@@ -76,6 +75,6 @@ export default function ModuleAssignments({ assignments, providers, onChange }: 
           ))}
         </div>
       )}
-    </div>
+    </CollapsibleSection>
   )
 }
