@@ -24,6 +24,107 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [UX-IMPROVEMENTS] XP System, Level-up Animation, Data Persistence
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ux-polish
+**Files Created/Modified:**
+- src/modules/progress/progressTracker.ts (modified - XP tracking, Firestore path fixes)
+- src/modules/progress/levelSystem.ts (modified - XP engine with smart progress)
+- src/modules/dashboard/components/LevelUpAnimation.tsx (modified - animation flow, localStorage persistence)
+- src/modules/dashboard/components/ProgressRingWidget.tsx (modified - XP display engine integration)
+- src/modules/dashboard/components/AIInsights.tsx (modified - text colors)
+- src/shared/layout/Sidebar.tsx (modified - "Dashboard" → "Overview")
+- src/shared/layout/Header.tsx (modified - breadcrumb updates)
+- src/shared/layout/MobileNav.tsx (modified - nav label updates)
+- src/shared/layout/ProjectSelector.tsx (modified - redesign with max 5 projects)
+- src/shared/layout/AIDebugPanel.tsx (modified - dragging when minimized)
+- src/shared/ui/Card.tsx (modified - styling to match test UI)
+- src/core/store/progressStore.ts (modified - animation state for XP bar)
+- firestore.rules (modified - added null checks, meta subcollection)
+- package.json (modified - emulator persistence scripts)
+- CLAUDE.md (modified - data persistence workflow)
+- .gitignore (modified - emulator-data folder)
+
+**Summary:**
+Complete overhaul of XP/Level-up system with animations, Firestore security rules fixes, data persistence, and UI polish.
+
+**Key Features Implemented:**
+1. **XP System & Level-up Animation:**
+   - Fixed Firestore path mismatch (projects/{id}/rewards vs projects/{id})
+   - XP bar animates smoothly from 0 to target over 2 seconds
+   - Level-up modal appears after animation completes
+   - Modal shows once per level (localStorage persistence)
+   - Onboarding awards 150 XP (Level 0 → Level 1 + 50/150 progress)
+   - Coral gradient theme for modal and animations
+
+2. **XP Engine (Smart Progress System):**
+   - Centralized XP logic in levelSystem.ts
+   - `getXPDisplay()` - single function for all XP info
+   - `getXPProgressPercentage()` - minimum 5% progress (bar never empty)
+   - Automatic XP range calculation per level
+   - Clean separation of concerns
+
+3. **UI/UX Improvements:**
+   - "Dashboard" renamed to "Overview" throughout app
+   - Card styling updated to match test UI
+   - ProjectSelector redesigned (max 5 projects, "All Projects" link)
+   - AI Debug Console draggable when minimized
+   - Level-up modal spacing optimized (less white space)
+   - Floating "+XP" notification with coral container background
+
+4. **Firestore Security Rules:**
+   - Fixed PERMISSION_DENIED errors
+   - Added null checks for resource.data
+   - Added /meta subcollection rules
+   - Projects read/write permissions corrected
+
+5. **Data Persistence:**
+   - Firebase emulator auto-import/export setup
+   - Data saved to ./emulator-data folder
+   - Scripts: `npm run emulators` (with persistence), `npm run emulators:fresh` (clean start)
+   - Updated CLAUDE.md with persistence workflow
+   - No more data loss on emulator restart
+
+**Notes:**
+- XP system now production-ready with smooth animations
+- All security rules tested and working
+- Data persistence eliminates need for re-seeding
+- UI consistency achieved across dashboard/overview sections
+- Level progression: 0→100→250→500→1000→2500 XP
+
+---
+
+## [PHASE-1] AI Engine Fixes & Modular Provider System
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ai-engine
+**Related Tasks:** TASK-007, TASK-008, TASK-009, TASK-023
+**Files Created/Modified:**
+- functions/src/ai/engine.ts (modified - context parameter override support)
+- functions/src/ai/chat.ts (modified - error handling with detailed messages)
+- src/modules/onboarding/api.ts (modified - improved Fast Insight prompt, better error handling, module ID changed to 'fast-insight')
+- src/admin/super-admin/ai-brains/AIBrainsPage.tsx (modified - removed duplicate updatedAt, added 'fast-insight' to DEFAULT_ASSIGNMENTS, auto-merge new modules)
+- src/modules/dashboard/components/LevelUpAnimation.tsx (modified - removed all console.log debug statements)
+- functions/seed-emulator.cjs (modified - added 'fast-insight' module assignment)
+- scripts/seed-emulator.cjs (modified - added 'fast-insight' module assignment)
+- scripts/reset-and-seed.sh (created - automated reset and seed script)
+- package.json (modified - added 'reset' script)
+
+**Summary:**
+Fixed critical AI engine issues and implemented modular provider system. (1) **Context Override Fix:** Cloud Function now properly uses context parameters (responseFormat, maxTokens, temperature) passed from frontend instead of ignoring them. (2) **Modular AI Providers:** Separated Fast Insight into its own module ID ('fast-insight') allowing independent provider/model configuration from Idea Forge in SuperAdmin panel. Each module (mentor, fast-insight, idea-forge, market-intel, validation, pivot-lab) can now use different AI providers (OpenAI, Anthropic, Gemini, Groq). (3) **Better Error Handling:** Added try-catch blocks to all Cloud Function endpoints (aiChat, aiAnalyze, aiGenerate, aiSuggest) with detailed error messages instead of generic "internal" errors. (4) **Improved Fast Insight:** Enhanced prompt with YC advisor persona, clearer JSON instructions, score validation (0-100), and fallback insight saved to Firestore on failure. (5) **Auto-merge Assignments:** New module assignments automatically merge with existing config when loading AI Brains panel. (6) **Developer Experience:** Created `npm run reset` command for one-click database reset + auto-seed workflow.
+
+**Notes:**
+- Context override now works: frontend can specify different maxTokens/temperature per call
+- Fast Insight uses module ID 'fast-insight' instead of 'idea-forge' for independent configuration
+- SuperAdmin panel shows 6 modules with individual provider assignments
+- Error messages now include original error details in metadata for debugging
+- Reset script includes 15s wait for emulator startup + auto localStorage clear reminder
+- Console.log statements removed from LevelUpAnimation to clean production logs
+- Seed data updated with fast-insight assignment (default: OpenAI gpt-4o-mini, temp 0.5)
+
+---
+
 ## [UI/UX] Major UI/UX Improvements & Project Management Features
 **Date:** 2026-01-29
 **Status:** completed
