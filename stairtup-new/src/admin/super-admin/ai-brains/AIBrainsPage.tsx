@@ -44,7 +44,8 @@ const DEFAULT_PROVIDERS: ProviderConfig[] = [
 
 const DEFAULT_ASSIGNMENTS: ModuleAIAssignment[] = [
   { moduleId: 'mentor', label: 'Spark Mentor', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.7 },
-  { moduleId: 'idea-forge', label: 'Idea Forge', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
+  { moduleId: 'fast-insight', label: 'Fast Insight (Onboarding)', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
+  { moduleId: 'idea-forge', label: 'Idea Forge (Deep Analysis)', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
   { moduleId: 'market-intel', label: 'Market Intel', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.3 },
   { moduleId: 'validation', label: 'Validation', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
   { moduleId: 'pivot-lab', label: 'Pivot Lab', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.6 },
@@ -77,7 +78,12 @@ export default function AIBrainsPage() {
             })
             setProviders(merged)
           }
-          if (config.assignments?.length) setAssignments(config.assignments)
+          if (config.assignments?.length) {
+            // Merge saved assignments with defaults to include new modules
+            const savedModuleIds = config.assignments.map((a) => a.moduleId)
+            const newModules = DEFAULT_ASSIGNMENTS.filter((da) => !savedModuleIds.includes(da.moduleId))
+            setAssignments([...config.assignments, ...newModules])
+          }
           if (config.sparkPersona) setSparkPersona(config.sparkPersona)
         }
 

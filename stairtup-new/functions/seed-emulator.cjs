@@ -98,6 +98,7 @@ const AI_CONFIG = {
   ],
   assignments: [
     { moduleId: 'mentor', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.7 },
+    { moduleId: 'fast-insight', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
     { moduleId: 'idea-forge', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
     { moduleId: 'market-intel', provider: 'openai', model: 'gpt-4o', temperature: 0.6 },
     { moduleId: 'validation', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },

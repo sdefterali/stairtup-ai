@@ -123,14 +123,19 @@ export async function processAIRequest(
   // Combine: system context + user messages
   const allMessages = [...contextMessages, ...data.messages]
 
+  // Merge context overrides with config (context takes priority)
+  const temperature = (data.context?.temperature as number) ?? config.temperature
+  const maxTokens = (data.context?.maxTokens as number) ?? config.maxTokens
+  const responseFormat = (data.context?.responseFormat as 'text' | 'json') ?? config.responseFormat
+
   // Call AI provider (with optional fallback)
   const provider = await getProviderWithFallback(config.provider, 'groq')
   const response = await provider.chat({
     messages: allMessages,
     model: config.model,
-    temperature: config.temperature,
-    maxTokens: config.maxTokens,
-    responseFormat: config.responseFormat,
+    temperature,
+    maxTokens,
+    responseFormat,
   })
 
   // Store conversation if chat action with conversationId

@@ -365,48 +365,59 @@ export async function runFastInsight(
     category: string
   },
 ): Promise<FastInsight> {
-  const prompt = `Quickly analyze this startup idea and return JSON:
+  const prompt = `You are a YCombinator startup advisor. Analyze this startup idea and provide a quick assessment.
 
-Problem: ${coreProfileData.problem}
-Solution: ${coreProfileData.solution}
-Target Audience: ${coreProfileData.targetAudience}
-Value Prop: ${coreProfileData.valueProp}
+**Startup Idea:**
+- Problem: ${coreProfileData.problem}
+- Solution: ${coreProfileData.solution}
+- Target Audience: ${coreProfileData.targetAudience}
+- Value Proposition: ${coreProfileData.valueProp}
+- Category: ${coreProfileData.category}
 
-Return this exact JSON structure:
+**Task:** Return ONLY a JSON object (no markdown, no explanation) with this exact structure:
 {
-  "score": <0-100>,
-  "observations": ["<observation 1>", "<observation 2>"]
+  "score": <number from 0-100>,
+  "observations": ["observation 1", "observation 2", "observation 3"]
 }
 
-Keep observations concise (max 15 words each).`
+**Guidelines:**
+- Score: 0-30 = weak, 31-60 = promising, 61-100 = strong
+- Observations: 2-3 actionable insights (max 15 words each)
+- Be honest but constructive`
 
   try {
-    const response = await analyze(projectId, 'idea-forge', prompt, {
+    const response = await analyze(projectId, 'fast-insight', prompt, {
       responseFormat: 'json',
-      maxTokens: 200,
+      maxTokens: 300,
     })
 
     const parsed = JSON.parse(response.content)
     const insight: FastInsight = {
-      score: parsed.score || 50,
-      observations: parsed.observations || ['Analysis in progress...'],
+      score: typeof parsed.score === 'number' ? Math.min(100, Math.max(0, parsed.score)) : 50,
+      observations: Array.isArray(parsed.observations) ? parsed.observations.slice(0, 3) : ['Analysis in progress...'],
       analyzedAt: new Date(),
     }
 
     // Save to Firestore
     await setDocument(`projects/${projectId}/modules`, 'idea-forge', {
       fastInsight: insight,
-      updatedAt: serverTimestamp(),
     }, { merge: true })
 
     return insight
   } catch (error) {
-    console.warn('[onboarding] Fast insight failed:', error)
+    console.error('[onboarding] Fast insight failed:', error)
     // Return fallback insight
-    return {
+    const fallback: FastInsight = {
       score: 50,
-      observations: ['Analyzing...', 'Full analysis available in Idea Forge'],
+      observations: ['AI analysis failed', 'Try running Deep Analysis in Idea Forge'],
       analyzedAt: new Date(),
     }
+
+    // Still save fallback to Firestore
+    await setDocument(`projects/${projectId}/modules`, 'idea-forge', {
+      fastInsight: fallback,
+    }, { merge: true }).catch(() => {})
+
+    return fallback
   }
 }
