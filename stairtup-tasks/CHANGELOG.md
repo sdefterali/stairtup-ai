@@ -24,6 +24,61 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [ADMIN-IMPROVEMENTS] Collapsible Sections & XP Action Management
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** admin-polish
+**Files Created/Modified:**
+- src/shared/ui/CollapsibleSection.tsx (created - reusable collapsible section component)
+- src/shared/ui/index.ts (modified - export CollapsibleSection)
+- src/admin/super-admin/xp-config/XPConfigPage.tsx (modified - collapsible sections + add/delete actions)
+- src/admin/super-admin/ai-brains/AIBrainsPage.tsx (modified - collapsible provider section)
+- src/admin/super-admin/ai-brains/ModuleAssignments.tsx (modified - wrapped in CollapsibleSection)
+- src/admin/super-admin/ai-brains/SparkPersonaEditor.tsx (modified - wrapped in CollapsibleSection)
+
+**Summary:**
+Enhanced admin interface with collapsible sections and dynamic XP action management. All admin module sections can now be toggled open/closed for better organization.
+
+**Key Features:**
+- **CollapsibleSection Component**: Reusable wrapper with smooth animations
+  - Toggle sections with arrow icon
+  - Support for header actions (buttons)
+  - Default open/closed state configurable
+  - Animated expand/collapse with CSS transitions
+
+- **XP Config Enhancements**:
+  - Add custom XP actions via modal
+  - Action ID auto-formatted (lowercase, underscores only)
+  - Display labels stored separately in Firestore
+  - Delete custom actions (built-in actions protected)
+  - Visual distinction between default and custom actions
+
+- **Admin UI Improvements**:
+  - AI Providers section collapsible
+  - Module Assignments section collapsible
+  - Spark Persona editor collapsible
+  - XP Actions section collapsible with "Add Action" button in header
+  - Streak Multipliers section collapsible
+  - Example Calculations section default closed
+
+**Firestore Structure**:
+```
+/config/xp-system
+  xpTable: { action_id: xp_amount, ... }
+  streakMultipliers: { 3: 1.1, 7: 1.2, 14: 1.3, 30: 1.5 }
+
+/config/xp-action-labels
+  action_id: "Human-readable label"
+```
+
+**Notes:**
+- Built-in XP actions cannot be deleted (no delete button shown)
+- Custom actions can be removed with confirmation
+- All sections animate smoothly when toggled
+- Header actions work correctly even in collapsed state
+
+---
+
 ## [UX-IMPROVEMENTS] Remove Onboarding Welcome Screen
 **Date:** 2026-01-29
 **Status:** completed
