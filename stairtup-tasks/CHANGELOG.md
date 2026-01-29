@@ -24,6 +24,30 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [UX-IMPROVEMENTS] Remove Onboarding Welcome Screen
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ux-polish
+**Files Created/Modified:**
+- src/modules/onboarding/store.ts (modified - changed initial phase from 'welcome' to 'questions')
+- src/modules/onboarding/OnboardingWizard.tsx (modified - removed WelcomeScreen import and render)
+
+**Summary:**
+Removed the "create new" welcome screen from onboarding flow. Onboarding now starts directly with question 1 instead of showing an initial welcome/create screen.
+
+**Key Changes:**
+- Changed `initialState.phase` from 'welcome' to 'questions' in store.ts
+- Updated `prevStep()` to stay on first question instead of going back to welcome phase
+- Removed WelcomeScreen component import and conditional render
+- Users now see question 1 immediately when they visit /onboarding
+
+**Notes:**
+- The WizardPhase type still includes 'welcome' for backward compatibility
+- The WelcomeScreen.tsx file still exists but is no longer used
+- This provides a more direct onboarding experience as requested by user
+
+---
+
 ## [UX-IMPROVEMENTS] XP System, Level-up Animation, Data Persistence
 **Date:** 2026-01-29
 **Status:** completed
