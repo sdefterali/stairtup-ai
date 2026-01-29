@@ -68,6 +68,7 @@ const OnboardingQuestionsPage = lazy(() => import('@/admin/super-admin/onboardin
 const XPConfigPage = lazy(() => import('@/admin/super-admin/xp-config/XPConfigPage'))
 const SettingsPage = lazy(() => import('@/admin/startup-admin/settings/SettingsPage'))
 const MembersPage = lazy(() => import('@/admin/startup-admin/members/MembersPage'))
+const MenuSettings = lazy(() => import('@/modules/settings/MenuSettings'))
 
 // Placeholder for locked modules
 function LockedPlaceholder() {
@@ -181,6 +182,7 @@ function AppRoutes() {
 
             {/* Startup Admin */}
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/menu" element={<MenuSettings />} />
             <Route path="/settings/members" element={<MembersPage />} />
           </Route>
 

@@ -253,6 +253,11 @@ async function seedData() {
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
+      // Mark onboarding as completed
+      await projectRef.collection('meta').doc('onboarding').set({
+        completedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
       console.log(`  ✓ ${project1.name} (${founderUser.email})`);
     }
 
@@ -288,6 +293,11 @@ async function seedData() {
         coreProfile: project2.coreProfile,
         status: 'completed',
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      // Mark onboarding as completed
+      await projectRef.collection('meta').doc('onboarding').set({
+        completedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
       console.log(`  ✓ ${project2.name} (${johnUser.email})`);
@@ -327,6 +337,10 @@ async function seedData() {
         status: 'in-progress',
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
+      // Mark onboarding as completed
+      await projectRef3.collection('meta').doc('onboarding').set({
+        completedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
       console.log(`  ✓ ${project3.name} (${adminUser.email})`);
 
       // Project 4: GreenCommute (Marketplace)
@@ -360,6 +374,10 @@ async function seedData() {
         status: 'in-progress',
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
+      // Mark onboarding as completed
+      await projectRef4.collection('meta').doc('onboarding').set({
+        completedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
       console.log(`  ✓ ${project4.name} (${adminUser.email})`);
 
       // Project 5: MentorMatch (E-commerce)
@@ -392,6 +410,10 @@ async function seedData() {
         coreProfile: project5.coreProfile,
         status: 'completed',
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      // Mark onboarding as completed
+      await projectRef5.collection('meta').doc('onboarding').set({
+        completedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
       console.log(`  ✓ ${project5.name} (${adminUser.email})`);
     }

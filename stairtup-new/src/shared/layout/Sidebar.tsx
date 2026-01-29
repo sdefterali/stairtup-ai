@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useProjectStore } from '@/core/store/projectStore'
 import { useAuthStore } from '@/core/store/authStore'
+import { useAuth } from '@/core/auth/useAuth'
 import { updateDocument, getDocument } from '@/core/firebase/firestore'
 
 interface NavItem {
@@ -11,6 +12,7 @@ interface NavItem {
   badge?: number
   badgeColor?: 'gray' | 'coral'
   locked?: boolean
+  adminOnly?: boolean
 }
 
 interface NavSection {
@@ -79,7 +81,9 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'SETTINGS',
     icon: 'fa-cog',
     items: [
-      { label: 'Config', path: '/settings', icon: 'fa-cog' },
+      { label: 'Super Admin', path: '/admin', icon: 'fa-crown', adminOnly: true, badgeColor: 'coral' },
+      { label: 'Configuration', path: '/settings', icon: 'fa-cog' },
+      { label: 'Menu', path: '/settings/menu', icon: 'fa-bars' },
       { label: 'Profile', path: '/settings/profile', icon: 'fa-user' },
       { label: 'Notifications', path: '/settings/notifications', icon: 'fa-bell' },
       { label: 'Integrations', path: '/settings/integrations', icon: 'fa-plug' },
@@ -212,6 +216,7 @@ function ProjectSelectorDropdown({ onClose }: { onClose: () => void }) {
 function NavItem({ item }: { item: NavItem }) {
   const navRef = useRef<HTMLAnchorElement>(null)
   const location = useLocation()
+  const { isSuperAdmin } = useAuth()
 
   // Scroll to active item when route changes
   useEffect(() => {
@@ -222,6 +227,11 @@ function NavItem({ item }: { item: NavItem }) {
       })
     }
   }, [location.pathname, item.path])
+
+  // Hide admin-only items from non-admins
+  if (item.adminOnly && !isSuperAdmin) {
+    return null
+  }
 
   if (item.locked) {
     return (
@@ -245,7 +255,7 @@ function NavItem({ item }: { item: NavItem }) {
         }`
       }
     >
-      <i className={`fas ${item.icon}`}></i>
+      <i className={`fas ${item.icon} ${item.adminOnly ? 'text-yellow-500' : ''}`}></i>
       <span className="flex-1">{item.label}</span>
       {item.badge && (
         <span
