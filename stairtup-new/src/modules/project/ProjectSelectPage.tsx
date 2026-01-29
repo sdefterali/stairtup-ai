@@ -4,15 +4,11 @@ import { useAuthStore } from '@/core/store/authStore'
 import { useProjectStore } from '@/core/store/projectStore'
 import { getUserProjects } from './api'
 import { updateDocument, getDocument } from '@/core/firebase/firestore'
-import { useAuth } from '@/core/auth/useAuth'
-import { Button, Spinner, Avatar } from '@/shared/ui'
-import ProjectCard from './components/ProjectCard'
+import { Button, Spinner } from '@/shared/ui'
 
 export default function ProjectSelectPage() {
   const navigate = useNavigate()
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
-  const userProfile = useAuthStore((s) => s.userProfile)
-  const { signOut } = useAuth()
   const { projects, activeProject, loading, setProjects, setActiveProject, setLoading } =
     useProjectStore()
 
@@ -68,22 +64,22 @@ export default function ProjectSelectPage() {
     navigate('/dashboard/overview')
   }
 
-  const handleDelete = async (projectId: string, e: React.MouseEvent) => {
+  const handleDelete = async (_projectId: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) return
 
     // TODO: Implement delete project API
-    console.log('Delete project:', projectId)
+    console.log('Delete project:', _projectId)
   }
 
-  const handleArchive = async (projectId: string, e: React.MouseEvent) => {
+  const handleArchive = async (_projectId: string, e: React.MouseEvent) => {
     e.stopPropagation()
 
     // TODO: Implement archive project API
-    console.log('Archive project:', projectId)
+    console.log('Archive project:', _projectId)
   }
 
-  const handleSettings = (projectId: string, e: React.MouseEvent) => {
+  const handleSettings = (_projectId: string, e: React.MouseEvent) => {
     e.stopPropagation()
     navigate(`/settings`)
   }

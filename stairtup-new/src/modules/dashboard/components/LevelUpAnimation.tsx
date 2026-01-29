@@ -20,7 +20,7 @@ export default function LevelUpAnimation() {
   const [newLevelName, setNewLevelName] = useState('')
   const previousXP = useRef<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const animationInterval = useRef<NodeJS.Timeout | null>(null)
+  const animationInterval = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Check if we've shown the level-up for this project's current level
   const getStorageKey = (projectId: string, level: number) =>
@@ -91,19 +91,13 @@ export default function LevelUpAnimation() {
         const rewards = rewardsData as RewardsData
         const currentXP = rewards.totalXP || 0
 
-        // First time loading - show animation if user just earned XP
+        // First time loading - initialize and check for level-up
         if (previousXP.current === null) {
           console.log('[LevelUpAnimation] First load, currentXP:', currentXP)
-          previousXP.current = 0 // Start from 0 to show full XP gain
+          previousXP.current = currentXP // Set to current XP (no animation on first load)
 
-          // If user has XP on first load (just completed onboarding), show animation!
+          // Check if we should show level-up modal (but not XP gain animation)
           if (currentXP > 0) {
-            console.log('[LevelUpAnimation] Showing initial animation for XP:', currentXP)
-            const gain = currentXP
-            setXPGain(gain)
-            setShowXP(true)
-
-            // Check for level-up from 0
             const oldLevel = getLevelForXP(0)
             const currentLevel = getLevelForXP(currentXP)
             console.log('[LevelUpAnimation] Level check - old:', oldLevel, 'new:', currentLevel)
@@ -139,12 +133,6 @@ export default function LevelUpAnimation() {
                 levelName: rewards.levelName || 'Dreamer',
               })
             }
-
-            // Hide XP gain after 3 seconds
-            setTimeout(() => setShowXP(false), 3000)
-
-            // Update previousXP for next check
-            previousXP.current = currentXP
           }
           return
         }

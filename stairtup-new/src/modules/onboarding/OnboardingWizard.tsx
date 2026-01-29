@@ -149,7 +149,7 @@ export default function OnboardingWizard() {
     if (projectName && projectName.trim()) {
       setIsSaving(true)
       try {
-        const projectId = await completeOnboarding({
+        await completeOnboarding({
           uid: firebaseUser.uid,
           answers,
           conditionalAnswers,
