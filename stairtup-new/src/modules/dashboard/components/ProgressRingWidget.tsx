@@ -42,7 +42,7 @@ export default function ProgressRingWidget() {
     )
   }
 
-  const { currentXP, neededXP, percentage, currentLevel, nextLevel } = xpDisplay
+  const { percentage, currentLevel, nextLevel } = xpDisplay
 
   return (
     <Card padding="lg" className="flex flex-col items-center text-center">
@@ -63,11 +63,11 @@ export default function ProgressRingWidget() {
         </p>
       </div>
 
-      {nextLevel && neededXP > 0 && (
+      {nextLevel && (
         <div className="mt-4 w-full max-w-[220px]">
           <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-2">
-            <span>{currentXP} XP</span>
-            <span>{neededXP} XP</span>
+            <span>{displayXP} XP</span>
+            <span>{nextLevel.xpRequired} XP</span>
           </div>
           <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
             <div

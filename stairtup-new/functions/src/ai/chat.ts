@@ -33,18 +33,9 @@ export const aiChat = onCall(corsOptions, async (request) => {
 
 export const aiAnalyze = onCall(corsOptions, async (request) => {
   const userId = request.auth?.uid
-  console.log('[aiAnalyze] Request received from user:', userId)
-
   if (!userId) throw new HttpsError('unauthenticated', 'Must be logged in')
 
   const data = request.data as AIRequestData
-  console.log('[aiAnalyze] Request data:', {
-    projectId: data.projectId,
-    moduleId: data.moduleId,
-    messagesCount: data.messages?.length,
-    context: data.context,
-  })
-
   if (!data.projectId || !data.messages?.length) {
     throw new HttpsError('invalid-argument', 'projectId and messages are required')
   }
@@ -52,18 +43,9 @@ export const aiAnalyze = onCall(corsOptions, async (request) => {
   data.action = 'analyze'
 
   try {
-    console.log('[aiAnalyze] Calling processAIRequest...')
-    const result = await processAIRequest(data, userId)
-    console.log('[aiAnalyze] processAIRequest completed successfully')
-    return result
+    return await processAIRequest(data, userId)
   } catch (error) {
-    console.error('[aiAnalyze] Error caught:', error)
-    console.error('[aiAnalyze] Error details:', {
-      message: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : undefined,
-      type: typeof error,
-      name: error instanceof Error ? error.name : undefined,
-    })
+    console.error('[aiAnalyze] Error:', error)
     throw new HttpsError(
       'internal',
       error instanceof Error ? error.message : 'AI analysis failed',
