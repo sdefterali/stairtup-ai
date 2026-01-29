@@ -21,15 +21,24 @@ const NAV_SECTIONS: NavSection[] = [
   {
     title: 'DASHBOARD',
     icon: 'fa-chart-line',
-    items: [{ label: 'Overview', path: '/dashboard/overview', icon: 'fa-home' }],
+    items: [
+      { label: 'Overview', path: '/dashboard/overview', icon: 'fa-home' },
+      { label: 'Classic View', path: '/dashboard/classic', icon: 'fa-th-large' },
+    ],
   },
   {
     title: 'BUILD',
     icon: 'fa-hammer',
     items: [
       { label: 'Idea Forge', path: '/build/idea-forge', icon: 'fa-lightbulb', badge: 3 },
-      { label: 'Growth Engine', path: '/build/growth-engine', icon: 'fa-rocket', locked: true },
       { label: 'Product Roadmap', path: '/build/product-roadmap', icon: 'fa-map', locked: true },
+    ],
+  },
+  {
+    title: 'GROW',
+    icon: 'fa-chart-line',
+    items: [
+      { label: 'Growth Engine', path: '/growth', icon: 'fa-rocket' },
     ],
   },
   {

@@ -309,7 +309,12 @@ export async function completeOnboarding(params: CompleteOnboardingParams): Prom
     completedAt: serverTimestamp(),
   })
 
-  // 5. Set active project on user
+  // 5. Update overall progress to 1% after onboarding
+  await updateDocument('projects', projectId, {
+    'progress.overall': 1,
+  })
+
+  // 6. Set active project on user
   await updateDocument('users', uid, { activeProjectId: projectId })
 
   return projectId

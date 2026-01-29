@@ -60,7 +60,28 @@ npm run emulators:export
 
 # Seed demo data (first time or after fresh start)
 npm run seed
-# → Creates demo users and projects
+# → Creates demo users, projects, and configurations
+# → Requires .env file with OPENAI_API_KEY
+# → Populates: users, projects, AI config, XP system, levels
+```
+
+**⚠️ Seed Script Requirements:**
+- **Location**: `functions/seed-emulator.cjs`
+- **Environment File**: `.env` at root with `OPENAI_API_KEY` (gitignored)
+- **Includes**:
+  - 3 demo users (admin, founder, john)
+  - 2 demo projects (AI Tutoring Platform, TaskFlow)
+  - AI configuration (/config/ai) with provider settings
+  - AI keys (/config/ai-keys) - OpenAI, Anthropic, Gemini, Groq
+  - XP system (/config/xp-system) - 12 XP actions with multipliers
+  - XP action labels (/config/xp-action-labels)
+  - Level system (/config/level-system) - 6 levels (Dreamer→Scaler)
+
+**Demo Accounts:**
+```
+Admin:   admin@stairtup.com / admin123
+Founder: founder@startup.com / founder123
+User:    john@techco.com / john123
 ```
 
 ### Common Operations
@@ -86,6 +107,49 @@ rm -rf emulator-data && npm run emulators:fresh && npm run seed
 - Always shut down emulators with **Ctrl+C** (not kill/force quit) to save data
 - If using Docker, prefer switching to `npm run emulators` for automatic persistence
 - Back up `emulator-data/` folder periodically for safety
+
+### Authentication Persistence
+
+**Firebase Auth "Remember Me" is already implemented!**
+
+- ✅ Login page has "Remember me" checkbox (default: ON)
+- ✅ Browser stores auth token in localStorage
+- ✅ Token remains valid across browser sessions
+
+**Why login is required after emulator reset:**
+
+When you run `npm run emulators:fresh` or delete `emulator-data/`, the Auth emulator clears all user accounts. The browser still has the old auth token, but it becomes invalid because the users no longer exist in the emulator.
+
+**Solution: Use emulator data persistence (already configured)**
+
+```bash
+# ✅ CORRECT: Data persists across restarts
+npm run emulators
+# → Imports from emulator-data/ on start
+# → Exports to emulator-data/ on exit (Ctrl+C)
+# → Auth tokens remain valid
+# → No re-login required
+
+# ❌ WRONG: Clears data every time
+npm run emulators:fresh
+# → Fresh start, no import
+# → Requires re-login after every restart
+```
+
+**First-time setup:**
+```bash
+# 1. Start emulators with persistence
+npm run emulators
+
+# 2. In another terminal, seed demo data
+npm run seed
+
+# 3. Login to the app (with "Remember me" checked)
+
+# 4. Stop emulators with Ctrl+C (data auto-saves)
+
+# 5. Next time: npm run emulators (data restored, no login needed)
+```
 
 ---
 

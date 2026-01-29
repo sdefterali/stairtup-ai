@@ -500,6 +500,22 @@
         "stairtup-new/functions/seed-emulator.cjs"
       ],
       "notes": "BREAKING: Level system now async. LevelManagement.tsx: Full CRUD UI for levels - add/edit/delete with modal, grid display showing level number/name/XP/unlocks, level 0 protected from deletion. levelSystemDynamic.ts: Async level loading functions (loadLevels, getLevelForXPAsync, getXPDisplayAsync) with client-side caching. Falls back to default levels if Firestore unavailable. Cache can be cleared after admin updates. ProgressRingWidget.tsx: Updated to use getXPDisplayAsync, shows loading state while fetching. LevelUpAnimation.tsx: Uses getLevelForXPAsync for level-up detection. XP bar calculation: (currentXP - currentLevelXP) / (nextLevelXP - currentLevelXP) with 5% minimum visibility. Seed script updated to include /config/level-system with 6 default levels. Firestore structure: /config/level-system → { levels: [{ level, name, xpRequired, unlocks }], updatedAt }. Admin can now adjust level progression without code changes. Removed hardcoded '150 XP for level 1' and '50 XP stays on bar' logic - everything now dynamic."
+    },
+    {
+      "id": "TASK-027",
+      "title": "Database Seed with OpenAI API Key Integration",
+      "description": "Configure Firebase Emulator seed script to load OpenAI API key from environment variables. Create .env file for local development with API keys (gitignored). Install and configure dotenv package in functions. Update seed script to properly load all recent additions including level system, XP actions, and AI configuration with real API keys.",
+      "status": "completed",
+      "priority": "medium",
+      "phase": "foundation",
+      "dependencies": ["TASK-002", "TASK-026"],
+      "estimatedFiles": [
+        "stairtup-new/.env",
+        "stairtup-new/.gitignore",
+        "stairtup-new/functions/seed-emulator.cjs",
+        "stairtup-new/functions/package.json"
+      ],
+      "notes": ".env file created at root with OPENAI_API_KEY and other provider keys (gitignored via line 27 in .gitignore). Installed dotenv package in functions/package.json. Updated seed-emulator.cjs to require('dotenv').config({ path: '../.env' }) before loading env vars. Seed script successfully populates: 3 demo users (admin@stairtup.com/admin123, founder@startup.com/founder123, john@techco.com/john123), 2 demo projects (AI Tutoring Platform, TaskFlow), AI configuration at /config/ai with OpenAI key, AI keys at /config/ai-keys, XP system at /config/xp-system (12 XP actions with multipliers), XP action labels at /config/xp-action-labels, Level system at /config/level-system (6 levels: Dreamer→Thinker→Planner→Builder→Launcher→Scaler). Command: npm run seed. All recent additions from TASK-025 and TASK-026 included in seed data. Security: .env file properly gitignored, API keys never committed to repo."
     }
   ]
 }

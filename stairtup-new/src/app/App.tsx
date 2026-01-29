@@ -22,6 +22,7 @@ const OnboardingWizard = lazy(() => import('@/modules/onboarding/OnboardingWizar
 
 // Overview
 const DashboardPage = lazy(() => import('@/modules/dashboard/DashboardPage'))
+const DashboardAlt = lazy(() => import('@/modules/dashboard/DashboardAlt'))
 
 // Idea Forge
 const IdeaForgePage = lazy(() => import('@/modules/build/idea-forge/IdeaForgePage'))
@@ -34,6 +35,14 @@ const PivotLabPage = lazy(() => import('@/modules/build/idea-forge/pivot-lab/Piv
 const ChatPage = lazy(() => import('@/modules/mentor/chat/ChatPage'))
 const HistoryPage = lazy(() => import('@/modules/mentor/history/HistoryPage'))
 const PersonaPage = lazy(() => import('@/modules/mentor/persona/PersonaPage'))
+
+// Growth Engine
+const GrowthEnginePage = lazy(() => import('@/modules/growth-engine/GrowthEnginePage'))
+const GrowthOverview = lazy(() => import('@/modules/growth-engine/GrowthOverview'))
+const ChannelsPage = lazy(() => import('@/modules/growth-engine/channels/ChannelsPage'))
+const ContentCalendarPage = lazy(() => import('@/modules/growth-engine/content/ContentCalendarPage'))
+const SEOPage = lazy(() => import('@/modules/growth-engine/seo/SEOPage'))
+const SocialMediaPage = lazy(() => import('@/modules/growth-engine/social/SocialMediaPage'))
 
 // Admin
 import AdminGuard from '@/admin/super-admin/AdminGuard'
@@ -97,7 +106,8 @@ function AppRoutes() {
             <Route path="/projects" element={<ProjectSelectPage />} />
 
             <Route path="/dashboard" element={<Navigate to="/dashboard/overview" replace />} />
-            <Route path="/dashboard/overview" element={<DashboardPage />} />
+            <Route path="/dashboard/overview" element={<DashboardAlt />} />
+            <Route path="/dashboard/classic" element={<DashboardPage />} />
 
             {/* BUILD - Idea Forge */}
             <Route path="/build/idea-forge" element={<IdeaForgePage />} />
@@ -110,6 +120,16 @@ function AppRoutes() {
             <Route path="/mentor" element={<ChatPage />} />
             <Route path="/mentor/history" element={<HistoryPage />} />
             <Route path="/mentor/persona" element={<PersonaPage />} />
+
+            {/* GROW - Growth Engine */}
+            <Route path="/growth" element={<GrowthEnginePage />}>
+              <Route index element={<GrowthOverview />} />
+              <Route path="channels" element={<ChannelsPage />} />
+              <Route path="content" element={<ContentCalendarPage />} />
+              <Route path="seo" element={<SEOPage />} />
+              <Route path="social" element={<SocialMediaPage />} />
+              <Route path="analytics" element={<LockedPlaceholder />} />
+            </Route>
 
             {/* Locked sections */}
             <Route path="/build/*" element={<LockedPlaceholder />} />

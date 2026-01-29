@@ -22,6 +22,7 @@ export interface LevelDefinition {
 }
 
 export type XPAction =
+  | 'complete_onboarding'
   | 'complete_field'
   | 'complete_submodule'
   | 'complete_module'

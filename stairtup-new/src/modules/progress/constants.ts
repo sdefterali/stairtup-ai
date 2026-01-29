@@ -1,6 +1,7 @@
 import type { LevelDefinition, XPAction, BadgeDefinition } from './types'
 
 export const XP_TABLE: Record<XPAction, number> = {
+  complete_onboarding: 100,
   complete_field: 10,
   complete_submodule: 50,
   complete_module: 200,

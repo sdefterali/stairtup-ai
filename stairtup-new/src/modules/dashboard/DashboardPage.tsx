@@ -13,7 +13,6 @@ import DailyPulse from './components/DailyPulse'
 import NorthStar from './components/NorthStar'
 import NotificationFeed from './components/NotificationFeed'
 import AIInsights from './components/AIInsights'
-import WelcomeAnalysisModal from './components/WelcomeAnalysisModal'
 import LevelUpAnimation from './components/LevelUpAnimation'
 
 export default function DashboardPage() {
@@ -118,9 +117,6 @@ export default function DashboardPage() {
         <AchievementCards />
         <NotificationFeed />
       </div>
-
-      {/* Welcome modal */}
-      <WelcomeAnalysisModal />
 
       {/* Level-up & XP animations */}
       <LevelUpAnimation />

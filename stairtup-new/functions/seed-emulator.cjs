@@ -5,6 +5,9 @@
  * Run: node scripts/seed-emulator.js
  */
 
+// Load environment variables from .env file
+require('dotenv').config({ path: '../.env' });
+
 const admin = require('firebase-admin');
 
 // Connect to emulators
@@ -174,14 +177,14 @@ async function seedData() {
         logoURL: null,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        progress: { overall: 15, modules: { 'idea-forge': 30 } },
+        progress: { overall: 1, modules: { 'idea-forge': 5 } },
         rewards: {
-          totalXP: 150,
+          totalXP: 100,
           level: 1,
-          levelName: 'Starter',
+          levelName: 'Thinker',
           badges: ['onboarding-complete'],
-          currentStreak: 3,
-          longestStreak: 5,
+          currentStreak: 0,
+          longestStreak: 0,
           lastActiveDate: new Date().toISOString().split('T')[0],
         },
         activeModules: ['dashboard', 'idea-forge', 'mentor'],
@@ -211,14 +214,14 @@ async function seedData() {
         logoURL: null,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        progress: { overall: 45, modules: { 'idea-forge': 80, 'market-intel': 30 } },
+        progress: { overall: 25, modules: { 'idea-forge': 45, 'market-intel': 15 } },
         rewards: {
           totalXP: 450,
           level: 2,
-          levelName: 'Builder',
+          levelName: 'Planner',
           badges: ['onboarding-complete', 'first-analysis'],
-          currentStreak: 7,
-          longestStreak: 12,
+          currentStreak: 0,
+          longestStreak: 0,
           lastActiveDate: new Date().toISOString().split('T')[0],
         },
         activeModules: ['dashboard', 'idea-forge', 'market-intel', 'mentor'],
@@ -254,6 +257,7 @@ async function seedData() {
     console.log('\n⭐ Creating XP configuration...');
     await db.doc('config/xp-system').set({
       xpTable: {
+        complete_onboarding: 100,
         complete_field: 10,
         complete_submodule: 50,
         complete_module: 200,
@@ -278,6 +282,7 @@ async function seedData() {
 
     // 6. Create XP action labels
     await db.doc('config/xp-action-labels').set({
+      complete_onboarding: 'Complete onboarding',
       complete_field: 'Complete a form field',
       complete_submodule: 'Complete a sub-module',
       complete_module: 'Complete a full module',
