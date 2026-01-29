@@ -4,6 +4,7 @@ import { useAuth } from '@/core/auth/useAuth'
 import { useUIStore } from '@/core/store/uiStore'
 
 const BREADCRUMB_MAP: Record<string, string> = {
+  '/projects': 'Projects',
   '/dashboard': 'Overview',
   '/dashboard/overview': 'Overview',
   '/build/idea-forge': 'Idea Forge',
@@ -31,7 +32,11 @@ export default function Header() {
   const [showProfileMenu, setShowProfileMenu] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
 
-  const breadcrumb = BREADCRUMB_MAP[location.pathname] || 'Overview'
+  // Don't show breadcrumb on these pages (they show their own header)
+  const hidesBreadcrumb = location.pathname === '/dashboard/overview' ||
+                          location.pathname === '/dashboard' ||
+                          location.pathname === '/projects'
+  const breadcrumb = hidesBreadcrumb ? null : (BREADCRUMB_MAP[location.pathname] || 'Overview')
 
   // Dark mode toggle function
   const toggleTheme = () => {
@@ -91,6 +96,13 @@ export default function Header() {
         >
           <i className="fas fa-bars text-xl"></i>
         </button>
+
+        {/* Page title (only on non-dashboard pages) */}
+        {breadcrumb && (
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 hidden sm:block">
+            {breadcrumb}
+          </h1>
+        )}
 
         {/* Search */}
         <div className="flex-1">

@@ -83,11 +83,7 @@ function AppRoutes() {
             element={<AuthGuard><OnboardingWizard /></AuthGuard>}
           />
 
-          {/* Project selection (no sidebar) */}
-          <Route
-            path="/projects"
-            element={<AuthGuard><ProjectSelectPage /></AuthGuard>}
-          />
+          {/* Project creation (no sidebar) */}
           <Route
             path="/projects/new"
             element={<AuthGuard><ProjectCreatePage /></AuthGuard>}
@@ -97,6 +93,9 @@ function AppRoutes() {
           <Route
             element={<AuthGuard><MainLayout /></AuthGuard>}
           >
+            {/* Projects page (with sidebar) */}
+            <Route path="/projects" element={<ProjectSelectPage />} />
+
             <Route path="/dashboard" element={<Navigate to="/dashboard/overview" replace />} />
             <Route path="/dashboard/overview" element={<DashboardPage />} />
 

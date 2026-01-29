@@ -50,13 +50,40 @@ export default function DashboardPage() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-          Overview
+          {activeProject.name}
         </h1>
-        {activeProject && (
-          <p className="text-base text-gray-500 dark:text-gray-400 mt-2">
-            {activeProject.name} — {activeProject.stage.charAt(0).toUpperCase() + activeProject.stage.slice(1)} stage
-          </p>
-        )}
+        <div className="flex items-center gap-4 mt-3 flex-wrap">
+          <span className="text-base text-gray-600 dark:text-gray-400 font-medium">
+            Overview
+          </span>
+
+          {/* Status badges */}
+          <div className="flex items-center gap-3 text-sm">
+            {/* Stage */}
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800">
+              <i className="fas fa-rocket text-coral-500 text-xs"></i>
+              <span className="text-gray-700 dark:text-gray-300 font-medium">
+                {activeProject.stage.charAt(0).toUpperCase() + activeProject.stage.slice(1)}
+              </span>
+            </div>
+
+            {/* Progress (mock - you can replace with real data) */}
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800">
+              <i className="fas fa-chart-line text-emerald-500 text-xs"></i>
+              <span className="text-gray-700 dark:text-gray-300 font-medium">
+                Active
+              </span>
+            </div>
+
+            {/* Team size (mock) */}
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800">
+              <i className="fas fa-users text-blue-500 text-xs"></i>
+              <span className="text-gray-700 dark:text-gray-300 font-medium">
+                1 member
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Journey Map */}

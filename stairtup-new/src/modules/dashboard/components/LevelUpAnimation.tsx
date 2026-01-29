@@ -23,12 +23,21 @@ export default function LevelUpAnimation() {
   const hasShownInitialAnimation = useRef(false)
 
   useEffect(() => {
-    if (!activeProject) return
+    if (!activeProject) {
+      console.log('[LevelUpAnimation] No active project!')
+      return
+    }
+
+    console.log('[LevelUpAnimation] Active project:', activeProject)
 
     // Set up real-time listener for rewards changes
     const checkForChanges = async () => {
       try {
-        const rewardsData = await getDocument(`projects/${activeProject.id}`, 'rewards')
+        console.log('[LevelUpAnimation] Checking for XP changes, project ID:', activeProject.id)
+        const projectDoc = await getDocument('projects', activeProject.id)
+        console.log('[LevelUpAnimation] Project doc:', projectDoc)
+        const rewardsData = (projectDoc as any)?.rewards
+        console.log('[LevelUpAnimation] Rewards data:', rewardsData)
         if (!rewardsData) return
 
         const rewards = rewardsData as RewardsData
@@ -36,10 +45,12 @@ export default function LevelUpAnimation() {
 
         // First time loading - show animation if user just earned XP
         if (previousXP.current === null) {
+          console.log('[LevelUpAnimation] First load, currentXP:', currentXP)
           previousXP.current = 0 // Start from 0 to show full XP gain
 
           // If user has XP on first load (just completed onboarding), show animation!
           if (currentXP > 0 && !hasShownInitialAnimation.current) {
+            console.log('[LevelUpAnimation] Showing initial animation for XP:', currentXP)
             hasShownInitialAnimation.current = true
             const gain = currentXP
             setXPGain(gain)
@@ -48,8 +59,10 @@ export default function LevelUpAnimation() {
             // Check for level-up from 0
             const oldLevel = getLevelForXP(0)
             const currentLevel = getLevelForXP(currentXP)
+            console.log('[LevelUpAnimation] Level check - old:', oldLevel, 'new:', currentLevel)
 
             if (currentLevel.level > oldLevel.level) {
+              console.log('[LevelUpAnimation] LEVEL UP! From', oldLevel.level, 'to', currentLevel.level)
               setLevelUp(true)
               setNewLevel(currentLevel.level)
               setNewLevelName(currentLevel.name)
@@ -83,6 +96,7 @@ export default function LevelUpAnimation() {
         // Check if XP increased
         if (currentXP > (previousXP.current || 0)) {
           const gain = currentXP - previousXP.current
+          console.log('[LevelUpAnimation] XP increased! Previous:', previousXP.current, 'Current:', currentXP, 'Gain:', gain)
           setXPGain(gain)
           setShowXP(true)
 

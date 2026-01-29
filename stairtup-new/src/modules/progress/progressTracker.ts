@@ -34,10 +34,15 @@ export async function trackAction(options: TrackActionOptions): Promise<{
 }> {
   const { projectId, action, metadata = {}, silent = false } = options
 
+  console.log('[trackAction] Starting for project:', projectId, 'action:', action)
+
   try {
-    // Get current progress
-    const progressDoc = await getDocument(`projects/${projectId}`, 'rewards')
-    const currentProgress: ProgressData = (progressDoc as ProgressData) || {
+    // Get current progress from project document
+    const projectDoc = await getDocument('projects', projectId)
+    console.log('[trackAction] Project doc:', projectDoc)
+    const rewardsData = (projectDoc as any)?.rewards
+    console.log('[trackAction] Current rewards data:', rewardsData)
+    const currentProgress: ProgressData = rewardsData || {
       totalXP: 0,
       level: 0,
       levelName: 'Dreamer',
@@ -88,6 +93,14 @@ export async function trackAction(options: TrackActionOptions): Promise<{
     const finalTotalXP = newTotalXP + badgeXP
 
     // Update Firestore
+    console.log('[trackAction] Updating Firestore with:', {
+      totalXP: finalTotalXP,
+      level: newLevel.level,
+      levelName: newLevel.name,
+      xpEarned: xpEarned + badgeXP,
+      leveledUp
+    })
+
     await updateDocument(`projects`, projectId, {
       'rewards.totalXP': finalTotalXP,
       'rewards.level': newLevel.level,
@@ -101,6 +114,8 @@ export async function trackAction(options: TrackActionOptions): Promise<{
       'rewards.lastActiveDate': today,
       updatedAt: serverTimestamp(),
     })
+
+    console.log('[trackAction] Firestore update complete!')
 
     // Show notifications
     if (!silent) {

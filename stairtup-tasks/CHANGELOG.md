@@ -24,6 +24,36 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [UI/UX] Major UI/UX Improvements & Project Management Features
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** polish
+**Related Tasks:** TASK-019 (partial), TASK-024 (enhancement)
+**Files Created/Modified:**
+- src/shared/layout/Header.tsx (modified - search input UI, breadcrumb logic, dashboard header)
+- src/shared/layout/Sidebar.tsx (modified - multiple sections support, removed localStorage complexity)
+- src/modules/dashboard/DashboardPage.tsx (modified - project name header with status badges)
+- src/modules/onboarding/OnboardingWizard.tsx (modified - theme persistence, auto-save, quit logic, full taskbar)
+- src/modules/onboarding/WelcomeScreen.tsx (modified - title and decorative dots)
+- src/modules/project/ProjectSelectPage.tsx (modified - MainLayout integration, action buttons)
+- src/shared/layout/ProjectSelector.tsx (modified - onboarding completion check)
+- src/app/App.tsx (modified - projects route moved to MainLayout)
+- src/styles/globals.css (modified - dark mode variant for Tailwind v4)
+
+**Summary:**
+Implemented comprehensive UI/UX improvements across the platform: (1) Dark mode now persists correctly with Tailwind v4 class-based strategy using `@variant dark` directive. (2) Dashboard header shows project name as main title with "Overview" subtitle and status badges (stage, active, team). (3) Header search input matches UI test design exactly with proper focus rings and borders. (4) Sidebar supports multiple open sections simultaneously instead of accordion behavior. (5) Onboarding page includes full taskbar (theme toggle, notifications, profile, Spark AI) with theme persistence across refreshes. (6) Auto-save draft every 1s on answer changes. (7) Smart quit button: shows "Quit" normally, "Save & Quit" when project name entered (creates project). (8) Incomplete projects redirect to onboarding when selected from sidebar or projects page. (9) Projects page redesigned with MainLayout (sidebar + header), grid layout with hover actions (settings, archive, delete). (10) Search input expands to fill available space with `flex-1`.
+
+**Notes:**
+- Tailwind CSS v4 requires `@variant dark (&:where(.dark, .dark *))` for class-based dark mode
+- Search input uses `focus:ring-2` instead of `focus:border` for better UX
+- Sidebar state management simplified using Set<string> for multiple open sections
+- Onboarding completion checked via `/projects/{projectId}/meta/onboarding` document `completedAt` field
+- Projects page action buttons (archive/delete) have placeholder implementations (TODO: backend API)
+- Dashboard breadcrumb hidden on `/dashboard/overview` and `/projects` as pages show custom headers
+- Auto-save uses 1s debounce to prevent excessive Firestore writes
+
+---
+
 ## [TASK-024] Project Persistence & Quick Switcher
 **Date:** 2026-01-29
 **Status:** completed

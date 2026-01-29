@@ -119,6 +119,7 @@ export default function JourneyComplete() {
       triggerFastInsight(projectId)
 
       // Award onboarding XP (non-blocking)
+      console.log('[JourneyComplete] Triggering XP award for project:', projectId)
       awardOnboardingXP(projectId, firebaseUser.uid).catch((err) =>
         console.warn('[onboarding] XP award failed:', err)
       )
@@ -155,6 +156,12 @@ export default function JourneyComplete() {
 
       // ✅ Still trigger AI analysis even if Firestore failed
       triggerFastInsight(local.id)
+
+      // ✅ Still award XP even if Firestore failed
+      console.log('[JourneyComplete] Triggering XP award for local project:', local.id)
+      awardOnboardingXP(local.id, firebaseUser.uid).catch((err) =>
+        console.warn('[onboarding] XP award failed:', err)
+      )
     }
 
     // Navigate to overview first, then clean up

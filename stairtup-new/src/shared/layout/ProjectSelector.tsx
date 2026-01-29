@@ -1,9 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProjectStore } from '@/core/store/projectStore'
+import { getDocument } from '@/core/firebase/firestore'
+import { updateDocument } from '@/core/firebase/firestore'
+import { useAuthStore } from '@/core/store/authStore'
 
 export default function ProjectSelector() {
   const navigate = useNavigate()
+  const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const { projects, activeProject, setActiveProject } = useProjectStore()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -22,9 +26,31 @@ export default function ProjectSelector() {
     }
   }, [isOpen])
 
-  function handleProjectSelect(project: typeof activeProject) {
-    setActiveProject(project)
+  async function handleProjectSelect(project: typeof activeProject) {
+    if (!project || !firebaseUser) return
+
     setIsOpen(false)
+    setActiveProject(project)
+
+    // Update user's active project
+    await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
+
+    // Check if onboarding is complete
+    try {
+      const onboardingMeta = await getDocument(`projects/${project.id}/meta`, 'onboarding')
+      if (!onboardingMeta?.completedAt) {
+        // Onboarding not complete, redirect to onboarding
+        navigate('/onboarding')
+        return
+      }
+    } catch {
+      // If document doesn't exist, assume onboarding not complete
+      navigate('/onboarding')
+      return
+    }
+
+    // Onboarding complete, go to dashboard
+    navigate('/dashboard/overview')
   }
 
   function handleCreateNew() {
