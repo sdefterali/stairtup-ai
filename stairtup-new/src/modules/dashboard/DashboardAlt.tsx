@@ -1,8 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProjectStore } from '@/core/store/projectStore'
 import { useAuthStore } from '@/core/store/authStore'
+import { useProgressStore } from '@/core/store/progressStore'
 import { getUserProjects } from '@/modules/project/api'
+import { getXPDisplayAsync } from '@/modules/progress/levelSystemDynamic'
+import type { LevelDefinition } from '@/modules/progress/types'
 import Card from '@/shared/ui/Card'
 import Button from '@/shared/ui/Button'
 import ProgressBar from '@/shared/ui/ProgressBar'
@@ -11,7 +14,19 @@ export default function DashboardAlt() {
   const activeProject = useProjectStore((s) => s.activeProject)
   const setProjects = useProjectStore((s) => s.setProjects)
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
+  const { totalXP, isAnimatingLevelUp, animatedXP } = useProgressStore()
   const navigate = useNavigate()
+
+  const [xpDisplay, setXpDisplay] = useState<{
+    currentXP: number
+    neededXP: number
+    percentage: number
+    currentLevel: LevelDefinition
+    nextLevel: LevelDefinition | null
+  } | null>(null)
+
+  // Use animated XP during level-up animation, otherwise use actual XP
+  const displayXP = isAnimatingLevelUp ? animatedXP : totalXP
 
   // Load all user projects on mount
   useEffect(() => {
@@ -27,6 +42,15 @@ export default function DashboardAlt() {
     }
     loadProjects()
   }, [firebaseUser, setProjects])
+
+  // Load XP display info
+  useEffect(() => {
+    async function loadXPDisplay() {
+      const display = await getXPDisplayAsync(displayXP)
+      setXpDisplay(display)
+    }
+    loadXPDisplay()
+  }, [displayXP])
 
   useEffect(() => {
     if (!activeProject) {
@@ -89,32 +113,46 @@ export default function DashboardAlt() {
               </div>
             </div>
 
-            {/* Quick Stats */}
-            <div className="flex gap-6">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                  {activeProject.rewards?.totalXP || 0}
+            {/* XP Bar */}
+            <div className="flex flex-col items-end min-w-[280px]">
+              {!xpDisplay ? (
+                <div className="animate-pulse space-y-2 w-full">
+                  <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-40 ml-auto"></div>
+                  <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded w-full"></div>
+                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 ml-auto"></div>
                 </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                  Total XP
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-                  {activeProject.rewards?.level || 0}
-                </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                  Level
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                  {activeProject.rewards?.badges?.length || 0}
-                </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                  Badges
-                </div>
-              </div>
+              ) : (
+                <>
+                  <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 transition-all duration-500">
+                    Level {xpDisplay.currentLevel.level} — {xpDisplay.currentLevel.name}
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 transition-all duration-500">
+                    {displayXP.toLocaleString()} XP
+                  </p>
+                  {xpDisplay.nextLevel && (
+                    <div className="w-full">
+                      <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-2">
+                        <span>{displayXP} XP</span>
+                        <span>{xpDisplay.nextLevel.xpRequired} XP</span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-coral transition-all duration-[2000ms] ease-out"
+                          style={{ width: `${xpDisplay.percentage}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 text-right">
+                        Next: {xpDisplay.nextLevel.name} — {xpDisplay.nextLevel.unlocks}
+                      </p>
+                    </div>
+                  )}
+                  {!xpDisplay.nextLevel && (
+                    <p className="text-base text-indigo-600 dark:text-indigo-400 font-medium">
+                      Max level reached!
+                    </p>
+                  )}
+                </>
+              )}
             </div>
           </div>
 
