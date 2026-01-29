@@ -92,8 +92,17 @@ export default function Header() {
           <i className="fas fa-bars text-xl"></i>
         </button>
 
-        {/* Page Title */}
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{breadcrumb}</h1>
+        {/* Search */}
+        <div className="flex-1 max-w-2xl">
+          <div className="relative">
+            <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input
+              type="text"
+              placeholder="Search within project..."
+              className="w-full pl-11 pr-4 py-2.5 bg-gray-100 dark:bg-[#1a1d2e] border border-transparent focus:border-coral-400 dark:focus:border-coral-500 focus:bg-white dark:focus:bg-[#0f1117] rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-500 outline-none transition-all duration-200"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
@@ -104,7 +113,7 @@ export default function Header() {
           title="Toggle theme"
         >
           {isDark ? (
-            <i className="fas fa-sun text-yellow-400"></i>
+            <i className="fas fa-sun text-gray-400"></i>
           ) : (
             <i className="fas fa-moon text-gray-600"></i>
           )}

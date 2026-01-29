@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
+import ProjectSelector from './ProjectSelector'
 
 interface NavItem {
   label: string
@@ -123,7 +124,7 @@ function CollapsibleSection({
       {/* Section Header - More prominent */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-2 px-3 py-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-all duration-200 cursor-pointer"
+        className="w-full flex items-center gap-2 px-3 py-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 hover:text-coral-600 dark:hover:text-coral-400 transition-all duration-200 cursor-pointer"
       >
         <i className={`fas ${section.icon} text-xs`}></i>
         <span className="flex-1 text-left">{section.title}</span>
@@ -196,18 +197,6 @@ export default function Sidebar() {
         <span className="text-xl font-bold gradient-text">Stairtup</span>
       </div>
 
-      {/* Search */}
-      <div className="px-4 mb-4 flex-shrink-0">
-        <div className="relative">
-          <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-          <input
-            type="text"
-            placeholder="Search within project..."
-            className="w-full pl-10 pr-4 py-2 bg-gray-100 dark:bg-[#1a1d2e] border border-transparent focus:border-coral-400 dark:focus:border-coral-500 rounded-lg text-sm outline-none transition-all duration-200"
-          />
-        </div>
-      </div>
-
       {/* Navigation - Scrollable */}
       <nav className="flex-1 px-3 overflow-y-auto">
         {NAV_SECTIONS.map((section) => (
@@ -220,8 +209,13 @@ export default function Sidebar() {
         ))}
       </nav>
 
+      {/* Project Selector - Above bottom actions */}
+      <div className="px-3 pb-3 flex-shrink-0">
+        <ProjectSelector />
+      </div>
+
       {/* Bottom Actions - Sticky at bottom */}
-      <div className="p-3 space-y-1 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
+      <div className="p-3 pt-0 space-y-1 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
         {BOTTOM_ITEMS.map((item) => (
           <NavItem key={item.path} item={item} />
         ))}
