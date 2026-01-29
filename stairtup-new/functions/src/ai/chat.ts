@@ -19,7 +19,16 @@ export const aiChat = onCall(corsOptions, async (request) => {
   data.action = 'chat'
   data.moduleId = data.moduleId || 'mentor'
 
-  return processAIRequest(data, userId)
+  try {
+    return await processAIRequest(data, userId)
+  } catch (error) {
+    console.error('[aiChat] Error:', error)
+    throw new HttpsError(
+      'internal',
+      error instanceof Error ? error.message : 'AI chat failed',
+      { originalError: error instanceof Error ? error.message : String(error) }
+    )
+  }
 })
 
 export const aiAnalyze = onCall(corsOptions, async (request) => {
@@ -32,7 +41,17 @@ export const aiAnalyze = onCall(corsOptions, async (request) => {
   }
 
   data.action = 'analyze'
-  return processAIRequest(data, userId)
+
+  try {
+    return await processAIRequest(data, userId)
+  } catch (error) {
+    console.error('[aiAnalyze] Error:', error)
+    throw new HttpsError(
+      'internal',
+      error instanceof Error ? error.message : 'AI analysis failed',
+      { originalError: error instanceof Error ? error.message : String(error) }
+    )
+  }
 })
 
 export const aiGenerate = onCall(corsOptions, async (request) => {

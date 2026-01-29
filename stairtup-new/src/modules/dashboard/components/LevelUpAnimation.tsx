@@ -75,20 +75,15 @@ export default function LevelUpAnimation() {
 
   useEffect(() => {
     if (!activeProject) {
-      console.log('[LevelUpAnimation] No active project!')
       return
     }
 
-    console.log('[LevelUpAnimation] Active project:', activeProject)
 
     // Set up real-time listener for rewards changes
     const checkForChanges = async () => {
       try {
-        console.log('[LevelUpAnimation] Checking for XP changes, project ID:', activeProject.id)
         const projectDoc = await getDocument('projects', activeProject.id)
-        console.log('[LevelUpAnimation] Project doc:', projectDoc)
         const rewardsData = (projectDoc as any)?.rewards
-        console.log('[LevelUpAnimation] Rewards data:', rewardsData)
         if (!rewardsData) return
 
         const rewards = rewardsData as RewardsData
@@ -96,17 +91,14 @@ export default function LevelUpAnimation() {
 
         // First time loading - initialize and check for level-up
         if (previousXP.current === null) {
-          console.log('[LevelUpAnimation] First load, currentXP:', currentXP)
           previousXP.current = currentXP // Set to current XP (no animation on first load)
 
           // Check if we should show level-up modal (but not XP gain animation)
           if (currentXP > 0) {
             const oldLevel = getLevelForXP(0)
             const currentLevel = getLevelForXP(currentXP)
-            console.log('[LevelUpAnimation] Level check - old:', oldLevel, 'new:', currentLevel)
 
             if (currentLevel.level > oldLevel.level && !hasShownLevelUp(activeProject.id, currentLevel.level)) {
-              console.log('[LevelUpAnimation] LEVEL UP! From', oldLevel.level, 'to', currentLevel.level)
               setNewLevel(currentLevel.level)
               setNewLevelName(currentLevel.name)
 
@@ -143,7 +135,6 @@ export default function LevelUpAnimation() {
         // Check if XP increased
         if (currentXP > (previousXP.current || 0)) {
           const gain = currentXP - previousXP.current
-          console.log('[LevelUpAnimation] XP increased! Previous:', previousXP.current, 'Current:', currentXP, 'Gain:', gain)
           setXPGain(gain)
           setShowXP(true)
 
@@ -257,7 +248,7 @@ export default function LevelUpAnimation() {
 
             {/* Level-up card */}
             <div
-              className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl p-12 text-center shadow-2xl border-4 border-coral-500"
+              className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl p-8 text-center shadow-2xl border-4 border-coral-500"
               style={{
                 animation: 'burst 0.6s ease-out',
               }}
@@ -272,15 +263,15 @@ export default function LevelUpAnimation() {
                 </svg>
               </button>
 
-              <div className="mb-6">
-                <div className="text-8xl mb-4 animate-bounce">🎉</div>
-                <h2 className="text-5xl font-bold text-white mb-2">Level Up!</h2>
-                <p className="text-2xl text-coral-400">You're now a</p>
+              <div className="mb-4">
+                <div className="text-7xl mb-3 animate-bounce">🎉</div>
+                <h2 className="text-4xl font-bold text-white mb-1">Level Up!</h2>
+                <p className="text-xl text-coral-400">You're now a</p>
               </div>
 
-              <div className="my-8">
+              <div className="my-6">
                 <div
-                  className="text-7xl font-bold animate-pulse"
+                  className="text-6xl font-bold animate-pulse mb-2"
                   style={{
                     background: 'linear-gradient(135deg, #FF6B6B 0%, #FFE66D 50%, #4ECDC4 100%)',
                     WebkitBackgroundClip: 'text',
@@ -290,16 +281,16 @@ export default function LevelUpAnimation() {
                 >
                   {newLevelName}
                 </div>
-                <div className="text-4xl text-white mt-2">Level {newLevel}</div>
+                <div className="text-3xl text-white">Level {newLevel}</div>
               </div>
 
-              <div className="mt-8 text-lg text-gray-300">
+              <div className="mt-4 mb-6 text-base text-gray-300">
                 Keep going! Great things ahead! 🚀
               </div>
 
               <button
                 onClick={closeLevelUp}
-                className="mt-6 px-8 py-3 bg-gradient-coral text-white rounded-xl font-semibold hover:opacity-90 transition-opacity"
+                className="px-8 py-3 bg-gradient-coral text-white rounded-xl font-semibold hover:opacity-90 transition-opacity"
               >
                 Continue
               </button>

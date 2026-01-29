@@ -65,14 +65,20 @@ export default function AIDebugPanel() {
     <div className="fixed z-50" style={getStyle()}>
       {/* Floating button (always visible) */}
       {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg shadow-lg font-mono text-sm flex items-center gap-2 transition-all"
-          title="Open AI Debug Console"
+        <div
+          ref={panelRef}
+          onMouseDown={handleDragStart}
+          className="cursor-move"
         >
-          <span>🧠</span>
-          <span>AI Debug{logs.length > 0 ? ` (${logs.length})` : ''}</span>
-        </button>
+          <button
+            onClick={() => setIsOpen(true)}
+            className="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg shadow-lg font-mono text-sm flex items-center gap-2 transition-all"
+            title="Open AI Debug Console"
+          >
+            <span>🧠</span>
+            <span>AI Debug{logs.length > 0 ? ` (${logs.length})` : ''}</span>
+          </button>
+        </div>
       )}
 
       {/* Debug panel */}
