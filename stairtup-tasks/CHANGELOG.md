@@ -76,6 +76,13 @@ Enhanced admin interface with collapsible sections and dynamic XP action managem
 - Custom actions can be removed with confirmation
 - All sections animate smoothly when toggled
 - Header actions work correctly even in collapsed state
+- Database seed script updated to include XP configuration
+
+**Seed Script Update:**
+- Added XP system configuration to seed-emulator.cjs
+- XP table with 11 default actions now seeded automatically
+- XP action labels seeded to separate Firestore document
+- Streak multipliers configured (1.1× to 1.5×)
 
 ---
 
