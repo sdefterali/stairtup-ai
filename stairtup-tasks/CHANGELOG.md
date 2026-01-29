@@ -24,6 +24,166 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [TASK-028] Alternative Dashboard, AI Debug SubModule, Project Selector & Demo Projects
+**Date:** 2026-01-30
+**Status:** completed
+**Phase:** ux-improvements
+**Related Tasks:** TASK-015 (Dashboard), TASK-027 (Demo Seed)
+**Files Created/Modified:**
+
+**Core AI Engine:**
+- src/core/ai-engine/types.ts (modified - added subModule?: string to AIRequestParams)
+- src/core/ai-engine/debugStore.ts (modified - added subModule?: string to AIDebugLog interface)
+- src/core/ai-engine/engine.ts (modified - analyze/generate/suggest functions accept optional subModule parameter)
+
+**AI Debug Panel:**
+- src/shared/layout/AIDebugPanel.tsx (modified - display moduleId/subModule format with cyan color for subModule)
+
+**Module Pages:**
+- src/modules/build/idea-forge/validation/ValidationPage.tsx (modified - pass 'validation' as subModule to generate())
+- src/modules/build/idea-forge/pivot-lab/PivotLabPage.tsx (modified - pass 'pivot-lab' as subModule to suggest())
+
+**Project Management:**
+- src/shared/layout/ProjectSelector.tsx (modified - "All Projects" link shows when 2+ projects instead of 5+)
+
+**Demo Seed:**
+- functions/seed-emulator.cjs (modified - added 3 new admin projects: HealthTrack, GreenCommute, MentorMatch)
+- functions/seed-emulator.cjs (modified - fixed user creation to handle existing users via auth.getUserByEmail())
+
+**Task System:**
+- stairtup-tasks/tasks.json (modified - added TASK-028 with status completed)
+
+**Summary:**
+Implemented AI Debug Console enhancements to show specific sub-module context (e.g., "idea-forge/validation" instead of just "idea-forge"). Fixed Project Selector UX to show "All Projects" link when there are 2+ projects (not just 5+). Expanded demo seed with 3 realistic projects for admin user spanning different industries (Healthtech, Marketplace, E-commerce) and stages (idea, validation, growth). Updated task tracking system with comprehensive documentation.
+
+**Key Features Implemented:**
+
+1. **AI Debug Console SubModule Tracking:**
+   - Added `subModule?: string` field to AIRequestParams and AIDebugLog interfaces
+   - Updated analyze(), generate(), suggest() functions to accept optional subModule parameter
+   - Debug panel displays moduleId/subModule format (e.g., "idea-forge/validation")
+   - SubModule rendered in cyan color for visual distinction
+   - Examples: ValidationPage passes 'validation', PivotLabPage passes 'pivot-lab'
+
+2. **Project Selector UX Improvement:**
+   - Changed "All Projects" visibility logic from 5+ projects to 2+ projects
+   - Better UX for users with 2-4 projects (previously hidden)
+   - Shows project count in link: "All Projects (3)"
+   - Dropdown still displays max 5 projects with quick-switch
+
+3. **Demo Seed - 3 New Admin Projects:**
+
+   **Project 1: HealthTrack (Healthtech - Validation Stage)**
+   - Problem: Patients struggle to manage chronic conditions due to complex medication schedules
+   - Solution: AI-powered health tracking app with medication reminders and symptom logging
+   - Target Audience: Patients with chronic conditions (diabetes, hypertension)
+   - Value Prop: Simplify health management with smart medication reminders
+   - Category: Healthtech
+   - Stage: validation
+   - Rewards: 250 XP (Level 1 - Thinker)
+
+   **Project 2: GreenCommute (Marketplace - Idea Stage)**
+   - Problem: Urban commuters waste time and money on inefficient transportation
+   - Solution: Platform connecting commuters with shared rides and eco-friendly transport options
+   - Target Audience: Daily urban commuters in major cities
+   - Value Prop: Save money and reduce carbon footprint with optimized commuting
+   - Category: Marketplace
+   - Stage: idea
+   - Rewards: 100 XP (Level 1 - Thinker)
+
+   **Project 3: MentorMatch (E-commerce - Growth Stage)**
+   - Problem: Professionals struggle to find quality mentorship for career growth
+   - Solution: Marketplace connecting mentees with experienced professionals via video sessions
+   - Target Audience: Mid-career professionals seeking guidance
+   - Value Prop: Access expert mentorship at affordable rates
+   - Category: E-commerce
+   - Stage: growth
+   - Rewards: 650 XP (Level 3 - Builder)
+
+4. **Seed Script Robustness:**
+   - Fixed user creation to handle existing users gracefully
+   - Catches `auth/email-already-exists` error
+   - Fetches existing user UID via `auth.getUserByEmail()`
+   - Adds to userIds array for project creation
+   - Prevents seed failure on subsequent runs
+
+**Technical Implementation:**
+
+**AI Debug SubModule Display:**
+```typescript
+// AIDebugPanel.tsx
+<span className="text-blue-400 font-mono">
+  {log.moduleId}
+  {log.subModule && (
+    <span className="text-cyan-400">/{log.subModule}</span>
+  )}
+</span>
+```
+
+**AI Engine Integration:**
+```typescript
+// ValidationPage.tsx - interview script generation
+const res = await generate(
+  activeProject.id,
+  'idea-forge',
+  `Generate a customer interview script...`,
+  undefined,
+  'validation', // subModule identifier
+)
+
+// PivotLabPage.tsx - pivot suggestions
+const res = await suggest(
+  activeProject.id,
+  'idea-forge',
+  `Based on this startup data, suggest 3-4 potential pivots...`,
+  { responseFormat: 'json' },
+  'pivot-lab', // subModule identifier
+)
+```
+
+**Project Selector Fix:**
+```typescript
+// Before: Only showed "All Projects" with 5+ projects
+const hasMoreProjects = projects.length > 5
+
+// After: Shows "All Projects" with 2+ projects
+const showAllProjectsLink = projects.length > 1
+```
+
+**Seed Script User Handling:**
+```typescript
+// Graceful handling of existing users
+catch (err) {
+  if (err.code === 'auth/email-already-exists') {
+    const existingUser = await auth.getUserByEmail(user.email);
+    userIds.push({ uid: existingUser.uid, email: user.email, role: user.role });
+    console.log(`  ⚠ ${user.email} already exists (using existing)`);
+  }
+}
+```
+
+**Benefits:**
+- ✅ Better AI debugging visibility - see exact page that triggered AI call
+- ✅ Improved UX for users with multiple projects (2-4 range)
+- ✅ Realistic demo data spanning 3 industries and 3 stages
+- ✅ Robust seed script that handles re-runs gracefully
+- ✅ Comprehensive task documentation for future reference
+
+**Testing:**
+1. AI Debug Console: Open /build/idea-forge/validation, generate interview script, verify debug shows "idea-forge/validation"
+2. Project Selector: Create 2 projects, verify "All Projects (2)" link appears in dropdown
+3. Demo Seed: Run `npm run seed`, verify 3 new projects created for admin@stairtup.com
+4. Seed Re-run: Run `npm run seed` again, verify no errors (existing users handled)
+
+**Notes:**
+- SubModule parameter is optional - backward compatible with existing AI calls
+- Core Profile, Market Intel pages don't pass subModule yet (can be added later)
+- All 3 demo projects have complete core profiles from onboarding questions
+- Seed script now supports unlimited re-runs without errors
+- Task-028 added to tasks.json with completed status and full documentation
+
+---
+
 ## [TASK-034] Product Roadmap Module - Foundation
 **Date:** 2026-01-30
 **Status:** completed
