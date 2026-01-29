@@ -213,7 +213,15 @@ function ProjectSelectorDropdown({ onClose }: { onClose: () => void }) {
   )
 }
 
-function NavItem({ item }: { item: NavItem }) {
+function NavItem({
+  item,
+  showIcons = true,
+  compactMode = false
+}: {
+  item: NavItem
+  showIcons?: boolean
+  compactMode?: boolean
+}) {
   const navRef = useRef<HTMLAnchorElement>(null)
   const location = useLocation()
   const { isSuperAdmin } = useAuth()
@@ -233,10 +241,12 @@ function NavItem({ item }: { item: NavItem }) {
     return null
   }
 
+  const paddingClass = compactMode ? 'px-3 py-2' : 'px-4 py-3'
+
   if (item.locked) {
     return (
-      <div className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60">
-        <i className={`fas ${item.icon}`}></i>
+      <div className={`flex items-center gap-3 ${paddingClass} rounded-xl text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60`}>
+        {showIcons && <i className={`fas ${item.icon}`}></i>}
         <span className="flex-1">{item.label}</span>
         <i className="fas fa-lock text-xs"></i>
       </div>
@@ -248,14 +258,14 @@ function NavItem({ item }: { item: NavItem }) {
       ref={navRef}
       to={item.path}
       className={({ isActive }) =>
-        `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+        `flex items-center gap-3 ${paddingClass} rounded-xl transition-all duration-200 ${
           isActive
             ? 'bg-gradient-coral text-white font-medium'
             : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e]'
         }`
       }
     >
-      <i className={`fas ${item.icon} ${item.adminOnly ? 'text-yellow-500' : ''}`}></i>
+      {showIcons && <i className={`fas ${item.icon} ${item.adminOnly ? 'text-yellow-500' : ''}`}></i>}
       <span className="flex-1">{item.label}</span>
       {item.badge && (
         <span
@@ -276,25 +286,35 @@ function CollapsibleSection({
   section,
   isOpen,
   onToggle,
+  showIcons = true,
+  compactMode = false,
+  collapsible = true,
 }: {
   section: NavSection
   isOpen: boolean
   onToggle: () => void
+  showIcons?: boolean
+  compactMode?: boolean
+  collapsible?: boolean
 }) {
   return (
-    <div className="mb-3">
+    <div className={compactMode ? 'mb-2' : 'mb-3'}>
       {/* Section Header - More prominent */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-2 px-3 py-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 hover:text-coral-600 dark:hover:text-coral-400 transition-all duration-200 cursor-pointer"
+        className={`w-full flex items-center gap-2 px-3 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 hover:text-coral-600 dark:hover:text-coral-400 transition-all duration-200 ${
+          collapsible ? 'cursor-pointer' : 'cursor-default'
+        } ${compactMode ? 'py-1' : 'py-2'}`}
       >
-        <i className={`fas ${section.icon} text-xs`}></i>
+        {showIcons && <i className={`fas ${section.icon} text-xs`}></i>}
         <span className="flex-1 text-left">{section.title}</span>
-        <i
-          className={`fas fa-chevron-right text-[8px] transition-transform duration-300 ${
-            isOpen ? 'rotate-90' : ''
-          }`}
-        ></i>
+        {collapsible && (
+          <i
+            className={`fas fa-chevron-right text-[8px] transition-transform duration-300 ${
+              isOpen ? 'rotate-90' : ''
+            }`}
+          ></i>
+        )}
       </button>
 
       {/* Collapsible Content */}
@@ -303,9 +323,9 @@ function CollapsibleSection({
           isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="space-y-1 pl-2">
+        <div className={`pl-2 ${compactMode ? 'space-y-0.5' : 'space-y-1'}`}>
           {section.items.map((item) => (
-            <NavItem key={item.path} item={item} />
+            <NavItem key={item.path} item={item} showIcons={showIcons} compactMode={compactMode} />
           ))}
         </div>
       </div>
@@ -313,10 +333,42 @@ function CollapsibleSection({
   )
 }
 
+interface MenuPreferences {
+  sections?: Array<{ id: string; enabled: boolean; order: number }>
+  sidebarPosition?: 'left' | 'right'
+  collapsible?: boolean
+  showIcons?: boolean
+  compactMode?: boolean
+}
+
 export default function Sidebar() {
   const location = useLocation()
+  const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const [showProjectSelector, setShowProjectSelector] = useState(false)
   const projectSelectorRef = useRef<HTMLDivElement>(null)
+  const [menuPrefs, setMenuPrefs] = useState<MenuPreferences>({
+    collapsible: true,
+    showIcons: true,
+    compactMode: false,
+  })
+
+  // Load menu preferences from Firestore
+  useEffect(() => {
+    async function loadMenuPrefs() {
+      if (!firebaseUser) return
+
+      try {
+        const prefs = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
+        if (prefs) {
+          setMenuPrefs(prefs)
+        }
+      } catch (error) {
+        console.warn('Failed to load menu preferences:', error)
+      }
+    }
+
+    loadMenuPrefs()
+  }, [firebaseUser])
 
   // Close project selector dropdown when clicking outside
   useEffect(() => {
@@ -332,9 +384,35 @@ export default function Sidebar() {
     }
   }, [showProjectSelector])
 
+  // Apply user menu preferences (filter and sort sections)
+  const getFilteredSections = (): NavSection[] => {
+    if (!menuPrefs.sections) return NAV_SECTIONS
+
+    // Create a map of section preferences
+    const sectionMap = new Map(
+      menuPrefs.sections.map(s => [s.id, s])
+    )
+
+    // Filter out disabled sections and sort by order
+    return NAV_SECTIONS
+      .map(section => {
+        const pref = sectionMap.get(section.title.toLowerCase())
+        return {
+          section,
+          enabled: pref?.enabled !== false,
+          order: pref?.order ?? 999,
+        }
+      })
+      .filter(item => item.enabled)
+      .sort((a, b) => a.order - b.order)
+      .map(item => item.section)
+  }
+
+  const filteredSections = getFilteredSections()
+
   // Find which section contains the current path
   const getActiveSectionTitle = (pathname: string): string => {
-    for (const section of NAV_SECTIONS) {
+    for (const section of filteredSections) {
       for (const item of section.items) {
         if (pathname.startsWith(item.path)) {
           return section.title
@@ -396,13 +474,16 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation - Scrollable */}
-      <nav className="flex-1 px-3 overflow-y-auto">
-        {NAV_SECTIONS.map((section) => (
+      <nav className={`flex-1 px-3 overflow-y-auto ${menuPrefs.compactMode ? 'space-y-1' : ''}`}>
+        {filteredSections.map((section) => (
           <CollapsibleSection
             key={section.title}
             section={section}
-            isOpen={openSections.has(section.title)}
-            onToggle={() => handleToggle(section.title)}
+            isOpen={menuPrefs.collapsible !== false ? openSections.has(section.title) : true}
+            onToggle={() => menuPrefs.collapsible !== false && handleToggle(section.title)}
+            showIcons={menuPrefs.showIcons !== false}
+            compactMode={menuPrefs.compactMode === true}
+            collapsible={menuPrefs.collapsible !== false}
           />
         ))}
       </nav>

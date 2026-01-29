@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProjectStore } from '@/core/store/projectStore'
+import { useUIStore } from '@/core/store/uiStore'
 import { getDocument } from '@/core/firebase/firestore'
 import { updateDocument } from '@/core/firebase/firestore'
 import { useAuthStore } from '@/core/store/authStore'
@@ -9,6 +10,7 @@ export default function ProjectSelector() {
   const navigate = useNavigate()
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const { projects, activeProject, setActiveProject } = useProjectStore()
+  const setTransitioning = useUIStore((s) => s.setTransitioning)
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -29,28 +31,49 @@ export default function ProjectSelector() {
   async function handleProjectSelect(project: typeof activeProject) {
     if (!project || !firebaseUser) return
 
+    // Don't animate if selecting the same project
+    if (activeProject?.id === project.id) {
+      setIsOpen(false)
+      return
+    }
+
     setIsOpen(false)
-    setActiveProject(project)
 
-    // Update user's active project
-    await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
-
-    // Check if onboarding is complete
+    // Check if onboarding is complete first
     try {
       const onboardingMeta = await getDocument(`projects/${project.id}/meta`, 'onboarding')
       if (!onboardingMeta?.completedAt) {
-        // Onboarding not complete, redirect to onboarding
+        // Onboarding not complete, redirect to onboarding without animation
+        setActiveProject(project)
+        await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
         navigate('/onboarding')
         return
       }
     } catch {
       // If document doesn't exist, assume onboarding not complete
+      setActiveProject(project)
+      await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
       navigate('/onboarding')
       return
     }
 
-    // Onboarding complete, go to dashboard
+    // Onboarding complete - animate the transition
+    // 1. Start transition (fade out current page)
+    setTransitioning(true)
+
+    // 2. Wait for fade out
+    await new Promise((resolve) => setTimeout(resolve, 400))
+
+    // 3. Switch project and navigate
+    setActiveProject(project)
+    await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
     navigate('/dashboard/overview')
+
+    // 4. Wait a bit then fade in
+    await new Promise((resolve) => setTimeout(resolve, 100))
+
+    // 5. End transition (fade in new page)
+    setTransitioning(false)
   }
 
   function handleCreateNew() {

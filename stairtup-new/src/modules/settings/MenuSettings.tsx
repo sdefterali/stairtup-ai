@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Card from '@/shared/ui/Card'
 import Button from '@/shared/ui/Button'
+import { useAuthStore } from '@/core/store/authStore'
+import { getDocument, updateDocument } from '@/core/firebase/firestore'
+import { toast } from 'react-hot-toast'
 
 interface MenuSection {
   id: string
@@ -22,11 +25,39 @@ const defaultSections: MenuSection[] = [
 ]
 
 export default function MenuSettings() {
+  const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const [sections, setSections] = useState<MenuSection[]>(defaultSections)
   const [sidebarPosition, setSidebarPosition] = useState<'left' | 'right'>('left')
   const [collapsible, setCollapsible] = useState(true)
   const [showIcons, setShowIcons] = useState(true)
   const [compactMode, setCompactMode] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+
+  // Load menu settings from Firestore
+  useEffect(() => {
+    async function loadSettings() {
+      if (!firebaseUser) return
+
+      try {
+        const menuSettings = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
+
+        if (menuSettings) {
+          if (menuSettings.sections) setSections(menuSettings.sections)
+          if (menuSettings.sidebarPosition) setSidebarPosition(menuSettings.sidebarPosition)
+          if (menuSettings.collapsible !== undefined) setCollapsible(menuSettings.collapsible)
+          if (menuSettings.showIcons !== undefined) setShowIcons(menuSettings.showIcons)
+          if (menuSettings.compactMode !== undefined) setCompactMode(menuSettings.compactMode)
+        }
+      } catch (error) {
+        console.warn('Failed to load menu settings:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadSettings()
+  }, [firebaseUser])
 
   const toggleSection = (id: string) => {
     setSections(sections.map(section =>
@@ -52,17 +83,95 @@ export default function MenuSettings() {
     setSections(newSections)
   }
 
-  const handleSave = () => {
-    // TODO: Save to Firestore or localStorage
-    alert('Menu settings saved! (Backend implementation pending)')
+  const handleSave = async () => {
+    if (!firebaseUser) {
+      toast.error('User not authenticated')
+      return
+    }
+
+    setSaving(true)
+
+    try {
+      await updateDocument(
+        `users/${firebaseUser.uid}/preferences`,
+        'menu',
+        {
+          sections,
+          sidebarPosition,
+          collapsible,
+          showIcons,
+          compactMode,
+          updatedAt: new Date().toISOString(),
+        }
+      )
+
+      toast.success('Menu settings saved successfully!')
+
+      // Trigger a page reload to apply changes to sidebar
+      setTimeout(() => {
+        window.location.reload()
+      }, 500)
+    } catch (error) {
+      console.error('Failed to save menu settings:', error)
+      toast.error('Failed to save menu settings')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleReset = () => {
-    setSections(defaultSections)
-    setSidebarPosition('left')
-    setCollapsible(true)
-    setShowIcons(true)
-    setCompactMode(false)
+  const handleReset = async () => {
+    if (!firebaseUser) {
+      toast.error('User not authenticated')
+      return
+    }
+
+    setSaving(true)
+
+    try {
+      // Reset local state
+      setSections(defaultSections)
+      setSidebarPosition('left')
+      setCollapsible(true)
+      setShowIcons(true)
+      setCompactMode(false)
+
+      // Delete from Firestore (or save default values)
+      await updateDocument(
+        `users/${firebaseUser.uid}/preferences`,
+        'menu',
+        {
+          sections: defaultSections,
+          sidebarPosition: 'left',
+          collapsible: true,
+          showIcons: true,
+          compactMode: false,
+          updatedAt: new Date().toISOString(),
+        }
+      )
+
+      toast.success('Menu settings reset to default!')
+
+      // Trigger a page reload to apply changes to sidebar
+      setTimeout(() => {
+        window.location.reload()
+      }, 500)
+    } catch (error) {
+      console.error('Failed to reset menu settings:', error)
+      toast.error('Failed to reset menu settings')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-coral-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Loading menu settings...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -83,9 +192,23 @@ export default function MenuSettings() {
               <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
                 Menu Sections
               </h2>
-              <Button variant="secondary" size="sm" onClick={handleReset}>
-                <i className="fas fa-undo mr-2"></i>
-                Reset to Default
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleReset}
+                disabled={saving}
+              >
+                {saving ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2"></div>
+                    Resetting...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-undo mr-2"></i>
+                    Reset to Default
+                  </>
+                )}
               </Button>
             </div>
 
@@ -169,9 +292,18 @@ export default function MenuSettings() {
             </div>
 
             <div className="mt-6 flex justify-end">
-              <Button onClick={handleSave}>
-                <i className="fas fa-save mr-2"></i>
-                Save Menu Order
+              <Button onClick={handleSave} disabled={saving}>
+                {saving ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-save mr-2"></i>
+                    Save All Settings
+                  </>
+                )}
               </Button>
             </div>
           </Card>
