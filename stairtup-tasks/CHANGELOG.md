@@ -24,6 +24,164 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [BREAKING] Dynamic Level System - Fully Admin Configurable
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** admin-core
+**Files Created/Modified:**
+- src/admin/super-admin/xp-config/LevelManagement.tsx (created - Level CRUD UI)
+- src/modules/progress/levelSystemDynamic.ts (created - Async level loading)
+- src/admin/super-admin/xp-config/XPConfigPage.tsx (modified - Integrated level management)
+- src/modules/dashboard/components/ProgressRingWidget.tsx (modified - Use async level system)
+- src/modules/dashboard/components/LevelUpAnimation.tsx (modified - Async level checks)
+- functions/seed-emulator.cjs (modified - Seed level system config)
+
+**Summary:**
+Complete overhaul of level system - removed all hardcoded level logic and made it fully configurable from admin panel. Levels now load dynamically from Firestore with caching.
+
+**BREAKING CHANGES:**
+- Level system now loads from Firestore instead of hardcoded constants
+- All level-related functions are now async (getLevelForXPAsync, etc.)
+- Components must use async versions to get level data
+
+**What Was Removed:**
+- ❌ Hardcoded "first level 150 XP then 50 XP stays" logic
+- ❌ All static LEVELS array usage (now dynamic)
+- ❌ Fixed level thresholds in code
+- ❌ Any assumptions about specific XP values
+
+**What's New:**
+- ✅ **Level Management UI**: Full CRUD for levels in admin panel
+- ✅ **Firestore Storage**: Levels stored at `/config/level-system`
+- ✅ **Dynamic Loading**: Levels load from Firestore with client-side cache
+- ✅ **Auto-Adjustment**: XP bar automatically adapts to configured levels
+- ✅ **5% Minimum**: Already implemented, works with any level config
+
+**Level Management Features:**
+```
+✅ Add new levels (with level number, name, XP, unlocks)
+✅ Edit existing levels (except level 0 - Dreamer)
+✅ Delete custom levels (level 0 protected)
+✅ Drag to reorder (future enhancement)
+✅ Visual table showing all levels
+✅ Collapsible section (default closed)
+```
+
+**Technical Implementation:**
+
+**Async Level Loading:**
+```typescript
+// Old (hardcoded):
+const level = getLevelForXP(totalXP)
+
+// New (dynamic):
+const level = await getLevelForXPAsync(totalXP)
+```
+
+**Caching Strategy:**
+```typescript
+let cachedLevels: LevelDefinition[] | null = null
+
+export async function loadLevels(): Promise<LevelDefinition[]> {
+  if (cachedLevels) return cachedLevels
+
+  const doc = await getDocument('config', 'level-system')
+  if (doc?.levels) {
+    cachedLevels = doc.levels
+    return cachedLevels
+  }
+
+  // Fallback to defaults
+  return DEFAULT_LEVELS
+}
+```
+
+**XP Bar Calculation:**
+```typescript
+// Fully dynamic - no hardcoded values
+const currentLevel = await getLevelForXPAsync(totalXP)
+const nextLevel = await getNextLevelAsync(currentLevel.level)
+
+const current = totalXP - currentLevel.xpRequired
+const needed = nextLevel.xpRequired - currentLevel.xpRequired
+const percentage = getXPProgressPercentage(current, needed)
+
+// Percentage calculation with 5% minimum
+const actualProgress = (current / needed) * 100
+const minProgress = 5
+return actualProgress === 0 ? minProgress : Math.round(actualProgress)
+```
+
+**Example Flow:**
+
+**Admin Configuration:**
+```
+Level 0: Dreamer (0 XP)
+Level 1: Thinker (100 XP)      ← Admin configures this
+Level 2: Planner (250 XP)      ← Admin configures this
+Level 3: Builder (500 XP)
+...
+```
+
+**User with 160 XP:**
+```
+Current Level: 1 (Thinker - 100 XP required)
+Next Level: 2 (Planner - 250 XP required)
+
+Progress Calculation:
+- Current XP in level: 160 - 100 = 60 XP
+- XP needed for next: 250 - 100 = 150 XP
+- Progress: 60 / 150 = 40%
+
+Display:
+- "Level 1 — Thinker"
+- "160 XP"
+- Bar: "60 XP / 150 XP" (40% filled)
+- "Next: Planner — Export features"
+```
+
+**Firestore Structure:**
+```json
+/config/level-system
+{
+  "levels": [
+    { "level": 0, "name": "Dreamer", "xpRequired": 0, "unlocks": "Basic access" },
+    { "level": 1, "name": "Thinker", "xpRequired": 100, "unlocks": "Spark personality options" },
+    { "level": 2, "name": "Planner", "xpRequired": 250, "unlocks": "Export features" },
+    ...
+  ],
+  "updatedAt": Timestamp
+}
+```
+
+**Admin UI Location:**
+```
+/admin/xp-config
+  ├─ Level System ▶ [+ Add Level]
+  ├─ XP Rewards per Action ▶
+  ├─ Streak Multipliers ▶
+  └─ Example Calculations ▶
+```
+
+**Benefits:**
+- ✅ No hardcoded XP values in code
+- ✅ Admin has full control over progression
+- ✅ Easy to adjust balance without code changes
+- ✅ A/B test different progression curves
+- ✅ Create seasonal/event levels
+- ✅ Automatic fallback to defaults if Firestore unavailable
+
+**Testing:**
+1. Login as admin: `admin@stairtup.com`
+2. Go to `/admin/xp-config`
+3. Expand "Level System"
+4. Click "Edit" on Level 1
+5. Change XP Required to 200 (from 100)
+6. Click "Save Changes"
+7. Check dashboard - XP bar adjusts automatically!
+
+---
+
 ## [ADMIN-IMPROVEMENTS] All Admin Pages with Collapsible Sections (Default Closed)
 **Date:** 2026-01-29
 **Status:** completed
