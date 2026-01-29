@@ -4,6 +4,9 @@
    STAIRTUP V2.0 - Global Styles & Theme
    ============================================ */
 
+/* Dark Mode Variant - Class-based strategy */
+@variant dark (&:where(.dark, .dark *));
+
 /* Custom CSS Variables - Coral-Orange Design System */
 @theme {
   /* Coral-Orange Primary Gradient */
