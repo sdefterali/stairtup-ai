@@ -250,6 +250,49 @@ async function seedData() {
     });
     console.log('  ✓ AI keys stored');
 
+    // 5. Create XP system configuration
+    console.log('\n⭐ Creating XP configuration...');
+    await db.doc('config/xp-system').set({
+      xpTable: {
+        complete_field: 10,
+        complete_submodule: 50,
+        complete_module: 200,
+        run_ai_analysis: 15,
+        log_interview: 25,
+        add_competitor: 15,
+        start_conversation: 5,
+        daily_login: 10,
+        streak_7: 50,
+        streak_30: 200,
+        export_document: 10,
+      },
+      streakMultipliers: {
+        3: 1.1,
+        7: 1.2,
+        14: 1.3,
+        30: 1.5,
+      },
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    console.log('  ✓ XP system configured');
+
+    // 6. Create XP action labels
+    await db.doc('config/xp-action-labels').set({
+      complete_field: 'Complete a form field',
+      complete_submodule: 'Complete a sub-module',
+      complete_module: 'Complete a full module',
+      run_ai_analysis: 'Run AI analysis',
+      log_interview: 'Log an interview',
+      add_competitor: 'Add a competitor',
+      start_conversation: 'Start a Spark conversation',
+      daily_login: 'Daily login',
+      streak_7: 'Streak bonus (7 days)',
+      streak_30: 'Streak bonus (30 days)',
+      export_document: 'Export a document',
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    console.log('  ✓ XP action labels configured');
+
     console.log('\n✅ Seeding complete!\n');
     console.log('📋 Demo Accounts:');
     console.log('  Admin:   admin@stairtup.com / admin123');
