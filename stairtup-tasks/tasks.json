@@ -1,7 +1,7 @@
 {
   "project": "STAIRTUP V2.0",
   "version": "2.0.0",
-  "lastUpdated": "2026-01-29",
+  "lastUpdated": "2026-01-30",
   "tasks": [
     {
       "id": "TASK-001",
@@ -462,6 +462,44 @@
         "stairtup-new/src/shared/layout/Sidebar.tsx"
       ],
       "notes": "projectStore.ts: Added Zustand persist middleware to save activeProject and projects array to localStorage (key: 'stairtup-project-store'). RootRedirect.tsx: Smart routing component checks auth state and activeProject, redirects accordingly. ProjectSelector.tsx: Dropdown component with project list, active project indicator (checkmark), 'Create new' and 'Manage projects' buttons, click-outside-to-close behavior. Sidebar.tsx: Replaced static project display with ProjectSelector. App.tsx: Added '/' route with RootRedirect, changed default redirect to '/'."
+    },
+    {
+      "id": "TASK-025",
+      "title": "Collapsible Admin Sections & XP Action Management",
+      "description": "Add collapsible/toggleable sections to all admin pages using new CollapsibleSection component. Implement dynamic XP action management with add/delete capabilities. All admin sections now default to closed state for cleaner UI. Add outer wrappers to Users and Onboarding pages for consistency.",
+      "status": "completed",
+      "priority": "medium",
+      "phase": "admin-polish",
+      "dependencies": ["TASK-016", "TASK-017"],
+      "estimatedFiles": [
+        "stairtup-new/src/shared/ui/CollapsibleSection.tsx",
+        "stairtup-new/src/shared/ui/index.ts",
+        "stairtup-new/src/admin/super-admin/xp-config/XPConfigPage.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/AIBrainsPage.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/ModuleAssignments.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/SparkPersonaEditor.tsx",
+        "stairtup-new/src/admin/super-admin/users/UsersPage.tsx",
+        "stairtup-new/src/admin/super-admin/onboarding/OnboardingQuestionsPage.tsx"
+      ],
+      "notes": "CollapsibleSection.tsx: Reusable wrapper component with toggle functionality, smooth animations, support for header actions (buttons), and configurable defaultOpen state. All admin sections wrapped in CollapsibleSection with defaultOpen={false}. XP Config: Added modal for adding new XP actions with ID auto-formatting (lowercase, underscores), display labels stored separately in /config/xp-action-labels. Custom actions can be deleted (built-in actions protected). Users and Onboarding pages now have proper section wrappers with collapsible tables. AI Brains sections (Providers, Assignments, Persona) all collapsible. Benefits: cleaner initial view, better performance (collapsed sections don't render children), modular organization."
+    },
+    {
+      "id": "TASK-026",
+      "title": "Dynamic Level System - Admin Configurable",
+      "description": "Complete overhaul of level system to be fully dynamic and configurable from admin panel. Remove all hardcoded level logic. Implement Level Management UI with CRUD operations. Levels now load from Firestore with caching. XP bar automatically adjusts to admin-configured level thresholds. 5% minimum visibility ensures bar never appears empty.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "admin-core",
+      "dependencies": ["TASK-014", "TASK-025"],
+      "estimatedFiles": [
+        "stairtup-new/src/admin/super-admin/xp-config/LevelManagement.tsx",
+        "stairtup-new/src/admin/super-admin/xp-config/XPConfigPage.tsx",
+        "stairtup-new/src/modules/progress/levelSystemDynamic.ts",
+        "stairtup-new/src/modules/dashboard/components/ProgressRingWidget.tsx",
+        "stairtup-new/src/modules/dashboard/components/LevelUpAnimation.tsx",
+        "stairtup-new/functions/seed-emulator.cjs"
+      ],
+      "notes": "BREAKING: Level system now async. LevelManagement.tsx: Full CRUD UI for levels - add/edit/delete with modal, grid display showing level number/name/XP/unlocks, level 0 protected from deletion. levelSystemDynamic.ts: Async level loading functions (loadLevels, getLevelForXPAsync, getXPDisplayAsync) with client-side caching. Falls back to default levels if Firestore unavailable. Cache can be cleared after admin updates. ProgressRingWidget.tsx: Updated to use getXPDisplayAsync, shows loading state while fetching. LevelUpAnimation.tsx: Uses getLevelForXPAsync for level-up detection. XP bar calculation: (currentXP - currentLevelXP) / (nextLevelXP - currentLevelXP) with 5% minimum visibility. Seed script updated to include /config/level-system with 6 default levels. Firestore structure: /config/level-system → { levels: [{ level, name, xpRequired, unlocks }], updatedAt }. Admin can now adjust level progression without code changes. Removed hardcoded '150 XP for level 1' and '50 XP stays on bar' logic - everything now dynamic."
     }
   ]
 }
