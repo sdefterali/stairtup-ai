@@ -1,15 +1,48 @@
+import { useState, useEffect } from 'react'
 import { Card, ProgressRing } from '@/shared/ui'
 import { useProgressStore } from '@/core/store/progressStore'
-import { getXPDisplay } from '@/modules/progress/levelSystem'
+import { getXPDisplayAsync } from '@/modules/progress/levelSystemDynamic'
+import type { LevelDefinition } from '@/modules/progress/types'
 
 export default function ProgressRingWidget() {
   const { totalXP, overallProgress, isAnimatingLevelUp, animatedXP } = useProgressStore()
+  const [xpDisplay, setXpDisplay] = useState<{
+    currentXP: number
+    neededXP: number
+    percentage: number
+    currentLevel: LevelDefinition
+    nextLevel: LevelDefinition | null
+  } | null>(null)
 
   // Use animated XP during level-up animation, otherwise use actual XP
   const displayXP = isAnimatingLevelUp ? animatedXP : totalXP
 
-  // Get all XP display info from engine
-  const { currentXP, neededXP, percentage, currentLevel, nextLevel } = getXPDisplay(displayXP)
+  useEffect(() => {
+    async function loadXPDisplay() {
+      const display = await getXPDisplayAsync(displayXP)
+      setXpDisplay(display)
+    }
+    loadXPDisplay()
+  }, [displayXP])
+
+  if (!xpDisplay) {
+    return (
+      <Card padding="lg" className="flex flex-col items-center text-center">
+        <ProgressRing
+          value={overallProgress}
+          size={160}
+          strokeWidth={10}
+          label="Overall"
+          sublabel="Progress"
+        />
+        <div className="mt-6 animate-pulse">
+          <div className="h-6 w-32 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        </div>
+      </Card>
+    )
+  }
+
+  const { currentXP, neededXP, percentage, currentLevel, nextLevel } = xpDisplay
 
   return (
     <Card padding="lg" className="flex flex-col items-center text-center">

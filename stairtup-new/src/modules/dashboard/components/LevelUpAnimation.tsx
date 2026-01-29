@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useProgressStore } from '@/core/store/progressStore'
 import { useProjectStore } from '@/core/store/projectStore'
 import { getDocument } from '@/core/firebase/firestore'
-import { getLevelForXP } from '@/modules/progress/levelSystem'
+import { getLevelForXPAsync } from '@/modules/progress/levelSystemDynamic'
 
 interface RewardsData {
   totalXP: number
@@ -95,8 +95,8 @@ export default function LevelUpAnimation() {
 
           // Check if we should show level-up modal (but not XP gain animation)
           if (currentXP > 0) {
-            const oldLevel = getLevelForXP(0)
-            const currentLevel = getLevelForXP(currentXP)
+            const oldLevel = await getLevelForXPAsync(0)
+            const currentLevel = await getLevelForXPAsync(currentXP)
 
             if (currentLevel.level > oldLevel.level && !hasShownLevelUp(activeProject.id, currentLevel.level)) {
               setNewLevel(currentLevel.level)
@@ -139,8 +139,8 @@ export default function LevelUpAnimation() {
           setShowXP(true)
 
           // Check for level-up
-          const oldLevel = getLevelForXP(previousXP.current)
-          const currentLevel = getLevelForXP(currentXP)
+          const oldLevel = await getLevelForXPAsync(previousXP.current)
+          const currentLevel = await getLevelForXPAsync(currentXP)
 
           if (currentLevel.level > oldLevel.level && !hasShownLevelUp(activeProject.id, currentLevel.level)) {
             setNewLevel(currentLevel.level)

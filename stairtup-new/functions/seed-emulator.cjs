@@ -293,6 +293,20 @@ async function seedData() {
     });
     console.log('  ✓ XP action labels configured');
 
+    // 7. Create level system
+    await db.doc('config/level-system').set({
+      levels: [
+        { level: 0, name: 'Dreamer', xpRequired: 0, unlocks: 'Basic access' },
+        { level: 1, name: 'Thinker', xpRequired: 100, unlocks: 'Spark personality options' },
+        { level: 2, name: 'Planner', xpRequired: 250, unlocks: 'Export features' },
+        { level: 3, name: 'Builder', xpRequired: 500, unlocks: 'Advanced AI analysis' },
+        { level: 4, name: 'Launcher', xpRequired: 1000, unlocks: 'Pitch tools access' },
+        { level: 5, name: 'Scaler', xpRequired: 2500, unlocks: 'All premium features' },
+      ],
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    console.log('  ✓ Level system configured');
+
     console.log('\n✅ Seeding complete!\n');
     console.log('📋 Demo Accounts:');
     console.log('  Admin:   admin@stairtup.com / admin123');

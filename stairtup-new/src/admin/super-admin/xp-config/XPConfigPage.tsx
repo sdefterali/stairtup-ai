@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Button, Input, Spinner, Modal, CollapsibleSection } from '@/shared/ui'
 import { getDocument, setDocument } from '@/core/firebase/firestore'
 import { toast } from 'react-hot-toast'
+import type { LevelDefinition } from '@/modules/progress/types'
+import LevelManagement from './LevelManagement'
 
 interface XPConfig {
   xpTable: Record<string, number>
@@ -49,9 +51,19 @@ const DEFAULT_XP_ACTION_LABELS: Record<string, string> = {
   export_document: 'Export a document',
 }
 
+const DEFAULT_LEVELS: LevelDefinition[] = [
+  { level: 0, name: 'Dreamer', xpRequired: 0, unlocks: 'Basic access' },
+  { level: 1, name: 'Thinker', xpRequired: 100, unlocks: 'Spark personality options' },
+  { level: 2, name: 'Planner', xpRequired: 250, unlocks: 'Export features' },
+  { level: 3, name: 'Builder', xpRequired: 500, unlocks: 'Advanced AI analysis' },
+  { level: 4, name: 'Launcher', xpRequired: 1000, unlocks: 'Pitch tools access' },
+  { level: 5, name: 'Scaler', xpRequired: 2500, unlocks: 'All premium features' },
+]
+
 export default function XPConfigPage() {
   const [config, setConfig] = useState<XPConfig>(DEFAULT_XP_CONFIG)
   const [actionLabels, setActionLabels] = useState<Record<string, string>>(DEFAULT_XP_ACTION_LABELS)
+  const [levels, setLevels] = useState<LevelDefinition[]>(DEFAULT_LEVELS)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [showAddModal, setShowAddModal] = useState(false)
@@ -67,12 +79,16 @@ export default function XPConfigPage() {
     try {
       const xpDoc = await getDocument('config', 'xp-system')
       const labelsDoc = await getDocument('config', 'xp-action-labels')
+      const levelsDoc = await getDocument('config', 'level-system')
 
       if (xpDoc) {
         setConfig(xpDoc as XPConfig)
       }
       if (labelsDoc) {
         setActionLabels(labelsDoc as Record<string, string>)
+      }
+      if (levelsDoc && (levelsDoc as any).levels) {
+        setLevels((levelsDoc as any).levels as LevelDefinition[])
       }
     } catch (error) {
       console.warn('[XPConfig] Failed to load config, using defaults:', error)
@@ -86,7 +102,8 @@ export default function XPConfigPage() {
     try {
       await setDocument('config', 'xp-system', config)
       await setDocument('config', 'xp-action-labels', actionLabels)
-      toast.success('XP configuration saved!')
+      await setDocument('config', 'level-system', { levels })
+      toast.success('Configuration saved!')
     } catch (error) {
       console.error('[XPConfig] Save failed:', error)
       toast.error('Failed to save configuration')
@@ -118,9 +135,10 @@ export default function XPConfigPage() {
   }
 
   function handleReset() {
-    if (confirm('Reset to default XP values?')) {
+    if (confirm('Reset to default values?')) {
       setConfig(DEFAULT_XP_CONFIG)
       setActionLabels(DEFAULT_XP_ACTION_LABELS)
+      setLevels(DEFAULT_LEVELS)
       toast.success('Reset to defaults')
     }
   }
@@ -131,13 +149,11 @@ export default function XPConfigPage() {
       return
     }
 
-    // Check if action already exists
     if (config.xpTable[newActionId]) {
       toast.error('Action ID already exists')
       return
     }
 
-    // Add new action
     setConfig((prev) => ({
       ...prev,
       xpTable: {
@@ -151,7 +167,6 @@ export default function XPConfigPage() {
       [newActionId]: newActionLabel,
     }))
 
-    // Reset form
     setNewActionId('')
     setNewActionLabel('')
     setNewActionXP('10')
@@ -190,10 +205,10 @@ export default function XPConfigPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            XP Configuration
+            XP & Level Configuration
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Configure how much XP users earn for different actions
+            Configure XP rewards, streak bonuses, and level progression
           </p>
         </div>
         <div className="flex gap-3">
@@ -205,6 +220,9 @@ export default function XPConfigPage() {
           </Button>
         </div>
       </div>
+
+      {/* Level Management */}
+      <LevelManagement levels={levels} onChange={setLevels} />
 
       {/* XP Actions Table */}
       <CollapsibleSection
