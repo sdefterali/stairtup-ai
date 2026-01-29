@@ -24,6 +24,74 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [ADMIN-IMPROVEMENTS] All Admin Pages with Collapsible Sections (Default Closed)
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** admin-polish
+**Files Created/Modified:**
+- src/admin/super-admin/users/UsersPage.tsx (modified - added CollapsibleSection wrapper)
+- src/admin/super-admin/onboarding/OnboardingQuestionsPage.tsx (modified - added CollapsibleSection wrapper)
+- src/admin/super-admin/xp-config/XPConfigPage.tsx (modified - all sections default closed)
+- src/admin/super-admin/ai-brains/AIBrainsPage.tsx (modified - all sections default closed)
+- src/admin/super-admin/ai-brains/ModuleAssignments.tsx (modified - default closed)
+- src/admin/super-admin/ai-brains/SparkPersonaEditor.tsx (modified - default closed)
+
+**Summary:**
+Completed admin UI consistency - all pages now use collapsible sections that start in closed state by default. Every section acts as a toggleable module for better organization.
+
+**Key Changes:**
+- **Users Page**: User table wrapped in CollapsibleSection with search functionality
+- **Onboarding Page**: Questions table wrapped in CollapsibleSection with "Add Question" button
+- **XP Config**: All sections (XP Actions, Streak Multipliers, Examples) default closed
+- **AI Brains**: All sections (Providers, Assignments, Persona) default closed
+- **Default State**: Changed from `defaultOpen={true}` to `defaultOpen={false}` globally
+
+**User Experience Flow:**
+```
+1. User navigates to /admin/xp-config
+   → All sections closed (clean view)
+
+2. Click "XP Rewards per Action ▶"
+   → Section expands smoothly with animation
+   → Shows all XP actions in table
+
+3. Click "Add Action" in header
+   → Modal opens (section stays expanded)
+   → Add new action
+
+4. Click section header again
+   → Section collapses with animation
+   → Returns to compact view
+```
+
+**Benefits:**
+- ✅ Cleaner initial view (no overwhelming content)
+- ✅ Consistent behavior across all admin pages
+- ✅ Better performance (collapsed sections don't render children)
+- ✅ Modular organization (each section independent)
+- ✅ Easy navigation (expand only what you need)
+
+**Pages Updated:**
+```
+/admin/ai-brains
+  ├─ AI Providers ▶
+  ├─ Module AI Assignments ▶
+  └─ Spark Persona ▶
+
+/admin/users
+  └─ Users ▶
+
+/admin/onboarding
+  └─ Onboarding Questions ▶
+
+/admin/xp-config
+  ├─ XP Rewards per Action ▶
+  ├─ Streak Multipliers ▶
+  └─ Example Calculations ▶
+```
+
+---
+
 ## [ADMIN-IMPROVEMENTS] Collapsible Sections & XP Action Management
 **Date:** 2026-01-29
 **Status:** completed
