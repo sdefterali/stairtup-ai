@@ -20,7 +20,25 @@ export default function LevelUpAnimation() {
   const [newLevelName, setNewLevelName] = useState('')
   const previousXP = useRef<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const hasShownInitialAnimation = useRef(false)
+
+  // Check if we've shown the level-up for this project's current level
+  const getStorageKey = (projectId: string, level: number) =>
+    `levelup-shown-${projectId}-${level}`
+
+  const hasShownLevelUp = (projectId: string, level: number) => {
+    return localStorage.getItem(getStorageKey(projectId, level)) === 'true'
+  }
+
+  const markLevelUpShown = (projectId: string, level: number) => {
+    localStorage.setItem(getStorageKey(projectId, level), 'true')
+  }
+
+  const closeLevelUp = () => {
+    if (activeProject) {
+      markLevelUpShown(activeProject.id, newLevel)
+    }
+    setLevelUp(false)
+  }
 
   useEffect(() => {
     if (!activeProject) {
@@ -49,9 +67,8 @@ export default function LevelUpAnimation() {
           previousXP.current = 0 // Start from 0 to show full XP gain
 
           // If user has XP on first load (just completed onboarding), show animation!
-          if (currentXP > 0 && !hasShownInitialAnimation.current) {
+          if (currentXP > 0) {
             console.log('[LevelUpAnimation] Showing initial animation for XP:', currentXP)
-            hasShownInitialAnimation.current = true
             const gain = currentXP
             setXPGain(gain)
             setShowXP(true)
@@ -61,21 +78,35 @@ export default function LevelUpAnimation() {
             const currentLevel = getLevelForXP(currentXP)
             console.log('[LevelUpAnimation] Level check - old:', oldLevel, 'new:', currentLevel)
 
-            if (currentLevel.level > oldLevel.level) {
+            if (currentLevel.level > oldLevel.level && !hasShownLevelUp(activeProject.id, currentLevel.level)) {
               console.log('[LevelUpAnimation] LEVEL UP! From', oldLevel.level, 'to', currentLevel.level)
-              setLevelUp(true)
               setNewLevel(currentLevel.level)
               setNewLevelName(currentLevel.name)
 
-              // Play level-up sound
-              if (audioRef.current) {
-                audioRef.current.play().catch(() => {
-                  // Audio play failed - user interaction needed
-                })
-              }
+              // Update store first (triggers progress ring animation)
+              setProgress({
+                totalXP: currentXP,
+                level: currentLevel.level,
+                levelName: currentLevel.name,
+              })
 
-              // Hide level-up animation after 5 seconds
-              setTimeout(() => setLevelUp(false), 5000)
+              // Wait for progress ring to animate, then show modal
+              setTimeout(() => {
+                setLevelUp(true)
+                // Play level-up sound
+                if (audioRef.current) {
+                  audioRef.current.play().catch(() => {
+                    // Audio play failed - user interaction needed
+                  })
+                }
+              }, 2000) // 2 seconds delay for ring animation
+            } else {
+              // No level-up, just update store
+              setProgress({
+                totalXP: currentXP,
+                level: rewards.level || 0,
+                levelName: rewards.levelName || 'Dreamer',
+              })
             }
 
             // Hide XP gain after 3 seconds
@@ -84,12 +115,6 @@ export default function LevelUpAnimation() {
             // Update previousXP for next check
             previousXP.current = currentXP
           }
-
-          setProgress({
-            totalXP: currentXP,
-            level: rewards.level || 0,
-            levelName: rewards.levelName || 'Dreamer',
-          })
           return
         }
 
@@ -104,28 +129,28 @@ export default function LevelUpAnimation() {
           const oldLevel = getLevelForXP(previousXP.current)
           const currentLevel = getLevelForXP(currentXP)
 
-          if (currentLevel.level > oldLevel.level) {
-            setLevelUp(true)
-            setNewLevel(currentLevel.level)
-            setNewLevelName(currentLevel.name)
-
-            // Play level-up sound
-            if (audioRef.current) {
-              audioRef.current.play().catch(() => {
-                // Audio play failed - user interaction needed
-              })
-            }
-
-            // Hide level-up animation after 5 seconds
-            setTimeout(() => setLevelUp(false), 5000)
-          }
-
-          // Update store
+          // Update store first (triggers progress ring animation)
           setProgress({
             totalXP: currentXP,
             level: currentLevel.level,
             levelName: currentLevel.name,
           })
+
+          if (currentLevel.level > oldLevel.level && !hasShownLevelUp(activeProject.id, currentLevel.level)) {
+            setNewLevel(currentLevel.level)
+            setNewLevelName(currentLevel.name)
+
+            // Wait for progress ring to animate, then show modal
+            setTimeout(() => {
+              setLevelUp(true)
+              // Play level-up sound
+              if (audioRef.current) {
+                audioRef.current.play().catch(() => {
+                  // Audio play failed - user interaction needed
+                })
+              }
+            }, 2000) // 2 seconds delay for ring animation
+          }
 
           // Hide XP gain after 3 seconds
           setTimeout(() => setShowXP(false), 3000)
@@ -162,27 +187,29 @@ export default function LevelUpAnimation() {
             animation: 'floatUp 3s ease-out forwards',
           }}
         >
-          <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 drop-shadow-lg">
-            +{xpGain} XP
+          <div className="px-8 py-4 rounded-2xl bg-gradient-to-r from-coral-500/90 to-orange-500/90 backdrop-blur-sm shadow-2xl border-2 border-white/20">
+            <div className="text-6xl font-bold text-white drop-shadow-lg">
+              +{xpGain} XP
+            </div>
           </div>
         </div>
       )}
 
       {/* Level-Up Modal */}
       {levelUp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="fixed inset-0 w-screen h-screen z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
           <div
-            className="relative"
+            className="relative max-w-lg mx-4"
             style={{
-              animation: 'scaleIn 0.5s ease-out forwards',
+              animation: 'scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
             }}
           >
             {/* Celebration particles */}
-            <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
               {[...Array(20)].map((_, i) => (
                 <div
                   key={i}
-                  className="absolute w-2 h-2 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full"
+                  className="absolute w-2 h-2 bg-gradient-coral rounded-full"
                   style={{
                     left: `${Math.random() * 100}%`,
                     top: `${Math.random() * 100}%`,
@@ -194,15 +221,30 @@ export default function LevelUpAnimation() {
             </div>
 
             {/* Level-up card */}
-            <div className="relative bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 rounded-2xl p-12 text-center shadow-2xl border-4 border-yellow-400">
+            <div
+              className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl p-12 text-center shadow-2xl border-4 border-coral-500"
+              style={{
+                animation: 'burst 0.6s ease-out',
+              }}
+            >
+              {/* Close button */}
+              <button
+                onClick={closeLevelUp}
+                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-gray-700/50 hover:bg-gray-700 transition-colors text-gray-300 hover:text-white"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+
               <div className="mb-6">
                 <div className="text-8xl mb-4 animate-bounce">🎉</div>
                 <h2 className="text-5xl font-bold text-white mb-2">Level Up!</h2>
-                <p className="text-2xl text-yellow-300">You're now a</p>
+                <p className="text-2xl text-coral-400">You're now a</p>
               </div>
 
               <div className="my-8">
-                <div className="text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-orange-500 animate-pulse">
+                <div className="text-7xl font-bold text-transparent bg-clip-text bg-gradient-coral animate-pulse">
                   {newLevelName}
                 </div>
                 <div className="text-4xl text-white mt-2">Level {newLevel}</div>
@@ -211,6 +253,13 @@ export default function LevelUpAnimation() {
               <div className="mt-8 text-lg text-gray-300">
                 Keep going! Great things ahead! 🚀
               </div>
+
+              <button
+                onClick={closeLevelUp}
+                className="mt-6 px-8 py-3 bg-gradient-coral text-white rounded-xl font-semibold hover:opacity-90 transition-opacity"
+              >
+                Continue
+              </button>
             </div>
           </div>
         </div>
@@ -240,6 +289,32 @@ export default function LevelUpAnimation() {
           100% {
             transform: translateY(-100px) scale(0);
             opacity: 0;
+          }
+        }
+
+        @keyframes scaleIn {
+          0% {
+            transform: scale(0) rotate(-10deg);
+            opacity: 0;
+          }
+          50% {
+            transform: scale(1.1) rotate(5deg);
+          }
+          100% {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+          }
+        }
+
+        @keyframes burst {
+          0% {
+            box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+          }
+          50% {
+            box-shadow: 0 0 0 40px rgba(255, 107, 107, 0);
+          }
+          100% {
+            box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
           }
         }
       `}</style>

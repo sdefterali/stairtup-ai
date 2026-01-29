@@ -5,6 +5,7 @@ import { useAuth } from '@/core/auth/useAuth'
 import { useOnboardingStore } from './store'
 import { loadOnboardingQuestions, loadDraft, saveDraft, completeOnboarding } from './api'
 import { Spinner } from '@/shared/ui'
+import SparkChatDrawer from '@/shared/layout/SparkChatDrawer'
 import WelcomeScreen from './WelcomeScreen'
 import QuestionStep from './QuestionStep'
 import StoryStep from './StoryStep'
@@ -31,6 +32,7 @@ export default function OnboardingWizard() {
   const [isSaving, setIsSaving] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const [showSparkDrawer, setShowSparkDrawer] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
 
   // Initialize theme on mount
@@ -301,7 +303,7 @@ export default function OnboardingWizard() {
 
             {/* Spark AI */}
             <button
-              onClick={() => navigate('/mentor')}
+              onClick={() => setShowSparkDrawer(true)}
               className="relative w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 shadow-lg hover:shadow-xl"
               title="Spark AI"
             >
@@ -310,6 +312,9 @@ export default function OnboardingWizard() {
             </button>
           </div>
         </div>
+
+        {/* Spark Chat Drawer */}
+        <SparkChatDrawer isOpen={showSparkDrawer} onClose={() => setShowSparkDrawer(false)} />
 
         {/* Progress bar - Only show during questions */}
         {phase === 'questions' && (

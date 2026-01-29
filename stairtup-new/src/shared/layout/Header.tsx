@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/core/auth/useAuth'
 import { useUIStore } from '@/core/store/uiStore'
+import SparkChatDrawer from './SparkChatDrawer'
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/projects': 'Projects',
@@ -30,6 +31,7 @@ export default function Header() {
   const toggleSidebar = useUIStore((s) => s.toggleSidebar)
   const [isDark, setIsDark] = useState(false)
   const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const [showSparkDrawer, setShowSparkDrawer] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
 
   // Don't show breadcrumb on these pages (they show their own header)
@@ -86,6 +88,7 @@ export default function Header() {
   }
 
   return (
+    <>
     <header className="bg-white dark:bg-[#0f1117] border-b border-gray-200 dark:border-gray-800 p-4 flex items-center justify-between sticky top-0 z-10">
       <div className="flex items-center gap-4 flex-1">
         {/* Mobile hamburger */}
@@ -105,8 +108,8 @@ export default function Header() {
         )}
 
         {/* Search */}
-        <div className="flex-1">
-          <div className="relative max-w-2xl">
+        <div className="flex-1 max-w-3xl">
+          <div className="relative">
             <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
             <input
               type="search"
@@ -204,7 +207,7 @@ export default function Header() {
 
         {/* Spark AI */}
         <button
-          onClick={() => navigate('/mentor')}
+          onClick={() => setShowSparkDrawer(true)}
           className="relative w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 transition-all duration-200 shadow-lg hover:shadow-xl"
           title="Spark AI"
         >
@@ -213,5 +216,9 @@ export default function Header() {
         </button>
       </div>
     </header>
+
+    {/* Spark Chat Drawer */}
+    <SparkChatDrawer isOpen={showSparkDrawer} onClose={() => setShowSparkDrawer(false)} />
+  </>
   )
 }

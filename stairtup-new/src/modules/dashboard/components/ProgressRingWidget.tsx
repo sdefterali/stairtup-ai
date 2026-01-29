@@ -35,7 +35,7 @@ export default function ProgressRingWidget() {
           </div>
           <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-coral animate-progress-fill transition-all duration-500"
+              className="h-full rounded-full bg-gradient-coral transition-all duration-[2000ms] ease-out"
               style={{ width: `${Math.round((current / needed) * 100)}%` }}
             />
           </div>
