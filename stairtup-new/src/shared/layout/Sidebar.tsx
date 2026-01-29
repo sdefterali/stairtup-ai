@@ -156,11 +156,6 @@ export default function Sidebar() {
 
   // Find which section contains the current path
   const getActiveSectionTitle = (pathname: string): string => {
-    // Eğer settings veya help sayfasındaysak, localStorage'dan son section'ı al
-    if (pathname.startsWith('/settings') || pathname.startsWith('/help')) {
-      return localStorage.getItem('lastActiveSection') || 'DASHBOARD'
-    }
-
     for (const section of NAV_SECTIONS) {
       for (const item of section.items) {
         if (pathname.startsWith(item.path)) {
@@ -171,20 +166,29 @@ export default function Sidebar() {
     return 'DASHBOARD' // Default to DASHBOARD if no match
   }
 
-  // State: open section based on current route
-  const [openSection, setOpenSection] = useState<string>(getActiveSectionTitle(location.pathname))
+  // State: multiple sections can be open at the same time
+  const [openSections, setOpenSections] = useState<Set<string>>(() => {
+    // Initialize with the active section
+    const activeSection = getActiveSectionTitle(location.pathname)
+    return new Set([activeSection])
+  })
 
-  // Update open section when route changes
+  // Update open sections when route changes (add active section if not already open)
   useEffect(() => {
-    setOpenSection(getActiveSectionTitle(location.pathname))
+    const activeSection = getActiveSectionTitle(location.pathname)
+    setOpenSections((prev) => new Set(prev).add(activeSection))
   }, [location.pathname])
 
   const handleToggle = (sectionTitle: string) => {
-    const newSection = openSection === sectionTitle ? '' : sectionTitle
-    setOpenSection(newSection)
-    if (newSection) {
-      localStorage.setItem('lastActiveSection', newSection)
-    }
+    setOpenSections((prev) => {
+      const newSet = new Set(prev)
+      if (newSet.has(sectionTitle)) {
+        newSet.delete(sectionTitle)
+      } else {
+        newSet.add(sectionTitle)
+      }
+      return newSet
+    })
   }
 
   return (
@@ -203,7 +207,7 @@ export default function Sidebar() {
           <CollapsibleSection
             key={section.title}
             section={section}
-            isOpen={openSection === section.title}
+            isOpen={openSections.has(section.title)}
             onToggle={() => handleToggle(section.title)}
           />
         ))}

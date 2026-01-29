@@ -18,8 +18,9 @@ export default function LevelUpAnimation() {
   const [levelUp, setLevelUp] = useState(false)
   const [newLevel, setNewLevel] = useState(0)
   const [newLevelName, setNewLevelName] = useState('')
-  const previousXP = useRef(0)
+  const previousXP = useRef<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const hasShownInitialAnimation = useRef(false)
 
   useEffect(() => {
     if (!activeProject) return
@@ -33,9 +34,44 @@ export default function LevelUpAnimation() {
         const rewards = rewardsData as RewardsData
         const currentXP = rewards.totalXP || 0
 
-        // Initialize previousXP on first load
-        if (previousXP.current === 0 && currentXP > 0) {
-          previousXP.current = currentXP
+        // First time loading - show animation if user just earned XP
+        if (previousXP.current === null) {
+          previousXP.current = 0 // Start from 0 to show full XP gain
+
+          // If user has XP on first load (just completed onboarding), show animation!
+          if (currentXP > 0 && !hasShownInitialAnimation.current) {
+            hasShownInitialAnimation.current = true
+            const gain = currentXP
+            setXPGain(gain)
+            setShowXP(true)
+
+            // Check for level-up from 0
+            const oldLevel = getLevelForXP(0)
+            const currentLevel = getLevelForXP(currentXP)
+
+            if (currentLevel.level > oldLevel.level) {
+              setLevelUp(true)
+              setNewLevel(currentLevel.level)
+              setNewLevelName(currentLevel.name)
+
+              // Play level-up sound
+              if (audioRef.current) {
+                audioRef.current.play().catch(() => {
+                  // Audio play failed - user interaction needed
+                })
+              }
+
+              // Hide level-up animation after 5 seconds
+              setTimeout(() => setLevelUp(false), 5000)
+            }
+
+            // Hide XP gain after 3 seconds
+            setTimeout(() => setShowXP(false), 3000)
+
+            // Update previousXP for next check
+            previousXP.current = currentXP
+          }
+
           setProgress({
             totalXP: currentXP,
             level: rewards.level || 0,
@@ -45,7 +81,7 @@ export default function LevelUpAnimation() {
         }
 
         // Check if XP increased
-        if (currentXP > previousXP.current) {
+        if (currentXP > (previousXP.current || 0)) {
           const gain = currentXP - previousXP.current
           setXPGain(gain)
           setShowXP(true)

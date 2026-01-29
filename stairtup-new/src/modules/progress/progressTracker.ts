@@ -178,21 +178,29 @@ function checkBadgeCondition(
  * Award XP for completing onboarding
  */
 export async function awardOnboardingXP(projectId: string, userId: string): Promise<number> {
-  // Award multiple XP bonuses for completing onboarding
-  const results = await Promise.all([
-    trackAction({
-      projectId,
-      action: 'complete_field',
-      userId,
-      metadata: { fieldCount: 1 },
-    }),
-    trackAction({
-      projectId,
-      action: 'start_conversation',
-      userId,
-    }),
-  ])
+  // Award XP for completing onboarding - enough to reach Level 1 (100 XP)
+  const result = await trackAction({
+    projectId,
+    action: 'complete_submodule', // 50 XP
+    userId,
+    metadata: {
+      moduleCompleted: 'onboarding',
+      fieldCount: 10
+    },
+  })
 
-  const totalXP = results.reduce((sum, r) => sum + r.xpEarned, 0)
+  // Award additional XP for starting their journey (total: 50 + 50 = 100 XP = Level 1!)
+  const bonus = await trackAction({
+    projectId,
+    action: 'complete_submodule', // Another 50 XP
+    userId,
+    metadata: {
+      moduleCompleted: 'journey-start',
+      fieldCount: 10
+    },
+  })
+
+  const totalXP = result.xpEarned + bonus.xpEarned
+  console.log('[awardOnboardingXP] Awarded', totalXP, 'XP for onboarding completion')
   return totalXP
 }

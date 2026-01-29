@@ -6,7 +6,7 @@ export default function WelcomeScreen() {
   // Draft is already loaded by the parent OnboardingWizard, we just need to switch phase
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen px-4">
+    <div className="flex flex-col items-center justify-center px-4 py-20">
       {/* Spark avatar */}
       <div className="w-20 h-20 rounded-full bg-gradient-coral flex items-center justify-center mb-8 shadow-lg shadow-primary/25">
         <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -15,10 +15,10 @@ export default function WelcomeScreen() {
       </div>
 
       {/* Title */}
-      <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3 text-center">
-        Welcome to Stairtup
+      <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3 text-center">
+        Create new project
       </h1>
-      <p className="text-gray-400 text-center max-w-md mb-10 text-base sm:text-lg">
+      <p className="text-gray-600 dark:text-gray-400 text-center max-w-md mb-10 text-base sm:text-lg">
         Let's get to know your startup idea. We'll ask you a few quick questions to personalize your journey.
       </p>
 
@@ -36,13 +36,6 @@ export default function WelcomeScreen() {
             Continue where you left off
           </button>
         )}
-      </div>
-
-      {/* Decorative dots */}
-      <div className="mt-16 flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-primary" />
-        <div className="w-2 h-2 rounded-full bg-gray-800" />
-        <div className="w-2 h-2 rounded-full bg-gray-800" />
       </div>
     </div>
   )

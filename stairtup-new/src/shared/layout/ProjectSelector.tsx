@@ -132,6 +132,3 @@ export default function ProjectSelector() {
     </div>
   )
 }
-    </div>
-  )
-}

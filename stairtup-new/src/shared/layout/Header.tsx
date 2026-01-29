@@ -93,13 +93,13 @@ export default function Header() {
         </button>
 
         {/* Search */}
-        <div className="flex-1 max-w-2xl">
-          <div className="relative">
+        <div className="flex-1">
+          <div className="relative max-w-2xl">
             <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
             <input
-              type="text"
+              type="search"
               placeholder="Search within project..."
-              className="w-full pl-11 pr-4 py-2.5 bg-gray-100 dark:bg-[#1a1d2e] border border-transparent focus:border-coral-400 dark:focus:border-coral-500 focus:bg-white dark:focus:bg-[#0f1117] rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-500 outline-none transition-all duration-200"
+              className="w-full pl-11 pr-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-coral-400 dark:focus:ring-coral-500 transition-shadow text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-500"
             />
           </div>
         </div>
