@@ -22,7 +22,7 @@ export default function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-card border border-transparent dark:border-gray-800 bg-white shadow-sm dark:shadow-none dark:bg-[var(--color-dark-card)] transition-colors ${hover ? 'hover-lift hover:shadow-card-hover cursor-pointer' : ''} ${paddingStyles[padding]} ${className}`}
+      className={`rounded-2xl border border-gray-100 dark:border-gray-800 bg-white shadow-sm dark:shadow-none dark:bg-[#0f1117] transition-colors ${hover ? 'hover-lift hover:shadow-card-hover cursor-pointer' : ''} ${paddingStyles[padding]} ${className}`}
       {...props}
     >
       {children}

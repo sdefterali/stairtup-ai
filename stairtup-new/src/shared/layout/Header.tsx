@@ -5,6 +5,7 @@ import { useUIStore } from '@/core/store/uiStore'
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/dashboard': 'Overview',
+  '/dashboard/overview': 'Overview',
   '/build/idea-forge': 'Idea Forge',
   '/build/idea-forge/core-profile': 'Core Profile',
   '/build/idea-forge/market-intel': 'Market Intel',
@@ -24,7 +25,7 @@ const BREADCRUMB_MAP: Record<string, string> = {
 export default function Header() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { profile, signOut } = useAuth()
+  const { profile, signOut, isSuperAdmin } = useAuth()
   const toggleSidebar = useUIStore((s) => s.toggleSidebar)
   const [isDark, setIsDark] = useState(false)
   const [showProfileMenu, setShowProfileMenu] = useState(false)
@@ -85,14 +86,14 @@ export default function Header() {
         {/* Mobile hamburger */}
         <button
           onClick={toggleSidebar}
-          className="lg:hidden"
+          className="lg:hidden text-gray-600 dark:text-gray-400"
           aria-label="Toggle menu"
         >
           <i className="fas fa-bars text-xl"></i>
         </button>
 
         {/* Page Title */}
-        <h1 className="text-2xl font-bold">{breadcrumb}</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{breadcrumb}</h1>
       </div>
 
       <div className="flex items-center gap-3">
@@ -111,7 +112,7 @@ export default function Header() {
 
         {/* Notifications */}
         <button className="relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e] transition-colors">
-          <i className="fas fa-bell"></i>
+          <i className="fas fa-bell text-gray-600 dark:text-gray-400"></i>
           <span className="absolute top-2 right-2 w-2 h-2 bg-coral-500 rounded-full"></span>
         </button>
 
@@ -133,6 +134,21 @@ export default function Header() {
           {/* Profile Dropdown Menu */}
           {showProfileMenu && (
             <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1a1d2e] rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
+              {isSuperAdmin && (
+                <>
+                  <button
+                    onClick={() => {
+                      setShowProfileMenu(false)
+                      navigate('/admin')
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0f1117] transition-colors"
+                  >
+                    <i className="fas fa-crown w-4 text-yellow-500"></i>
+                    <span>Super Admin</span>
+                  </button>
+                  <div className="border-t border-gray-200 dark:border-gray-700 my-2"></div>
+                </>
+              )}
               <button
                 onClick={() => {
                   setShowProfileMenu(false)

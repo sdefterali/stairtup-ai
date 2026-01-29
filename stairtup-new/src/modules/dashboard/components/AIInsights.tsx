@@ -80,12 +80,12 @@ export default function AIInsights() {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <Spinner size="sm" />
-              <h3 className="text-lg font-semibold text-gray-100">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 AI is Analyzing...
               </h3>
             </div>
           </div>
-          <p className="text-sm text-gray-400 mb-6">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             Our AI is reviewing your startup idea. This takes about 5 seconds.
           </p>
 
@@ -103,7 +103,7 @@ export default function AIInsights() {
     return (
       <Card padding="lg">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             AI Insights
           </h3>
           <button className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-smooth">
@@ -114,7 +114,7 @@ export default function AIInsights() {
             </svg>
           </button>
         </div>
-        <p className="text-sm text-gray-400 mb-6">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
           No analysis yet. Run a deep analysis in Idea Forge.
         </p>
         <Button
@@ -133,7 +133,7 @@ export default function AIInsights() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <span className="text-xl">🤖</span>
-          <h3 className="text-lg font-semibold text-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             AI Insights
           </h3>
         </div>

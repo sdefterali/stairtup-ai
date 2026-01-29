@@ -20,7 +20,7 @@ const NAV_SECTIONS: NavSection[] = [
   {
     title: 'DASHBOARD',
     icon: 'fa-chart-line',
-    items: [{ label: 'Overview', path: '/dashboard', icon: 'fa-home' }],
+    items: [{ label: 'Overview', path: '/dashboard/overview', icon: 'fa-home' }],
   },
   {
     title: 'BUILD',
@@ -123,7 +123,7 @@ function CollapsibleSection({
       {/* Section Header - More prominent */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-2 px-3 py-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-all duration-200"
+        className="w-full flex items-center gap-2 px-3 py-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-all duration-200 cursor-pointer"
       >
         <i className={`fas ${section.icon} text-xs`}></i>
         <span className="flex-1 text-left">{section.title}</span>
@@ -155,6 +155,11 @@ export default function Sidebar() {
 
   // Find which section contains the current path
   const getActiveSectionTitle = (pathname: string): string => {
+    // Eğer settings veya help sayfasındaysak, localStorage'dan son section'ı al
+    if (pathname.startsWith('/settings') || pathname.startsWith('/help')) {
+      return localStorage.getItem('lastActiveSection') || 'DASHBOARD'
+    }
+
     for (const section of NAV_SECTIONS) {
       for (const item of section.items) {
         if (pathname.startsWith(item.path)) {
@@ -174,7 +179,11 @@ export default function Sidebar() {
   }, [location.pathname])
 
   const handleToggle = (sectionTitle: string) => {
-    setOpenSection(openSection === sectionTitle ? '' : sectionTitle)
+    const newSection = openSection === sectionTitle ? '' : sectionTitle
+    setOpenSection(newSection)
+    if (newSection) {
+      localStorage.setItem('lastActiveSection', newSection)
+    }
   }
 
   return (

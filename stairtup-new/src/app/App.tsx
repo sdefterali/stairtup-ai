@@ -97,7 +97,8 @@ function AppRoutes() {
           <Route
             element={<AuthGuard><MainLayout /></AuthGuard>}
           >
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard" element={<Navigate to="/dashboard/overview" replace />} />
+            <Route path="/dashboard/overview" element={<DashboardPage />} />
 
             {/* BUILD - Idea Forge */}
             <Route path="/build/idea-forge" element={<IdeaForgePage />} />
