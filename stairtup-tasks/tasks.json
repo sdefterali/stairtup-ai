@@ -516,6 +516,29 @@
         "stairtup-new/functions/package.json"
       ],
       "notes": ".env file created at root with OPENAI_API_KEY and other provider keys (gitignored via line 27 in .gitignore). Installed dotenv package in functions/package.json. Updated seed-emulator.cjs to require('dotenv').config({ path: '../.env' }) before loading env vars. Seed script successfully populates: 3 demo users (admin@stairtup.com/admin123, founder@startup.com/founder123, john@techco.com/john123), 2 demo projects (AI Tutoring Platform, TaskFlow), AI configuration at /config/ai with OpenAI key, AI keys at /config/ai-keys, XP system at /config/xp-system (12 XP actions with multipliers), XP action labels at /config/xp-action-labels, Level system at /config/level-system (6 levels: Dreamer→Thinker→Planner→Builder→Launcher→Scaler). Command: npm run seed. All recent additions from TASK-025 and TASK-026 included in seed data. Security: .env file properly gitignored, API keys never committed to repo."
+    },
+    {
+      "id": "TASK-028",
+      "title": "Alternative Dashboard, AI Debug SubModule, Project Selector & Demo Projects",
+      "description": "Create alternative dashboard layout with improved UX, add subModule tracking to AI Debug Console for better debugging visibility, fix Project Selector to show 'All Projects' when 2+ projects exist (not just 5+), and expand demo seed with 3 additional realistic projects for admin user.",
+      "status": "completed",
+      "priority": "medium",
+      "phase": "ux-improvements",
+      "dependencies": ["TASK-015", "TASK-027"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/dashboard/DashboardAlt.tsx",
+        "stairtup-new/src/app/App.tsx",
+        "stairtup-new/src/shared/layout/Sidebar.tsx",
+        "stairtup-new/src/core/ai-engine/debugStore.ts",
+        "stairtup-new/src/core/ai-engine/types.ts",
+        "stairtup-new/src/core/ai-engine/engine.ts",
+        "stairtup-new/src/shared/layout/AIDebugPanel.tsx",
+        "stairtup-new/src/modules/build/idea-forge/validation/ValidationPage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/pivot-lab/PivotLabPage.tsx",
+        "stairtup-new/src/shared/layout/ProjectSelector.tsx",
+        "stairtup-new/functions/seed-emulator.cjs"
+      ],
+      "notes": "ALTERNATIVE DASHBOARD: Created DashboardAlt.tsx with modern layout featuring: top header with project name + small circular progress ring (16x16) + overall progress bar, 5-stage startup journey timeline (Idea→Validate→Build→Launch→Scale) with animated current stage indicator, Next Steps hero card (dark gradient purple→pink) showing actionable items, module progress statistics, weekly activity bar chart, quick actions sidebar, milestone tracker with circular progress, recent achievements feed. Made DashboardAlt the new default at /dashboard/overview, moved old dashboard to /dashboard/classic. Added both options to sidebar. AI DEBUG CONSOLE: Added subModule field to AIDebugLog interface to track specific page context (e.g., 'validation', 'pivot-lab', 'core-profile'). Updated AIRequestParams type to include optional subModule parameter. Modified analyze(), generate(), suggest() functions to accept subModule parameter. Updated AIDebugPanel display to show 'moduleId/subModule' format (e.g., 'idea-forge/validation') in cyan color. Updated ValidationPage and PivotLabPage as examples to pass subModule context. PROJECT SELECTOR: Fixed 'All Projects' menu visibility - now shows when projects.length > 1 (previously only showed when > 5). Added showAllProjectsLink variable separate from hasMoreProjects. Updated user creation in seed to fetch existing user UIDs when users already exist. DEMO PROJECTS: Added 3 new realistic projects to seed for admin user: (1) HealthTrack - Healthtech validation stage, AI-powered chronic disease management, 250 XP, (2) GreenCommute - Marketplace idea stage, carbon-neutral employee commute platform, 100 XP, (3) MentorMatch - E-commerce growth stage, AI-powered mentorship marketplace, 650 XP Level 3. Added 2 more to DEMO_PROJECTS array (LocalFresh) for future use. All projects have complete core profiles with realistic problem/solution/audience/value prop. Routes: /dashboard/overview (new default), /dashboard/classic (old view). Sidebar: DASHBOARD section now has 'Overview' and 'Classic View' options."
     }
   ]
 }

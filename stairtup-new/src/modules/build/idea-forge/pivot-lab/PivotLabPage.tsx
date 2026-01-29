@@ -54,9 +54,12 @@ export default function PivotLabPage() {
     if (!activeProject) return
     setIsLoading(true)
     try {
-      const res = await suggest(activeProject.id, 'idea-forge',
+      const res = await suggest(
+        activeProject.id,
+        'idea-forge',
         `Based on this startup data, suggest 3-4 potential pivots. Return JSON array: [{"type": "customer|problem|solution|channel|revenue", "title": "...", "description": "...", "impact": "high|medium|low"}]\n\n${summary}`,
         { responseFormat: 'json' },
+        'pivot-lab', // subModule identifier
       )
       const parsed = JSON.parse(res.content)
       if (Array.isArray(parsed)) {

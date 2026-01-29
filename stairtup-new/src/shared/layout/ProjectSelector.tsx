@@ -67,6 +67,7 @@ export default function ProjectSelector() {
 
   const displayProjects = projects.slice(0, 5)
   const hasMoreProjects = projects.length > 5
+  const showAllProjectsLink = projects.length > 1 // Show "All Projects" if more than 1 project
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -128,8 +129,8 @@ export default function ProjectSelector() {
             )}
           </div>
 
-          {/* All projects link if more than 5 */}
-          {hasMoreProjects && (
+          {/* All projects link if more than 1 project */}
+          {showAllProjectsLink && (
             <>
               <div className="border-t border-gray-200 dark:border-gray-700" />
               <button

@@ -155,7 +155,12 @@ function LogItem({
           </span>
           <span className="text-primary font-mono">{log.action}</span>
           <span className="text-gray-500">•</span>
-          <span className="text-blue-400 font-mono">{log.moduleId}</span>
+          <span className="text-blue-400 font-mono">
+            {log.moduleId}
+            {log.subModule && (
+              <span className="text-cyan-400">/{log.subModule}</span>
+            )}
+          </span>
           <span className="text-gray-500">•</span>
           <span className="text-gray-400">{log.duration}ms</span>
         </div>

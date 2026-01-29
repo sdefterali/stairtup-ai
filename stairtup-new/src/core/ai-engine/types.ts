@@ -5,6 +5,7 @@ export interface AIMessage {
 
 export interface AIRequestParams {
   moduleId: string
+  subModule?: string // e.g., 'validation', 'core-profile', 'market-intel'
   action: 'chat' | 'analyze' | 'generate' | 'suggest'
   projectId: string
   conversationId?: string

@@ -44,6 +44,12 @@ const ContentCalendarPage = lazy(() => import('@/modules/growth-engine/content/C
 const SEOPage = lazy(() => import('@/modules/growth-engine/seo/SEOPage'))
 const SocialMediaPage = lazy(() => import('@/modules/growth-engine/social/SocialMediaPage'))
 
+// Product Roadmap
+const ProductRoadmapPage = lazy(() => import('@/modules/product-roadmap/ProductRoadmapPage'))
+const BacklogPage = lazy(() => import('@/modules/product-roadmap/backlog/BacklogPage'))
+const RoadmapTimelinePage = lazy(() => import('@/modules/product-roadmap/timeline/RoadmapTimelinePage'))
+const StoryMapPage = lazy(() => import('@/modules/product-roadmap/story-map/StoryMapPage'))
+
 // Admin
 import AdminGuard from '@/admin/super-admin/AdminGuard'
 const AdminLayout = lazy(() => import('@/admin/super-admin/AdminLayout'))
@@ -115,6 +121,13 @@ function AppRoutes() {
             <Route path="/build/idea-forge/market-intel" element={<MarketIntelPage />} />
             <Route path="/build/idea-forge/validation" element={<ValidationPage />} />
             <Route path="/build/idea-forge/pivot-lab" element={<PivotLabPage />} />
+
+            {/* BUILD - Product Roadmap */}
+            <Route path="/build/product-roadmap" element={<ProductRoadmapPage />}>
+              <Route index element={<BacklogPage />} />
+              <Route path="timeline" element={<RoadmapTimelinePage />} />
+              <Route path="story-map" element={<StoryMapPage />} />
+            </Route>
 
             {/* MENTOR */}
             <Route path="/mentor" element={<ChatPage />} />

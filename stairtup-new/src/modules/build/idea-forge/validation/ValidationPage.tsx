@@ -44,8 +44,12 @@ export default function ValidationPage() {
     if (!activeProject) return
     setIsGenerating(true)
     try {
-      const res = await generate(activeProject.id, 'idea-forge',
+      const res = await generate(
+        activeProject.id,
+        'idea-forge',
         `Generate a customer interview script for this startup. Include 8-10 open-ended questions that validate the problem and solution. Format as numbered list.\n\n${coreProfileSummary}`,
+        undefined,
+        'validation', // subModule identifier
       )
       setInterviewScript(res.content)
       toast.success('Interview script generated!')

@@ -4,6 +4,7 @@ export interface AIDebugLog {
   id: string
   timestamp: Date
   moduleId: string
+  subModule?: string // e.g., 'validation', 'core-profile', 'market-intel'
   action: 'chat' | 'analyze' | 'generate' | 'suggest'
   request: {
     prompt: string

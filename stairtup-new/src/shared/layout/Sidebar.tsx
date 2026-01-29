@@ -31,7 +31,7 @@ const NAV_SECTIONS: NavSection[] = [
     icon: 'fa-hammer',
     items: [
       { label: 'Idea Forge', path: '/build/idea-forge', icon: 'fa-lightbulb', badge: 3 },
-      { label: 'Product Roadmap', path: '/build/product-roadmap', icon: 'fa-map', locked: true },
+      { label: 'Product Roadmap', path: '/build/product-roadmap', icon: 'fa-map' },
     ],
   },
   {

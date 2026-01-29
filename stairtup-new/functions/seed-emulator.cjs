@@ -69,6 +69,58 @@ const DEMO_PROJECTS = [
       category: 'SaaS',
     },
   },
+  {
+    name: 'HealthTrack',
+    description: 'AI-powered chronic disease management platform',
+    stage: 'validation',
+    category: 'Healthtech',
+    coreProfile: {
+      problem: 'Patients with chronic diseases (diabetes, hypertension) struggle to track symptoms, medications, and lifestyle factors. Healthcare providers lack real-time visibility into patient compliance and health trends between visits.',
+      solution: 'Mobile-first health tracking app that uses AI to detect patterns, predict flare-ups, and provide personalized recommendations. Integrates with wearables and shares insights with healthcare providers.',
+      targetAudience: 'Adults 40-65 with chronic conditions (diabetes, heart disease, arthritis) who are tech-comfortable and want to actively manage their health.',
+      valueProp: 'Catch health issues before they become emergencies. Our AI learns your unique patterns and alerts you and your doctor to concerning trends 2-3 weeks earlier than traditional monitoring.',
+      category: 'Healthtech',
+    },
+  },
+  {
+    name: 'GreenCommute',
+    description: 'Carbon-neutral employee commute platform',
+    stage: 'idea',
+    category: 'Marketplace',
+    coreProfile: {
+      problem: 'Companies struggle to reduce carbon footprint from employee commutes. Employees want sustainable options but find carpooling and public transit coordination too complicated.',
+      solution: 'B2B platform that gamifies sustainable commuting. Employees earn points for carpooling, biking, or using public transit. Companies get ESG reports and can offer rewards. Includes route matching and trip verification.',
+      targetAudience: 'Mid-to-large companies (500+ employees) with sustainability goals and concentrated office locations. Initially targeting tech companies in urban areas.',
+      valueProp: 'Turn commute reduction from a compliance burden into an engaging employee benefit. Measurable carbon savings, happier employees, and instant ESG reporting.',
+      category: 'Marketplace',
+    },
+  },
+  {
+    name: 'MentorMatch',
+    description: 'AI-powered professional mentorship marketplace',
+    stage: 'growth',
+    category: 'E-commerce',
+    coreProfile: {
+      problem: 'Young professionals (25-35) want career mentorship but don\'t have access to senior leaders in their field. Traditional mentorship programs are expensive ($500+/month) or require company sponsorship.',
+      solution: 'Marketplace connecting mentees with experienced professionals for 1-on-1 video sessions. AI matches based on goals, industry, and personality. Flexible pricing ($50-150/session) and scheduling.',
+      targetAudience: 'Early-to-mid career professionals in tech, marketing, and finance who are career-focused and willing to invest $200-400/month in professional development.',
+      valueProp: 'Get personalized career guidance from people who\'ve been there, for 1/3 the cost of traditional coaching. Our AI ensures great mentor-mentee fit on first try.',
+      category: 'E-commerce',
+    },
+  },
+  {
+    name: 'LocalFresh',
+    description: 'Farm-to-table subscription delivery service',
+    stage: 'building',
+    category: 'E-commerce',
+    coreProfile: {
+      problem: 'Urban families want fresh, locally-sourced produce but farmers markets are inconvenient (limited hours, weekend-only). Existing delivery services source from warehouses, not local farms.',
+      solution: 'Weekly subscription boxes delivered from regional farms within 50 miles. Customers choose box size and dietary preferences. Farmers get guaranteed orders and better margins than wholesale.',
+      targetAudience: 'Health-conscious urban families (30-45, household income $80k+) who value sustainability and are willing to pay 20-30% premium for fresh, local food.',
+      valueProp: 'Farm-fresh produce delivered Tuesday mornings - harvested Monday, on your doorstep in 24 hours. Support local farms while getting the freshest food your family has ever tasted.',
+      category: 'E-commerce',
+    },
+  },
 ];
 
 // AI Configuration
@@ -152,7 +204,10 @@ async function seedData() {
         console.log(`  ✓ ${user.email} (${user.role})`);
       } catch (err) {
         if (err.code === 'auth/email-already-exists') {
-          console.log(`  ⚠ ${user.email} already exists`);
+          // User exists, fetch their UID
+          const existingUser = await auth.getUserByEmail(user.email);
+          userIds.push({ uid: existingUser.uid, email: user.email, role: user.role });
+          console.log(`  ⚠ ${user.email} already exists (using existing)`);
         } else {
           throw err;
         }
@@ -236,6 +291,109 @@ async function seedData() {
       });
 
       console.log(`  ✓ ${project2.name} (${johnUser.email})`);
+    }
+
+    // Create 3 projects for admin user
+    const adminUser = userIds.find((u) => u.email === 'admin@stairtup.com');
+    if (adminUser) {
+      // Project 3: HealthTrack (Healthtech)
+      const project3 = DEMO_PROJECTS[2];
+      const projectRef3 = db.collection('projects').doc();
+      await projectRef3.set({
+        name: project3.name,
+        description: project3.description,
+        stage: project3.stage,
+        category: project3.category,
+        userId: adminUser.uid,
+        members: [adminUser.uid],
+        logoURL: null,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        progress: { overall: 15, modules: { 'idea-forge': 30, 'validation': 10 } },
+        rewards: {
+          totalXP: 250,
+          level: 1,
+          levelName: 'Thinker',
+          badges: ['onboarding-complete', 'first-interview'],
+          currentStreak: 0,
+          longestStreak: 0,
+          lastActiveDate: new Date().toISOString().split('T')[0],
+        },
+        activeModules: ['dashboard', 'idea-forge', 'mentor'],
+        settings: { currency: 'USD', industry: 'Healthtech', targetRegion: 'US' },
+      });
+      await projectRef3.collection('modules').doc('idea-forge').set({
+        coreProfile: project3.coreProfile,
+        status: 'in-progress',
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      console.log(`  ✓ ${project3.name} (${adminUser.email})`);
+
+      // Project 4: GreenCommute (Marketplace)
+      const project4 = DEMO_PROJECTS[3];
+      const projectRef4 = db.collection('projects').doc();
+      await projectRef4.set({
+        name: project4.name,
+        description: project4.description,
+        stage: project4.stage,
+        category: project4.category,
+        userId: adminUser.uid,
+        members: [adminUser.uid],
+        logoURL: null,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        progress: { overall: 5, modules: { 'idea-forge': 10 } },
+        rewards: {
+          totalXP: 100,
+          level: 1,
+          levelName: 'Thinker',
+          badges: ['onboarding-complete'],
+          currentStreak: 0,
+          longestStreak: 0,
+          lastActiveDate: new Date().toISOString().split('T')[0],
+        },
+        activeModules: ['dashboard', 'idea-forge', 'mentor'],
+        settings: { currency: 'USD', industry: 'Marketplace', targetRegion: 'EU' },
+      });
+      await projectRef4.collection('modules').doc('idea-forge').set({
+        coreProfile: project4.coreProfile,
+        status: 'in-progress',
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      console.log(`  ✓ ${project4.name} (${adminUser.email})`);
+
+      // Project 5: MentorMatch (E-commerce)
+      const project5 = DEMO_PROJECTS[4];
+      const projectRef5 = db.collection('projects').doc();
+      await projectRef5.set({
+        name: project5.name,
+        description: project5.description,
+        stage: project5.stage,
+        category: project5.category,
+        userId: adminUser.uid,
+        members: [adminUser.uid],
+        logoURL: null,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        progress: { overall: 35, modules: { 'idea-forge': 60, 'growth': 20 } },
+        rewards: {
+          totalXP: 650,
+          level: 3,
+          levelName: 'Builder',
+          badges: ['onboarding-complete', 'first-analysis', 'growth-started'],
+          currentStreak: 0,
+          longestStreak: 0,
+          lastActiveDate: new Date().toISOString().split('T')[0],
+        },
+        activeModules: ['dashboard', 'idea-forge', 'growth', 'mentor'],
+        settings: { currency: 'USD', industry: 'E-commerce', targetRegion: 'Global' },
+      });
+      await projectRef5.collection('modules').doc('idea-forge').set({
+        coreProfile: project5.coreProfile,
+        status: 'completed',
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      console.log(`  ✓ ${project5.name} (${adminUser.email})`);
     }
 
     // 3. Create AI config

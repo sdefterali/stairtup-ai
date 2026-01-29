@@ -31,6 +31,7 @@ export async function callAI(params: AIRequestParams): Promise<AIResponse> {
     if (useAIDebugStore.getState().isEnabled) {
       useAIDebugStore.getState().addLog({
         moduleId: params.moduleId,
+        subModule: params.subModule,
         action: params.action,
         request: {
           prompt: params.messages[params.messages.length - 1]?.content || '',
@@ -62,6 +63,7 @@ export async function callAI(params: AIRequestParams): Promise<AIResponse> {
     if (useAIDebugStore.getState().isEnabled) {
       useAIDebugStore.getState().addLog({
         moduleId: params.moduleId,
+        subModule: params.subModule,
         action: params.action,
         request: {
           prompt: params.messages[params.messages.length - 1]?.content || '',
@@ -106,9 +108,11 @@ export async function analyze(
   moduleId: string,
   userInput: string,
   context?: Record<string, unknown>,
+  subModule?: string,
 ): Promise<AIResponse> {
   return callAI({
     moduleId,
+    subModule,
     action: 'analyze',
     projectId,
     messages: [{ role: 'user', content: userInput }],
@@ -124,9 +128,11 @@ export async function generate(
   moduleId: string,
   userInput: string,
   context?: Record<string, unknown>,
+  subModule?: string,
 ): Promise<AIResponse> {
   return callAI({
     moduleId,
+    subModule,
     action: 'generate',
     projectId,
     messages: [{ role: 'user', content: userInput }],
@@ -142,9 +148,11 @@ export async function suggest(
   moduleId: string,
   userInput: string,
   context?: Record<string, unknown>,
+  subModule?: string,
 ): Promise<AIResponse> {
   return callAI({
     moduleId,
+    subModule,
     action: 'suggest',
     projectId,
     messages: [{ role: 'user', content: userInput }],
