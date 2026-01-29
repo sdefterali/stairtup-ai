@@ -97,7 +97,7 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 ml-6">
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}

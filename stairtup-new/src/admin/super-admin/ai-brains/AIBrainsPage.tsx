@@ -51,6 +51,7 @@ const DEFAULT_ASSIGNMENTS: ModuleAIAssignment[] = [
   { moduleId: 'pivot-lab', label: 'Pivot Lab', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.6 },
   { moduleId: 'growth-engine', label: 'Growth Engine', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.6 },
   { moduleId: 'product-roadmap', label: 'Product Roadmap', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
+  { moduleId: 'business-simulator', label: 'Business Simulator', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.3 },
 ]
 
 const DEFAULT_PERSONA: SparkPersona = {

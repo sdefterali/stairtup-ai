@@ -45,7 +45,7 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'FINANCE',
     icon: 'fa-dollar-sign',
     items: [
-      { label: 'Business Sim', path: '/finance/business-sim', icon: 'fa-chart-pie', locked: true },
+      { label: 'Business Sim', path: '/finance/business-sim', icon: 'fa-chart-pie' },
       { label: 'Cap Table', path: '/finance/cap-table', icon: 'fa-table', locked: true },
     ],
   },

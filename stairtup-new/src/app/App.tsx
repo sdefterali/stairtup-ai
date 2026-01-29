@@ -50,6 +50,15 @@ const BacklogPage = lazy(() => import('@/modules/product-roadmap/backlog/Backlog
 const RoadmapTimelinePage = lazy(() => import('@/modules/product-roadmap/timeline/RoadmapTimelinePage'))
 const StoryMapPage = lazy(() => import('@/modules/product-roadmap/story-map/StoryMapPage'))
 
+// Business Simulator
+const BusinessSimulatorPage = lazy(() => import('@/modules/business-simulator/BusinessSimulatorPage'))
+const FinancialDashboardPage = lazy(() => import('@/modules/business-simulator/dashboard/DashboardPage'))
+const RevenueModelPage = lazy(() => import('@/modules/business-simulator/revenue/RevenueModelPage'))
+const ExpenseTrackerPage = lazy(() => import('@/modules/business-simulator/expenses/ExpenseTrackerPage'))
+const RunwayCalculatorPage = lazy(() => import('@/modules/business-simulator/runway/RunwayCalculatorPage'))
+const ScenariosPlanningPage = lazy(() => import('@/modules/business-simulator/scenarios/ScenariosPlanningPage'))
+const BreakEvenPage = lazy(() => import('@/modules/business-simulator/analytics/BreakEvenPage'))
+
 // Admin
 import AdminGuard from '@/admin/super-admin/AdminGuard'
 const AdminLayout = lazy(() => import('@/admin/super-admin/AdminLayout'))
@@ -142,6 +151,16 @@ function AppRoutes() {
               <Route path="seo" element={<SEOPage />} />
               <Route path="social" element={<SocialMediaPage />} />
               <Route path="analytics" element={<LockedPlaceholder />} />
+            </Route>
+
+            {/* FINANCE - Business Simulator */}
+            <Route path="/finance/business-sim" element={<BusinessSimulatorPage />}>
+              <Route index element={<FinancialDashboardPage />} />
+              <Route path="revenue" element={<RevenueModelPage />} />
+              <Route path="expenses" element={<ExpenseTrackerPage />} />
+              <Route path="runway" element={<RunwayCalculatorPage />} />
+              <Route path="scenarios" element={<ScenariosPlanningPage />} />
+              <Route path="analytics" element={<BreakEvenPage />} />
             </Route>
 
             {/* Locked sections */}
