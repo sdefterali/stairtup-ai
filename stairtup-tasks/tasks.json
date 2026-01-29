@@ -1,0 +1,467 @@
+{
+  "project": "STAIRTUP V2.0",
+  "version": "2.0.0",
+  "lastUpdated": "2026-01-29",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Project Scaffolding",
+      "description": "Create stairtup-new/ project with Vite + React 18 + TypeScript + Tailwind CSS + Headless UI + Zustand + React Router v6. Configure Vite, TypeScript, Tailwind, ESLint, Prettier.",
+      "status": "completed",
+      "priority": "critical",
+      "phase": "foundation",
+      "dependencies": [],
+      "estimatedFiles": [
+        "stairtup-new/package.json",
+        "stairtup-new/vite.config.ts",
+        "stairtup-new/tsconfig.json",
+        "stairtup-new/tsconfig.app.json",
+        "stairtup-new/index.html",
+        "stairtup-new/eslint.config.js",
+        "stairtup-new/.prettierrc",
+        "stairtup-new/src/app/main.tsx",
+        "stairtup-new/src/app/App.tsx",
+        "stairtup-new/src/styles/globals.css",
+        "stairtup-new/src/vite-env.d.ts"
+      ],
+      "notes": "Tailwind v4 used (@tailwindcss/vite plugin, no tailwind.config or postcss.config needed). React 19 (latest from Vite template). Path alias @/ configured. Inter font loaded via Google Fonts. Full directory structure created for all modules."
+    },
+    {
+      "id": "TASK-002",
+      "title": "Firebase Setup",
+      "description": "Initialize Firebase in the project. Configure Firebase Auth, Cloud Firestore, Cloud Functions, Firebase Storage, and Firebase Hosting. Create firebase.json, firestore.rules, storage.rules. Set up Firebase emulators for local development.",
+      "status": "completed",
+      "priority": "critical",
+      "phase": "foundation",
+      "dependencies": ["TASK-001"],
+      "estimatedFiles": [
+        "stairtup-new/firebase.json",
+        "stairtup-new/firestore.rules",
+        "stairtup-new/firestore.indexes.json",
+        "stairtup-new/storage.rules",
+        "stairtup-new/.env.development",
+        "stairtup-new/.env.production",
+        "stairtup-new/src/core/firebase/config.ts",
+        "stairtup-new/src/core/firebase/auth.ts",
+        "stairtup-new/src/core/firebase/firestore.ts",
+        "stairtup-new/src/core/firebase/storage.ts",
+        "stairtup-new/src/core/firebase/index.ts",
+        "stairtup-new/functions/package.json",
+        "stairtup-new/functions/tsconfig.json",
+        "stairtup-new/functions/src/index.ts"
+      ],
+      "notes": "Firebase SDK v12 installed. Client-side config with emulator auto-connect. Full Firestore security rules from DATABASE.md. Storage rules with size/type limits. Cloud Functions scaffold with commented exports for future tasks. Functions use Node 18 / CommonJS."
+    },
+    {
+      "id": "TASK-003",
+      "title": "Design System & Shared UI Components",
+      "description": "Create shared UI component library based on UI_UX_GUIDE.md. Includes: Button, Card, Modal, Input, TextArea, Select, Toggle, Badge, ProgressBar, ProgressRing, Toast, Tooltip, Avatar, Spinner. Set up Tailwind theme with custom colors, fonts, spacing.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "foundation",
+      "dependencies": ["TASK-001"],
+      "estimatedFiles": [
+        "stairtup-new/src/shared/ui/Button.tsx",
+        "stairtup-new/src/shared/ui/Card.tsx",
+        "stairtup-new/src/shared/ui/Modal.tsx",
+        "stairtup-new/src/shared/ui/Input.tsx",
+        "stairtup-new/src/shared/ui/TextArea.tsx",
+        "stairtup-new/src/shared/ui/Select.tsx",
+        "stairtup-new/src/shared/ui/Toggle.tsx",
+        "stairtup-new/src/shared/ui/Badge.tsx",
+        "stairtup-new/src/shared/ui/ProgressBar.tsx",
+        "stairtup-new/src/shared/ui/ProgressRing.tsx",
+        "stairtup-new/src/shared/ui/Toast.tsx",
+        "stairtup-new/src/shared/ui/Spinner.tsx",
+        "stairtup-new/src/shared/ui/Avatar.tsx",
+        "stairtup-new/src/shared/ui/index.ts"
+      ],
+      "notes": "13 UI components built. Tailwind v4 @theme variables in globals.css. Headless UI used for Toggle (Switch) and Modal (Dialog). Toast system uses Zustand store with toast.success/error/warning/info API. All components support dark mode."
+    },
+    {
+      "id": "TASK-004",
+      "title": "Auth Module",
+      "description": "Implement authentication with Firebase Auth. Includes: signup page (email/password), login page, auth context/provider, AuthGuard component for protected routes, user Zustand store, Firestore user document creation on signup, password reset flow.",
+      "status": "completed",
+      "priority": "critical",
+      "phase": "foundation",
+      "dependencies": ["TASK-002", "TASK-003"],
+      "estimatedFiles": [
+        "stairtup-new/src/core/store/authStore.ts",
+        "stairtup-new/src/core/auth/AuthContext.tsx",
+        "stairtup-new/src/core/auth/AuthGuard.tsx",
+        "stairtup-new/src/core/auth/useAuth.ts",
+        "stairtup-new/src/modules/auth/LoginPage.tsx",
+        "stairtup-new/src/modules/auth/SignupPage.tsx",
+        "stairtup-new/src/modules/auth/ForgotPasswordPage.tsx",
+        "stairtup-new/src/app/App.tsx"
+      ],
+      "notes": "AuthProvider wraps app, listens to Firebase Auth state, creates Firestore user doc on first signup. AuthGuard supports role hierarchy (user < admin < superadmin). useAuth hook provides signUp/signIn/signOut/signInWithGoogle/resetPassword. All auth pages use shared UI components. Lazy loading working."
+    },
+    {
+      "id": "TASK-005",
+      "title": "Project Module",
+      "description": "Implement project CRUD with Firestore. Includes: create project form, project selection page, project Zustand store, active project context, project settings (name, description, category, stage). User can have multiple projects and switch between them.",
+      "status": "completed",
+      "priority": "critical",
+      "phase": "foundation",
+      "dependencies": ["TASK-004"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/project/types.ts",
+        "stairtup-new/src/modules/project/api.ts",
+        "stairtup-new/src/core/store/projectStore.ts",
+        "stairtup-new/src/modules/project/components/ProjectForm.tsx",
+        "stairtup-new/src/modules/project/components/ProjectCard.tsx",
+        "stairtup-new/src/modules/project/ProjectCreatePage.tsx",
+        "stairtup-new/src/modules/project/ProjectSelectPage.tsx",
+        "stairtup-new/src/app/App.tsx"
+      ],
+      "notes": "Full project CRUD. Types include Project, ProjectFormData, stages, categories. API: createProject, getUserProjects, getProject, updateProject, deleteProject. ProjectSelectPage auto-redirects to /projects/new if no projects. Active project persisted in user doc."
+    },
+    {
+      "id": "TASK-006",
+      "title": "App Shell & Navigation",
+      "description": "Build the main application shell with sidebar navigation (from newMenu.html / MENU_STRUCTURE.md), header with breadcrumbs, and responsive layout. Includes: Sidebar component with collapsible sections, Header with search/avatar, MainLayout wrapper, mobile bottom navigation, React Router configuration with lazy loading, dark/light theme toggle.",
+      "status": "completed",
+      "priority": "critical",
+      "phase": "foundation",
+      "dependencies": ["TASK-003", "TASK-005"],
+      "estimatedFiles": [
+        "stairtup-new/src/shared/layout/Sidebar.tsx",
+        "stairtup-new/src/shared/layout/Header.tsx",
+        "stairtup-new/src/shared/layout/MainLayout.tsx",
+        "stairtup-new/src/shared/layout/MobileNav.tsx",
+        "stairtup-new/src/core/store/uiStore.ts",
+        "stairtup-new/src/core/hooks/useTheme.ts",
+        "stairtup-new/src/app/App.tsx"
+      ],
+      "notes": "Full app shell with sidebar (260px, collapsible sections, locked items with lock icon, active project display), header (breadcrumbs, theme toggle light/dark/system, avatar, logout), mobile bottom nav (5 tabs), MainLayout with Outlet. Routes use nested layout. All MENU_STRUCTURE.md sections represented."
+    },
+    {
+      "id": "TASK-007",
+      "title": "AI Engine Core",
+      "description": "Build the multi-provider AI orchestrator. Includes: engine.ts (main orchestrator), types.ts (AI interfaces), context assembler (pulls project/module data for prompts), provider router (selects provider based on module config from Firestore), prompt templates per module, response processor.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "ai-engine",
+      "dependencies": ["TASK-002"],
+      "estimatedFiles": [
+        "stairtup-new/src/core/ai-engine/engine.ts",
+        "stairtup-new/src/core/ai-engine/types.ts",
+        "stairtup-new/src/core/ai-engine/context.ts",
+        "stairtup-new/src/core/ai-engine/router.ts",
+        "stairtup-new/src/core/ai-engine/prompts/idea-forge.ts",
+        "stairtup-new/src/core/ai-engine/prompts/mentor.ts",
+        "stairtup-new/src/core/ai-engine/prompts/index.ts",
+        "stairtup-new/functions/src/ai/engine.ts",
+        "stairtup-new/functions/src/ai/types.ts"
+      ],
+      "notes": "Client: types.ts, context.ts (system message builder), prompts/mentor.ts + idea-forge.ts + index.ts, engine.ts (callAI/chat/analyze/generate/suggest via httpsCallable). Functions: types.ts, engine.ts (getModuleAIConfig, buildContext, processAIRequest, storeMessage), chat.ts (4 onCall exports: aiChat, aiAnalyze, aiGenerate, aiSuggest). Provider adapters placeholder for TASK-008."
+    },
+    {
+      "id": "TASK-008",
+      "title": "AI Provider Implementations",
+      "description": "Implement provider adapters for OpenAI, Anthropic, Gemini, and Groq. Each adapter implements the AIProvider interface with chat(), complete() methods. Handle auth, rate limits, retries, error handling per provider.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "ai-engine",
+      "dependencies": ["TASK-007"],
+      "estimatedFiles": [
+        "stairtup-new/functions/src/ai/providers/openai.ts",
+        "stairtup-new/functions/src/ai/providers/anthropic.ts",
+        "stairtup-new/functions/src/ai/providers/gemini.ts",
+        "stairtup-new/functions/src/ai/providers/groq.ts",
+        "stairtup-new/functions/src/ai/providers/index.ts"
+      ],
+      "notes": "4 provider adapters: OpenAI (gpt-4o, OpenAI API), Anthropic (claude-sonnet-4, Messages API with system extraction), Gemini (gemini-2.0-flash, generateContent), Groq (llama-3.3-70b, OpenAI-compatible). Provider factory with Firestore API key storage. getProviderWithFallback for resilience. Engine.ts updated to use real providers."
+    },
+    {
+      "id": "TASK-009",
+      "title": "Spark Mentor Chat Module",
+      "description": "Build the Spark AI mentor chat interface. Includes: floating chat widget (bottom-right, expandable), full chat page (/mentor), chat history page, conversation store, context-aware prompting (knows current module/page), message streaming UI, conversation persistence in Firestore.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "ai-engine",
+      "dependencies": ["TASK-008", "TASK-006"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/mentor/chat/ChatPage.tsx",
+        "stairtup-new/src/modules/mentor/chat/ChatWidget.tsx",
+        "stairtup-new/src/modules/mentor/chat/MessageBubble.tsx",
+        "stairtup-new/src/modules/mentor/chat/ChatInput.tsx",
+        "stairtup-new/src/modules/mentor/history/HistoryPage.tsx",
+        "stairtup-new/src/modules/mentor/persona/PersonaPage.tsx",
+        "stairtup-new/src/modules/mentor/store.ts",
+        "stairtup-new/src/modules/mentor/api.ts",
+        "stairtup-new/src/modules/mentor/types.ts",
+        "stairtup-new/functions/src/ai/chat.ts"
+      ],
+      "notes": "types.ts, api.ts (CRUD + sendMessage), store.ts (Zustand: conversations, messages, widget state), ChatPage (full page /mentor), ChatWidget (floating 380x500 bottom-right), MessageBubble, ChatInput (auto-resize textarea, Enter to send), HistoryPage (/mentor/history), PersonaPage (/mentor/persona). Widget added to MainLayout. App.tsx updated with 3 mentor routes."
+    },
+    {
+      "id": "TASK-010",
+      "title": "Idea Forge - Core Profile",
+      "description": "Build the Core Profile sub-module of Idea Forge. Conversational-style form with one question at a time: Problem, Solution, Target Audience, Value Proposition, Category. AI analysis after completion (idea strength score, suggestions). Smart form with Spark tips on each step.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "phase-1",
+      "dependencies": ["TASK-006", "TASK-007"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/build/idea-forge/IdeaForgePage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/CoreProfilePage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/ProblemStep.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/SolutionStep.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/AudienceStep.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/ValuePropStep.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/CategoryStep.tsx",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/AnalysisView.tsx",
+        "stairtup-new/src/modules/build/idea-forge/store.ts",
+        "stairtup-new/src/modules/build/idea-forge/api.ts",
+        "stairtup-new/src/modules/build/idea-forge/types.ts",
+        "stairtup-new/functions/src/modules/idea-forge/analyze.ts"
+      ],
+      "notes": "types.ts (CoreProfile, IdeaAnalysis, MarketIntel, Validation, Competitor, InterviewNote), store.ts (Zustand: coreProfile, currentStep, isAnalyzing), api.ts (CRUD + analyzeIdea via AI engine), IdeaForgePage (hub with 4 sub-module cards), CoreProfilePage (5-step conversational form), StepLayout (progress bar, Spark tips, nav), AnalysisView (score ring, dimension bars, strengths/weaknesses/suggestions). App.tsx updated with /build/idea-forge routes."
+    },
+    {
+      "id": "TASK-011",
+      "title": "Idea Forge - Market Intel",
+      "description": "Build Market Intel sub-module. TAM/SAM/SOM calculator (with AI assistance), competitor landscape (AI-powered research), market trends analysis, industry selection. AI generates market opportunity score and competitor matrix.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "phase-1",
+      "dependencies": ["TASK-010"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/build/idea-forge/market-intel/MarketIntelPage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/market-intel/MarketSizer.tsx",
+        "stairtup-new/src/modules/build/idea-forge/market-intel/CompetitorList.tsx",
+        "stairtup-new/src/modules/build/idea-forge/market-intel/CompetitorCard.tsx",
+        "stairtup-new/src/modules/build/idea-forge/market-intel/TrendsView.tsx",
+        "stairtup-new/src/modules/build/idea-forge/market-intel/MarketAnalysis.tsx",
+        "stairtup-new/functions/src/modules/idea-forge/market-research.ts"
+      ],
+      "notes": "AI should generate initial competitor list and TAM estimate based on Core Profile data. User can edit/add/remove."
+    },
+    {
+      "id": "TASK-012",
+      "title": "Idea Forge - Validation",
+      "description": "Build Validation sub-module. Customer interview script generator (AI), interview notes capture with key insight extraction, survey question builder, validation scorecard (problem-solution fit assessment). AI analyzes all validation data and provides confidence score.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "phase-1",
+      "dependencies": ["TASK-010"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/build/idea-forge/validation/ValidationPage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/validation/InterviewKit.tsx",
+        "stairtup-new/src/modules/build/idea-forge/validation/InterviewLog.tsx",
+        "stairtup-new/src/modules/build/idea-forge/validation/SurveyBuilder.tsx",
+        "stairtup-new/src/modules/build/idea-forge/validation/ValidationScore.tsx",
+        "stairtup-new/functions/src/modules/idea-forge/validation.ts"
+      ],
+      "notes": "Interview script should be personalized based on Core Profile (problem, audience). Validation score is composite of interview insights + survey data."
+    },
+    {
+      "id": "TASK-013",
+      "title": "Idea Forge - Pivot Lab",
+      "description": "Build Pivot Lab sub-module. Shows current strategy summary (pulled from other sub-modules), AI suggests pivots based on validation data, pivot type selector (customer, problem, solution, channel, revenue), before/after comparison view, pivot history log.",
+      "status": "completed",
+      "priority": "medium",
+      "phase": "phase-1",
+      "dependencies": ["TASK-011", "TASK-012"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/build/idea-forge/pivot-lab/PivotLabPage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/pivot-lab/StrategySummary.tsx",
+        "stairtup-new/src/modules/build/idea-forge/pivot-lab/PivotSuggestions.tsx",
+        "stairtup-new/src/modules/build/idea-forge/pivot-lab/PivotComparison.tsx",
+        "stairtup-new/src/modules/build/idea-forge/pivot-lab/PivotHistory.tsx",
+        "stairtup-new/functions/src/modules/idea-forge/pivot.ts"
+      ],
+      "notes": "Pivot Lab requires data from Core Profile, Market Intel, and Validation to generate meaningful suggestions."
+    },
+    {
+      "id": "TASK-014",
+      "title": "Progress System",
+      "description": "Implement the gamification and progress tracking system. Includes: XP calculation engine, level system (Dreamer→Scaler), badge definitions and award logic, streak tracking, progress calculation (weighted module completion), Cloud Function for authoritative progress updates, Zustand progress store.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "progress",
+      "dependencies": ["TASK-005"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/progress/types.ts",
+        "stairtup-new/src/modules/progress/constants.ts",
+        "stairtup-new/src/modules/progress/xpCalculator.ts",
+        "stairtup-new/src/modules/progress/levelSystem.ts",
+        "stairtup-new/src/modules/progress/badgeDefinitions.ts",
+        "stairtup-new/src/modules/progress/badgeChecker.ts",
+        "stairtup-new/src/modules/progress/streakTracker.ts",
+        "stairtup-new/src/modules/progress/progressCalculator.ts",
+        "stairtup-new/src/core/store/progressStore.ts",
+        "stairtup-new/functions/src/modules/progress/updateProgress.ts"
+      ],
+      "notes": "7 client-side files created: types.ts, constants.ts (XP_TABLE, LEVELS, MODULE_WEIGHTS, BADGE_DEFINITIONS), xpCalculator.ts (streak multiplier 1.0-1.5x), levelSystem.ts (getLevelForXP, getNextLevel, getXPToNextLevel), streakTracker.ts (today/yesterday/broken logic), progressCalculator.ts (weighted overall + module %), progressStore.ts (Zustand). Cloud Function deferred."
+    },
+    {
+      "id": "TASK-015",
+      "title": "Dashboard (Mission Control)",
+      "description": "Build the main dashboard page. Includes: circular progress ring (overall %), module progress bars, Spark 'What's Next' suggestions, achievement/badge cards, journey map (phases), quick action cards (continue where left off), Daily Pulse (active tasks), North Star (traction metrics), notification feed.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "progress",
+      "dependencies": ["TASK-014", "TASK-006"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/dashboard/DashboardPage.tsx",
+        "stairtup-new/src/modules/dashboard/components/ProgressRingWidget.tsx",
+        "stairtup-new/src/modules/dashboard/components/ModuleProgressList.tsx",
+        "stairtup-new/src/modules/dashboard/components/WhatsNext.tsx",
+        "stairtup-new/src/modules/dashboard/components/AchievementCards.tsx",
+        "stairtup-new/src/modules/dashboard/components/JourneyMap.tsx",
+        "stairtup-new/src/modules/dashboard/components/QuickActions.tsx",
+        "stairtup-new/src/modules/dashboard/components/DailyPulse.tsx",
+        "stairtup-new/src/modules/dashboard/components/NorthStar.tsx",
+        "stairtup-new/src/modules/dashboard/components/NotificationFeed.tsx"
+      ],
+      "notes": "10 files: DashboardPage.tsx (main layout), ProgressRingWidget (level/XP ring), ModuleProgressList (weighted bars), WhatsNext (context-aware suggestions), AchievementCards (earned + locked badges), JourneyMap (phase stepper), QuickActions (4 action buttons), DailyPulse (streak/multiplier), NorthStar (4 key metrics), NotificationFeed (badge activity). App.tsx updated with lazy-loaded DashboardPage."
+    },
+    {
+      "id": "TASK-016",
+      "title": "SuperAdmin - AI Brain Configuration",
+      "description": "Build the AI brain configuration panel for superadmins. Includes: provider cards (enable/disable, API key, models), module AI assignment table (provider, model, temperature, system prompt per module), Spark persona editor (name, personality, system prompt, greeting), test connection button, usage stats.",
+      "status": "completed",
+      "priority": "medium",
+      "phase": "admin",
+      "dependencies": ["TASK-008", "TASK-006"],
+      "estimatedFiles": [
+        "stairtup-new/src/admin/super-admin/ai-brains/AIBrainsPage.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/ProviderCard.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/ModuleAssignments.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/SparkPersonaEditor.tsx",
+        "stairtup-new/src/admin/super-admin/ai-brains/ProviderConfigModal.tsx",
+        "stairtup-new/src/admin/super-admin/AdminLayout.tsx",
+        "stairtup-new/src/admin/super-admin/AdminGuard.tsx",
+        "stairtup-new/functions/src/admin/ai-config.ts"
+      ],
+      "notes": "AdminGuard.tsx (role check, redirects non-superadmin to /dashboard), AdminLayout.tsx (tabbed nav: AI Brains / Users), AIBrainsPage.tsx (provider config state, module assignments, Spark persona, save to Firestore config/ai + config/ai-keys), ProviderCard.tsx (enable/disable toggle, API key input with show/hide, model selector, test connection), ModuleAssignments.tsx (provider/model/temperature per module grid), SparkPersonaEditor.tsx (name, personality, greeting, systemPrompt + live preview). App.tsx updated with /admin routes guarded by AdminGuard."
+    },
+    {
+      "id": "TASK-017",
+      "title": "SuperAdmin - User Management",
+      "description": "Build user management panel for superadmins. Includes: user list with search and filters, user detail view (profile, role, projects, activity), role management (promote/demote), disable/delete account, basic usage stats per user.",
+      "status": "completed",
+      "priority": "medium",
+      "phase": "admin",
+      "dependencies": ["TASK-004", "TASK-006"],
+      "estimatedFiles": [
+        "stairtup-new/src/admin/super-admin/users/UsersPage.tsx",
+        "stairtup-new/src/admin/super-admin/users/UserTable.tsx",
+        "stairtup-new/src/admin/super-admin/users/UserDetailPanel.tsx",
+        "stairtup-new/src/admin/super-admin/users/RoleSelector.tsx",
+        "stairtup-new/functions/src/admin/users.ts"
+      ],
+      "notes": "UsersPage.tsx (loads all users from Firestore, search filter by email/name/role, side detail panel), UserTable.tsx (avatar, name, email, role badge, project count, row selection), UserDetailPanel.tsx (profile summary, role management, stats grid, disable account button), RoleSelector.tsx (user/admin/superadmin buttons with descriptions). Role changes write directly to Firestore (Cloud Function enforcement deferred to TASK-020 security rules)."
+    },
+    {
+      "id": "TASK-018",
+      "title": "Startup Admin - Project Settings",
+      "description": "Build per-project settings panel. Includes: project info editor (name, description, category, stage), logo upload to Firebase Storage, currency/region preferences, team member invitation (email), member role management, delete project with confirmation.",
+      "status": "completed",
+      "priority": "low",
+      "phase": "admin",
+      "dependencies": ["TASK-005", "TASK-006"],
+      "estimatedFiles": [
+        "stairtup-new/src/admin/startup-admin/settings/SettingsPage.tsx",
+        "stairtup-new/src/admin/startup-admin/settings/ProjectInfoForm.tsx",
+        "stairtup-new/src/admin/startup-admin/settings/LogoUpload.tsx",
+        "stairtup-new/src/admin/startup-admin/members/MembersPage.tsx",
+        "stairtup-new/src/admin/startup-admin/members/InviteForm.tsx",
+        "stairtup-new/src/admin/startup-admin/members/MemberList.tsx"
+      ],
+      "notes": "SettingsPage.tsx (loads project data, save to Firestore, danger zone with delete), ProjectInfoForm.tsx (name, description, category, stage, currency, region selects), LogoUpload.tsx (file input, Firebase Storage upload with 2MB/image validation, preview), MembersPage.tsx (member list with role badges, pending invites, remove/cancel actions, invite flow), InviteForm.tsx (email input + send invite). Routes: /settings, /settings/members."
+    },
+    {
+      "id": "TASK-019",
+      "title": "Responsive UI Polish",
+      "description": "Polish all UI for responsive design. Mobile sidebar as overlay, bottom navigation, touch-friendly targets, form adjustments for mobile, Spark widget mobile adaptation, image/chart scaling.",
+      "status": "pending",
+      "priority": "medium",
+      "phase": "polish",
+      "dependencies": ["TASK-015"],
+      "estimatedFiles": [],
+      "notes": "Review all pages on 640px, 768px, 1024px, 1280px breakpoints."
+    },
+    {
+      "id": "TASK-020",
+      "title": "Firebase Security Rules & Testing",
+      "description": "Finalize and test Firestore security rules, Storage rules. Verify all CRUD operations respect auth/ownership. Test superadmin access. Test rule denials for unauthorized access.",
+      "status": "pending",
+      "priority": "high",
+      "phase": "polish",
+      "dependencies": ["TASK-018"],
+      "estimatedFiles": [
+        "stairtup-new/firestore.rules",
+        "stairtup-new/storage.rules",
+        "stairtup-new/tests/rules.test.ts"
+      ],
+      "notes": "See DEPLOYMENT.md for full security rules. Use Firebase emulator for rule testing."
+    },
+    {
+      "id": "TASK-021",
+      "title": "Local Testing & QA",
+      "description": "Full E2E testing on Firebase emulators. Test flow: signup → create project → complete Idea Forge (all 4 sub-modules) → see progress/badges → chat with Spark → check SuperAdmin. Fix bugs found during testing.",
+      "status": "pending",
+      "priority": "high",
+      "phase": "polish",
+      "dependencies": ["TASK-019", "TASK-020"],
+      "estimatedFiles": [],
+      "notes": "Use Firebase emulators. Test both light and dark mode. Test mobile layout."
+    },
+    {
+      "id": "TASK-022",
+      "title": "GCP/Firebase Deployment",
+      "description": "Deploy to Firebase Hosting + Cloud Functions. Set up production Firebase project, configure environment variables, deploy security rules, set up custom domain (if ready), configure GitHub Actions CI/CD.",
+      "status": "pending",
+      "priority": "high",
+      "phase": "deploy",
+      "dependencies": ["TASK-021"],
+      "estimatedFiles": [
+        "stairtup-new/.github/workflows/deploy.yml"
+      ],
+      "notes": "See DEPLOYMENT.md for full deployment guide."
+    },
+    {
+      "id": "TASK-023",
+      "title": "AI Analysis Integration for Onboarding",
+      "description": "Integrate two-tier AI analysis into onboarding flow: Fast Insight (immediate, 3-5s, score + 2 observations) triggered after project creation, displayed on dashboard with animated loading state. Deep Analysis (on-demand, 8-12s, comprehensive breakdown) available in Idea Forge. Includes AIInsights widget, WelcomeAnalysisModal, and fast insight API.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "ai-engine",
+      "dependencies": ["TASK-010", "TASK-015"],
+      "estimatedFiles": [
+        "stairtup-new/src/modules/onboarding/api.ts",
+        "stairtup-new/src/modules/onboarding/JourneyComplete.tsx",
+        "stairtup-new/src/modules/dashboard/components/AIInsights.tsx",
+        "stairtup-new/src/modules/dashboard/components/WelcomeAnalysisModal.tsx",
+        "stairtup-new/src/modules/dashboard/DashboardPage.tsx",
+        "stairtup-new/src/modules/build/idea-forge/api.ts",
+        "stairtup-new/src/modules/build/idea-forge/types.ts",
+        "stairtup-new/src/modules/build/idea-forge/core-profile/CoreProfilePage.tsx",
+        "stairtup-new/src/core/firebase/firestore.ts"
+      ],
+      "notes": "Fast insight: runFastInsight() calls AI with 200 token limit, saves to Firestore projects/{id}/modules/idea-forge/fastInsight. AIInsights widget shows analyzing state with pulse animation, polls every 2s for 30s max, displays circular score badge. WelcomeAnalysisModal appears once per project using localStorage flag. Deep analysis: renamed analyzeIdea() to runDeepAnalysis() with 1000 token limit, returns 5 dimension scores + strengths/weaknesses/suggestions. Updated setDocument() to support merge option. Cost: ~$0.002 per fast insight, ~$0.008 per deep analysis using gpt-4o-mini."
+    },
+    {
+      "id": "TASK-024",
+      "title": "Project Persistence & Quick Switcher",
+      "description": "Implement active project persistence in localStorage and sidebar project dropdown for quick switching. Root route now intelligently redirects: authenticated users with active project go to dashboard, users without project go to /projects, unauthenticated users go to /login. Sidebar project selector shows all projects with quick-switch dropdown.",
+      "status": "completed",
+      "priority": "high",
+      "phase": "foundation",
+      "dependencies": ["TASK-005", "TASK-006"],
+      "estimatedFiles": [
+        "stairtup-new/src/core/store/projectStore.ts",
+        "stairtup-new/src/app/RootRedirect.tsx",
+        "stairtup-new/src/app/App.tsx",
+        "stairtup-new/src/shared/layout/ProjectSelector.tsx",
+        "stairtup-new/src/shared/layout/Sidebar.tsx"
+      ],
+      "notes": "projectStore.ts: Added Zustand persist middleware to save activeProject and projects array to localStorage (key: 'stairtup-project-store'). RootRedirect.tsx: Smart routing component checks auth state and activeProject, redirects accordingly. ProjectSelector.tsx: Dropdown component with project list, active project indicator (checkmark), 'Create new' and 'Manage projects' buttons, click-outside-to-close behavior. Sidebar.tsx: Replaced static project display with ProjectSelector. App.tsx: Added '/' route with RootRedirect, changed default redirect to '/'."
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+# STAIRTUP V2.0 - Changelog
+
+All task completions, changes, and notable events are logged here in reverse chronological order.
+
+Format:
+```
+## [TASK-XXX] Task Title
+**Date:** YYYY-MM-DD
+**Status:** completed
+**Phase:** phase-name
+**Files Created/Modified:**
+- path/to/file.ts (created | modified | deleted)
+
+**Summary:**
+Brief description of what was done.
+
+**Notes:**
+Any additional context, decisions made, or issues encountered.
+
+---
+```
+
+---
+
+<!-- NEW ENTRIES GO HERE (above the older ones) -->
+
+## [TASK-024] Project Persistence & Quick Switcher
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- src/app/RootRedirect.tsx (created)
+- src/shared/layout/ProjectSelector.tsx (created)
+- src/core/store/projectStore.ts (modified - added persist middleware)
+- src/app/App.tsx (modified - added root redirect route)
+- src/shared/layout/Sidebar.tsx (modified - replaced project card with ProjectSelector)
+
+**Summary:**
+Implemented active project persistence using Zustand persist middleware to save project state to localStorage. Created RootRedirect component for intelligent routing: authenticated users with active project → dashboard, without project → /projects, unauthenticated → /login. Built ProjectSelector dropdown component for sidebar with all projects list, active project indicator, quick-switch functionality, and "Create new"/"Manage projects" actions. Page refreshes now maintain active project and redirect to dashboard instead of /projects.
+
+**Notes:**
+- localStorage key: 'stairtup-project-store'
+- Dropdown closes on outside click (useRef + useEffect)
+- Active project marked with checkmark icon
+- Smooth project switching without navigation to /projects
+- Improves UX by maintaining user context across sessions
+
+---
+
+## [TASK-023] AI Analysis Integration for Onboarding
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ai-engine
+**Files Created/Modified:**
+- src/modules/dashboard/components/AIInsights.tsx (created)
+- src/modules/dashboard/components/WelcomeAnalysisModal.tsx (created)
+- src/modules/onboarding/api.ts (modified - added runFastInsight, FastInsight type, exported inferCategory)
+- src/modules/onboarding/JourneyComplete.tsx (modified - added triggerFastInsight function)
+- src/modules/onboarding/WelcomeScreen.tsx (modified - removed unused variable)
+- src/modules/dashboard/DashboardPage.tsx (modified - added AIInsights widget and WelcomeAnalysisModal)
+- src/modules/build/idea-forge/api.ts (modified - renamed analyzeIdea to runDeepAnalysis, added getFastInsight, legacy export)
+- src/modules/build/idea-forge/types.ts (modified - added fastInsight field to IdeaForgeModuleData)
+- src/modules/build/idea-forge/core-profile/CoreProfilePage.tsx (modified - updated imports to use runDeepAnalysis)
+- src/core/firebase/firestore.ts (modified - added merge option support to setDocument)
+
+**Summary:**
+Implemented two-tier AI analysis system for onboarding flow. Fast Insight (3-5s, 200 tokens) triggers immediately after project creation with score + 2 observations, displayed on dashboard with animated analyzing state. Deep Analysis (8-12s, 1000 tokens) provides comprehensive 5-dimension breakdown with strengths/weaknesses/suggestions, accessible from Idea Forge. AIInsights widget shows circular score badge with real-time polling. WelcomeAnalysisModal celebrates first analysis with localStorage flag to show once per project. Both analyses use module-specific AI configuration from /admin/ai-brains.
+
+**Notes:**
+- Fast insight cost: ~$0.002 per analysis using gpt-4o-mini
+- Deep analysis cost: ~$0.008 per analysis using gpt-4o-mini
+- Dashboard navigation is never blocked - fast insight runs in background
+- Graceful error handling with fallback insights if AI fails
+- Real-time polling every 2s for max 30s before timeout
+- Build successful with no TypeScript errors
+
+---
+
+## [TASK-016/017/018] Admin Panels: AI Brains, User Management, Project Settings
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** admin
+**Files Created/Modified:**
+- src/admin/super-admin/AdminGuard.tsx (created)
+- src/admin/super-admin/AdminLayout.tsx (created)
+- src/admin/super-admin/ai-brains/AIBrainsPage.tsx (created)
+- src/admin/super-admin/ai-brains/ProviderCard.tsx (created)
+- src/admin/super-admin/ai-brains/ModuleAssignments.tsx (created)
+- src/admin/super-admin/ai-brains/SparkPersonaEditor.tsx (created)
+- src/admin/super-admin/users/UsersPage.tsx (created)
+- src/admin/super-admin/users/UserTable.tsx (created)
+- src/admin/super-admin/users/UserDetailPanel.tsx (created)
+- src/admin/super-admin/users/RoleSelector.tsx (created)
+- src/admin/startup-admin/settings/SettingsPage.tsx (created)
+- src/admin/startup-admin/settings/ProjectInfoForm.tsx (created)
+- src/admin/startup-admin/settings/LogoUpload.tsx (created)
+- src/admin/startup-admin/members/MembersPage.tsx (created)
+- src/admin/startup-admin/members/InviteForm.tsx (created)
+- src/app/App.tsx (modified)
+
+**Summary:**
+Built all three admin tasks. TASK-016: SuperAdmin AI Brain Configuration with provider cards (OpenAI/Anthropic/Gemini/Groq), module AI assignments table, Spark persona editor. TASK-017: SuperAdmin User Management with searchable user table, detail side panel, role selector. TASK-018: Startup Admin project settings with info form, logo upload to Firebase Storage, team member management with invite flow. AdminGuard restricts SuperAdmin routes to superadmin role. AdminLayout provides tabbed navigation. App.tsx updated with all admin routes.
+
+---
+
+## [TASK-011/012/013] Idea Forge - Market Intel, Validation, Pivot Lab
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** phase-1
+**Files Created/Modified:**
+- src/modules/build/idea-forge/market-intel/MarketIntelPage.tsx (created - TAM/SAM/SOM + competitors + trends)
+- src/modules/build/idea-forge/market-intel/MarketSizer.tsx (created - visual bars + AI estimate)
+- src/modules/build/idea-forge/market-intel/CompetitorList.tsx (created - CRUD list + AI research)
+- src/modules/build/idea-forge/market-intel/CompetitorCard.tsx (created - editable card)
+- src/modules/build/idea-forge/market-intel/TrendsView.tsx (created - trend list + AI discover)
+- src/modules/build/idea-forge/validation/ValidationPage.tsx (created - main page)
+- src/modules/build/idea-forge/validation/InterviewKit.tsx (created - AI script generator)
+- src/modules/build/idea-forge/validation/InterviewLog.tsx (created - CRUD interview notes)
+- src/modules/build/idea-forge/validation/ValidationScore.tsx (created - progress ring + stats)
+- src/modules/build/idea-forge/pivot-lab/PivotLabPage.tsx (created - AI pivot suggestions with types/impact)
+- src/modules/build/idea-forge/IdeaForgePage.tsx (modified - all sub-modules marked ready)
+- src/app/App.tsx (modified - added market-intel, validation, pivot-lab routes)
+
+**Summary:**
+All 4 Idea Forge sub-modules complete. Market Intel: visual TAM/SAM/SOM bars with AI estimation, competitor cards with AI research, trend discovery. Validation: AI interview script generator, interview log with key insights, validation score ring. Pivot Lab: AI-suggested pivots with type (customer/problem/solution/channel/revenue) and impact level. All use AI Engine for AI-powered features.
+
+---
+
+## [TASK-010] Idea Forge - Core Profile
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** phase-1
+**Files Created/Modified:**
+- src/modules/build/idea-forge/types.ts (created - CoreProfile, IdeaAnalysis, MarketIntel, Validation, Competitor types)
+- src/modules/build/idea-forge/store.ts (created - Zustand: coreProfile, currentStep, isAnalyzing)
+- src/modules/build/idea-forge/api.ts (created - getIdeaForgeData, saveCoreProfile, analyzeIdea)
+- src/modules/build/idea-forge/IdeaForgePage.tsx (created - hub page with 4 sub-module cards)
+- src/modules/build/idea-forge/core-profile/StepLayout.tsx (created - progress bar, Spark tips, nav buttons)
+- src/modules/build/idea-forge/core-profile/CoreProfilePage.tsx (created - 5-step conversational form)
+- src/modules/build/idea-forge/core-profile/AnalysisView.tsx (created - score ring, dimension bars, strengths/weaknesses)
+- src/app/App.tsx (modified - added /build/idea-forge and /build/idea-forge/core-profile routes)
+
+**Summary:**
+Conversational 5-step form (Problem → Solution → Audience → Value Prop → Category) with progress bar, Spark tips per step. After completion, AI analysis shows: overall score ring, 5-dimension breakdown (bars), strengths/weaknesses lists, suggestions. Idea Forge hub page shows 4 sub-modules with Core Profile active, others "Coming Soon". Full Firestore persistence.
+
+---
+
+## [TASK-009] Spark Mentor Chat Module
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ai-engine
+**Files Created/Modified:**
+- src/modules/mentor/types.ts (created - ChatMessage, Conversation, ConversationSummary)
+- src/modules/mentor/api.ts (created - createConversation, getConversation, getConversations, sendMessage)
+- src/modules/mentor/store.ts (created - Zustand: conversations, messages, widget state, sending)
+- src/modules/mentor/chat/ChatPage.tsx (created - full chat page with greeting, auto-scroll, typing indicator)
+- src/modules/mentor/chat/ChatWidget.tsx (created - floating 380x500 widget, expand to full page button)
+- src/modules/mentor/chat/MessageBubble.tsx (created - user/assistant styled bubbles)
+- src/modules/mentor/chat/ChatInput.tsx (created - auto-resize textarea, Enter to send, loading state)
+- src/modules/mentor/history/HistoryPage.tsx (created - conversation list with last message preview)
+- src/modules/mentor/persona/PersonaPage.tsx (created - Spark personality/capabilities info)
+- src/shared/layout/MainLayout.tsx (modified - added ChatWidget)
+- src/app/App.tsx (modified - added /mentor, /mentor/history, /mentor/persona routes)
+
+**Summary:**
+Full Spark AI mentor chat system. Floating widget (bottom-right, ✨ icon) appears on all authenticated pages. Full chat page at /mentor. History page lists past conversations. Persona page shows Spark's capabilities. Messages persist in Firestore via Cloud Functions. Typing indicator (bouncing dots) during AI response. Auto-scroll to latest message.
+
+---
+
+## [TASK-008] AI Provider Implementations
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ai-engine
+**Files Created/Modified:**
+- functions/src/ai/providers/openai.ts (created - OpenAI chat completions API adapter)
+- functions/src/ai/providers/anthropic.ts (created - Anthropic Messages API adapter with system message extraction)
+- functions/src/ai/providers/gemini.ts (created - Gemini generateContent API adapter with role mapping)
+- functions/src/ai/providers/groq.ts (created - Groq OpenAI-compatible API adapter)
+- functions/src/ai/providers/index.ts (created - getProvider, getProviderWithFallback, Firestore key lookup)
+- functions/src/ai/engine.ts (modified - replaced placeholder with real provider calls)
+
+**Summary:**
+4 AI provider adapters implementing the AIProvider interface. Each handles provider-specific API format: OpenAI & Groq use OpenAI-compatible format, Anthropic extracts system messages into `system` param, Gemini maps roles (assistant→model) and uses generateContent endpoint. Provider factory reads API keys from Firestore /config/ai-keys. Fallback mechanism: if primary provider fails, tries Groq as cost-effective fallback.
+
+---
+
+## [TASK-007] AI Engine Core
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** ai-engine
+**Files Created/Modified:**
+- src/core/ai-engine/types.ts (created - AIMessage, AIRequestParams, AIResponse, ModuleAIConfig, PlatformAIConfig)
+- src/core/ai-engine/context.ts (created - buildSystemMessages, defaultSystemPrompt)
+- src/core/ai-engine/prompts/mentor.ts (created - Spark mentor prompt with personality and project context)
+- src/core/ai-engine/prompts/idea-forge.ts (created - Idea Forge analyst prompt with analysis capabilities)
+- src/core/ai-engine/prompts/index.ts (created - PROMPTS registry)
+- src/core/ai-engine/engine.ts (created - callAI, chat, analyze, generate, suggest via httpsCallable)
+- functions/src/ai/types.ts (created - server-side AI interfaces)
+- functions/src/ai/engine.ts (created - getModuleAIConfig, buildContext, processAIRequest, storeMessage)
+- functions/src/ai/chat.ts (created - 4 onCall functions: aiChat, aiAnalyze, aiGenerate, aiSuggest)
+- functions/src/index.ts (modified - firebase-admin init, export AI functions)
+
+**Summary:**
+Full AI engine architecture. Client-side: typed request builder with 4 action types (chat/analyze/generate/suggest), context assembler for system messages, module-specific prompt templates (mentor + idea-forge). Server-side: Cloud Functions with auth checks, Firestore config-based provider routing, context assembly from project/module data, conversation storage. Provider adapters are placeholder — actual AI provider implementations deferred to TASK-008.
+
+**Notes:**
+- AI calls flow: Client → httpsCallable → Cloud Function → processAIRequest → (provider adapter)
+- Module AI config read from Firestore /config/ai-providers with per-module assignments
+- Context assembly pulls project name/description/stage + module-specific data from Firestore
+- Conversation messages stored in /projects/{id}/conversations/{id}
+
+---
+
+## [TASK-015] Dashboard (Mission Control)
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** progress
+**Files Created/Modified:**
+- src/modules/dashboard/DashboardPage.tsx (created - main page composing all widgets)
+- src/modules/dashboard/components/ProgressRingWidget.tsx (created - large ring with level/XP/next level)
+- src/modules/dashboard/components/ModuleProgressList.tsx (created - weighted module progress bars)
+- src/modules/dashboard/components/WhatsNext.tsx (created - context-aware Spark suggestions)
+- src/modules/dashboard/components/AchievementCards.tsx (created - earned badges + locked preview)
+- src/modules/dashboard/components/JourneyMap.tsx (created - 5-phase stepper with current stage)
+- src/modules/dashboard/components/QuickActions.tsx (created - 4 quick action buttons)
+- src/modules/dashboard/components/DailyPulse.tsx (created - streak, multiplier, today status)
+- src/modules/dashboard/components/NorthStar.tsx (created - 4 key metrics: stage, XP, badges, modules)
+- src/modules/dashboard/components/NotificationFeed.tsx (created - recent badge activity feed)
+- src/app/App.tsx (modified - replaced DashboardPlaceholder with lazy-loaded DashboardPage)
+
+**Summary:**
+Full Mission Control dashboard with 9 widget components. 3-column responsive grid layout (1 col mobile, 3 col desktop). Left: progress ring + daily pulse. Center: what's next suggestions + module progress. Right: north star metrics + quick actions. Bottom row: achievements + notification feed. Journey map stepper at top shows 5 startup phases.
+
+**Notes:**
+- All widgets use existing shared UI (Card, ProgressRing, ProgressBar)
+- WhatsNext generates context-aware suggestions based on moduleProgress
+- AchievementCards shows earned badges with rarity border colors + locked badge preview
+- JourneyMap reads stage from active project
+- DashboardPage is lazy-loaded for code splitting
+
+---
+
+## [TASK-014] Progress System
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** progress
+**Files Created/Modified:**
+- src/modules/progress/types.ts (created - BadgeDefinition, LevelDefinition, XPAction types)
+- src/modules/progress/constants.ts (created - XP_TABLE 11 actions, LEVELS 0-5, MODULE_WEIGHTS, BADGE_DEFINITIONS 14 badges)
+- src/modules/progress/xpCalculator.ts (created - calculateXP with streak multiplier 1.0-1.5x)
+- src/modules/progress/levelSystem.ts (created - getLevelForXP, getNextLevel, getXPToNextLevel)
+- src/modules/progress/streakTracker.ts (created - calculateStreak: today/yesterday/broken logic)
+- src/modules/progress/progressCalculator.ts (created - calculateOverallProgress weighted, calculateModuleProgress)
+- src/core/store/progressStore.ts (created - Zustand: totalXP, level, badges, streak, progress)
+
+**Summary:**
+Full gamification engine. XP system with 11 action types and streak multipliers (3d=1.1x, 7d=1.2x, 14d=1.3x, 30d=1.5x). Level system: Dreamer(0)→Explorer(100)→Builder(500)→Launcher(1500)→Grower(3500)→Scaler(7000). 14 badge definitions across categories. Weighted module progress calculation. Streak tracking with broken-streak detection.
+
+**Notes:**
+- Cloud Function (updateProgress.ts) deferred to later task
+- Badge checking logic embedded in constants (conditions defined per badge)
+- All functions are pure/testable
+
+---
+
+## [TASK-006] App Shell & Navigation
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- src/core/store/uiStore.ts (created - sidebarOpen, sidebarCollapsed, theme)
+- src/core/hooks/useTheme.ts (created - light/dark/system with media query listener)
+- src/shared/layout/Sidebar.tsx (created - 7 nav sections, collapsible, locked items, active project)
+- src/shared/layout/Header.tsx (created - breadcrumbs, theme toggle, avatar, logout)
+- src/shared/layout/MobileNav.tsx (created - 5 bottom tabs)
+- src/shared/layout/MainLayout.tsx (created - sidebar + header + Outlet + mobile overlay)
+- src/app/App.tsx (modified - nested routes with MainLayout, placeholders for locked modules)
+
+**Summary:**
+Full app shell. Desktop: 260px sidebar with collapsible sections (BUILD, FINANCE, FUNDRAISE, COMPANY, TOOLS), active project card, locked items with lock icons. Header: breadcrumb, theme toggle (light/dark/system cycle), avatar, logout. Mobile: hamburger overlay sidebar + 5-tab bottom nav. MainLayout wraps all protected routes via React Router Outlet. Theme persisted in localStorage.
+
+---
+
+## [TASK-005] Project Module
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- src/modules/project/types.ts (created - Project, ProjectFormData, stages, categories)
+- src/modules/project/api.ts (created - CRUD: create, get, list, update, delete)
+- src/core/store/projectStore.ts (created - Zustand: projects list, activeProject, loading)
+- src/modules/project/components/ProjectForm.tsx (created - name, description, stage, category form)
+- src/modules/project/components/ProjectCard.tsx (created - card with badge, progress bar)
+- src/modules/project/ProjectCreatePage.tsx (created - create form, sets active project)
+- src/modules/project/ProjectSelectPage.tsx (created - list projects, select, auto-redirect if empty)
+- src/app/App.tsx (modified - added /projects and /projects/new routes)
+
+**Summary:**
+Full project CRUD module. Users can create multiple projects and switch between them. Project data includes name, description, stage, category, progress, rewards (XP/level/badges/streak), and settings. Active project ID stored in user doc. ProjectSelectPage auto-redirects to create page if no projects exist.
+
+---
+
+## [TASK-004] Auth Module
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- src/core/store/authStore.ts (created - Zustand store: firebaseUser, userProfile, role, loading)
+- src/core/auth/AuthContext.tsx (created - AuthProvider: Firebase Auth listener, Firestore user doc create/update)
+- src/core/auth/AuthGuard.tsx (created - route guard with role hierarchy, loading spinner, redirect)
+- src/core/auth/useAuth.ts (created - hook: signUp, signIn, signInWithGoogle, signOut, resetPassword)
+- src/modules/auth/LoginPage.tsx (created - email/password + Google sign-in)
+- src/modules/auth/SignupPage.tsx (created - email/password + Google + validation)
+- src/modules/auth/ForgotPasswordPage.tsx (created - email input + success state)
+- src/app/App.tsx (modified - AuthProvider, ToastContainer, lazy routes, AuthGuard)
+
+**Summary:**
+Full authentication module. AuthProvider listens to Firebase Auth state changes and auto-creates/updates Firestore user documents. AuthGuard supports role hierarchy (user < admin < superadmin). useAuth hook provides all auth operations with error handling via toast. Three auth pages (Login, Signup, Forgot Password) with Google OAuth. App.tsx updated with AuthProvider wrapper, ToastContainer, and lazy-loaded routes.
+
+**Notes:**
+- User document created on first signup with default preferences (theme: system, language: en)
+- Role hierarchy: user(0) < admin(1) < superadmin(2)
+- Auth pages use shared UI components (Button, Input)
+- Lazy loading verified: 3 separate chunks for auth pages
+
+---
+
+## [TASK-003] Design System & Shared UI Components
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created:**
+- src/shared/ui/Button.tsx - primary/secondary/ghost/danger variants, sm/md/lg sizes, loading state
+- src/shared/ui/Card.tsx - hover effect, padding variants, dark mode, shadow
+- src/shared/ui/Input.tsx - label, error state, forwardRef
+- src/shared/ui/TextArea.tsx - label, error state, forwardRef, resizable
+- src/shared/ui/Select.tsx - options array, placeholder, error state
+- src/shared/ui/Toggle.tsx - Headless UI Switch, label support
+- src/shared/ui/Modal.tsx - Headless UI Dialog, animated transitions, backdrop blur
+- src/shared/ui/Badge.tsx - default/primary/success/warning/danger variants
+- src/shared/ui/ProgressBar.tsx - animated fill, label, size variants
+- src/shared/ui/ProgressRing.tsx - SVG circular progress, label/sublabel
+- src/shared/ui/Spinner.tsx - animated SVG spinner, 3 sizes
+- src/shared/ui/Avatar.tsx - image or initials fallback, 3 sizes
+- src/shared/ui/Toast.tsx - toast store (Zustand), ToastContainer, toast.success/error/warning/info API
+- src/shared/ui/index.ts - barrel export for all components
+
+**Summary:**
+13 shared UI components built following UI_UX_GUIDE.md. All components support dark mode. Headless UI used for Toggle and Modal. Toast system uses Zustand store with a simple `toast.success('msg')` API. Theme CSS variables (primary, secondary, success, warning, danger, card radius, button radius, shadows) set via Tailwind v4 @theme in globals.css.
+
+**Notes:**
+- Import all from `@/shared/ui`: `import { Button, Card, Modal } from '@/shared/ui'`
+- Toast requires `<ToastContainer />` in App root
+- Modal uses backdrop blur + scale animation per UI_UX_GUIDE.md specs
+- ProgressRing is pure SVG, no dependencies
+
+---
+
+## [TASK-002] Firebase Setup
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- stairtup-new/firebase.json (created - hosting, firestore, functions, storage, emulators config)
+- stairtup-new/firestore.rules (created - full security rules: users, projects, modules, conversations, admin)
+- stairtup-new/firestore.indexes.json (created - composite indexes for projects & conversations)
+- stairtup-new/storage.rules (created - user uploads 5MB, project files 10MB, exports read-only)
+- stairtup-new/.env.development (created - Firebase staging config, emulators enabled)
+- stairtup-new/.env.production (created - empty template for prod Firebase config)
+- stairtup-new/src/core/firebase/config.ts (created - Firebase init + emulator auto-connect)
+- stairtup-new/src/core/firebase/auth.ts (created - signUp, signIn, signOut, resetPassword, Google auth)
+- stairtup-new/src/core/firebase/firestore.ts (created - CRUD helpers, query, real-time subscriptions)
+- stairtup-new/src/core/firebase/storage.ts (created - upload, getURL, delete)
+- stairtup-new/src/core/firebase/index.ts (created - barrel export)
+- stairtup-new/functions/package.json (created - firebase-admin, firebase-functions, Node 18)
+- stairtup-new/functions/tsconfig.json (created - CommonJS, ES2022, strict)
+- stairtup-new/functions/src/index.ts (created - scaffold with commented future exports)
+- stairtup-new/.gitignore (modified - added .env, .firebase, functions/lib)
+
+**Summary:**
+Full Firebase infrastructure setup. Client SDK with emulator auto-detection. Firestore security rules with role-based access (user, admin, superadmin). Storage rules with file size limits. Cloud Functions TypeScript scaffold ready for future task implementations.
+
+**Notes:**
+- Firebase SDK v12, firebase-admin v12, firebase-functions v5
+- Emulator ports: Auth 9099, Firestore 8080, Functions 5001, Storage 9199, UI 4000
+- Firestore helpers provide typed CRUD + real-time subscriptions
+- Functions index.ts has commented exports for tasks 004, 007-008, 010+, 016-017
+
+---
+
+## [TASK-001] Project Scaffolding
+**Date:** 2026-01-29
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- stairtup-new/package.json (modified - v2.0.0, added deps & scripts)
+- stairtup-new/vite.config.ts (modified - Tailwind v4 plugin, path alias, server config)
+- stairtup-new/tsconfig.app.json (modified - added path aliases @/*)
+- stairtup-new/index.html (modified - Inter font, Stairtup title, entry point to src/app/main.tsx)
+- stairtup-new/eslint.config.js (modified - added eslint-config-prettier)
+- stairtup-new/.prettierrc (created)
+- stairtup-new/src/app/main.tsx (created - React entry with BrowserRouter)
+- stairtup-new/src/app/App.tsx (created - root component with Routes)
+- stairtup-new/src/styles/globals.css (created - Tailwind v4 import, theme variables, dark mode)
+- stairtup-new/src/vite-env.d.ts (created)
+- Full directory structure created (core/, modules/, admin/, shared/)
+
+**Summary:**
+Scaffolded Vite + React 19 + TypeScript project. Installed Tailwind CSS v4, Headless UI, Zustand, React Router DOM, Prettier. Configured path aliases (@/), theme CSS variables (primary, secondary, success, warning, danger colors), Inter font, dark mode base. Created complete directory structure matching ARCHITECTURE.md.
+
+**Notes:**
+- Tailwind v4 uses @tailwindcss/vite plugin (no separate tailwind.config.ts or postcss.config.js needed)
+- React 19 installed (latest from Vite template, compatible with all deps)
+- Theme variables defined via Tailwind v4 @theme directive in globals.css
+- Build verified: tsc and vite build both pass clean
+
+---
+
+## Project Initialized
+**Date:** 2026-01-29
+**Status:** started
+**Phase:** foundation
+
+**Summary:**
+Project documentation and task system created. CLAUDE.md reference file generated. Changelog system established. Docker-based local development mandated.
+
+**Notes:**
+- 22 tasks defined in tasks.json
+- 10 design documents in stairtup-docs/docs/
+- All tasks start as "pending"
+- Vite + React 18 + TypeScript base scaffolded via `npm create vite`
+
+---
