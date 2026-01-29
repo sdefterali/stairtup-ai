@@ -35,6 +35,8 @@ Stairtup V2.0 is a modular AI-powered startup ecosystem built with React + Fireb
 4. **Config Change** → Verify by reading the updated file
 5. **All Changes** → Test the actual user flow end-to-end
 
+⚠️ **IMPORTANT**: When emulators restart, all data is wiped including Auth users. You'll need to sign up again with a new account.
+
 ### Common Operations
 ```bash
 # After Functions changes
