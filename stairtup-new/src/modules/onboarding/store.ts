@@ -48,7 +48,7 @@ const initialState = {
   storyAnswer: '',
   storySkipped: false,
   currentStepIndex: 0,
-  phase: 'welcome' as WizardPhase,
+  phase: 'questions' as WizardPhase,
   isLoading: false,
   hasDraft: false,
   projectId: null,
@@ -92,9 +92,8 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
     const { currentStepIndex } = get()
     if (currentStepIndex > 0) {
       set({ currentStepIndex: currentStepIndex - 1 })
-    } else {
-      set({ phase: 'welcome' })
     }
+    // Stay on first question if already at index 0 (no welcome phase)
   },
 
   restoreDraft: (data) =>

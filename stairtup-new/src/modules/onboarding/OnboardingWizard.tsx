@@ -6,7 +6,6 @@ import { useOnboardingStore } from './store'
 import { loadOnboardingQuestions, loadDraft, saveDraft, completeOnboarding } from './api'
 import { Spinner } from '@/shared/ui'
 import SparkChatDrawer from '@/shared/layout/SparkChatDrawer'
-import WelcomeScreen from './WelcomeScreen'
 import QuestionStep from './QuestionStep'
 import StoryStep from './StoryStep'
 import JourneyComplete from './JourneyComplete'
@@ -334,7 +333,6 @@ export default function OnboardingWizard() {
 
       {/* Content */}
       <main className="flex-1 flex items-center justify-center">
-        {phase === 'welcome' && <WelcomeScreen />}
         {phase === 'questions' && currentQuestion && (
           <QuestionStep question={currentQuestion} />
         )}
