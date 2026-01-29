@@ -1,15 +1,15 @@
 import { Card, ProgressRing } from '@/shared/ui'
 import { useProgressStore } from '@/core/store/progressStore'
-import { getLevelForXP, getXPToNextLevel, getNextLevel } from '@/modules/progress/levelSystem'
+import { getXPDisplay } from '@/modules/progress/levelSystem'
 
 export default function ProgressRingWidget() {
   const { totalXP, overallProgress, isAnimatingLevelUp, animatedXP } = useProgressStore()
 
   // Use animated XP during level-up animation, otherwise use actual XP
   const displayXP = isAnimatingLevelUp ? animatedXP : totalXP
-  const currentLevel = getLevelForXP(displayXP)
-  const nextLevel = getNextLevel(currentLevel.level)
-  const { current, needed } = getXPToNextLevel(displayXP)
+
+  // Get all XP display info from engine
+  const { currentXP, neededXP, percentage, currentLevel, nextLevel } = getXPDisplay(displayXP)
 
   return (
     <Card padding="lg" className="flex flex-col items-center text-center">
@@ -30,16 +30,16 @@ export default function ProgressRingWidget() {
         </p>
       </div>
 
-      {nextLevel && needed > 0 && (
+      {nextLevel && neededXP > 0 && (
         <div className="mt-4 w-full max-w-[220px]">
           <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-2">
-            <span>{current} XP</span>
-            <span>{needed} XP</span>
+            <span>{currentXP} XP</span>
+            <span>{neededXP} XP</span>
           </div>
           <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-coral transition-all duration-[2000ms] ease-out"
-              style={{ width: `${Math.round((current / needed) * 100)}%` }}
+              style={{ width: `${percentage}%` }}
             />
           </div>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">

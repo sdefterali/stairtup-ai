@@ -13,7 +13,8 @@
     "emulators:fresh": "firebase emulators:start",
     "emulators:seed": "./scripts/start-with-seed.sh",
     "emulators:export": "firebase emulators:export ./emulator-data",
-    "seed": "cd functions && node seed-emulator.cjs"
+    "seed": "cd functions && node seed-emulator.cjs",
+    "reset": "./scripts/reset-and-seed.sh"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
