@@ -41,12 +41,13 @@ export default function LevelUpAnimation() {
     setLevelUp(false)
   }
 
-  const startXPBarAnimation = (targetXP: number, onComplete: () => void) => {
+  const startXPBarAnimation = (startXP: number, targetXP: number, onComplete: () => void) => {
     startLevelUpAnimation()
 
     const duration = 2000 // 2 seconds
     const steps = 100
-    const xpPerStep = targetXP / steps
+    const totalXPGain = targetXP - startXP
+    const xpPerStep = totalXPGain / steps
     const stepDuration = duration / steps
 
     let currentStep = 0
@@ -61,12 +62,13 @@ export default function LevelUpAnimation() {
         updateAnimatedXP(targetXP)
         clearInterval(animationInterval.current!)
         animationInterval.current = null
+        // Animation complete, now update store and show modal
         setTimeout(() => {
           endLevelUpAnimation()
           onComplete()
-        }, 300) // Small delay at 100% before completing
+        }, 200)
       } else {
-        updateAnimatedXP(Math.round(currentStep * xpPerStep))
+        updateAnimatedXP(startXP + Math.round(currentStep * xpPerStep))
       }
     }, stepDuration)
   }
@@ -108,9 +110,9 @@ export default function LevelUpAnimation() {
               setNewLevel(currentLevel.level)
               setNewLevelName(currentLevel.name)
 
-              // Start XP bar animation (0 → currentXP)
-              startXPBarAnimation(currentXP, () => {
-                // After ring animation completes, update store and show modal
+              // Start XP bar animation (0 → currentXP) - shows smooth progression
+              startXPBarAnimation(0, currentXP, () => {
+                // After animation completes, update store and show modal
                 setProgress({
                   totalXP: currentXP,
                   level: currentLevel.level,
@@ -153,9 +155,9 @@ export default function LevelUpAnimation() {
             setNewLevel(currentLevel.level)
             setNewLevelName(currentLevel.name)
 
-            // Start XP bar animation
-            startXPBarAnimation(currentXP, () => {
-              // After ring animation completes, update store and show modal
+            // Start XP bar animation from previous to current
+            startXPBarAnimation(previousXP.current || 0, currentXP, () => {
+              // After animation completes, update store and show modal
               setProgress({
                 totalXP: currentXP,
                 level: currentLevel.level,
