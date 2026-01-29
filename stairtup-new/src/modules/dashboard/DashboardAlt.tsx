@@ -161,67 +161,6 @@ export default function DashboardAlt() {
               )}
             </div>
           </div>
-
-          {/* Startup Journey Timeline (5 stages) */}
-          <div className="relative">
-            <div className="flex items-center justify-between">
-              {[
-                { stage: 'Idea', icon: 'lightbulb', completed: true },
-                { stage: 'Validate', icon: 'check-circle', completed: true },
-                { stage: 'Build', icon: 'hammer', completed: false, current: true },
-                { stage: 'Launch', icon: 'rocket', completed: false },
-                { stage: 'Scale', icon: 'chart-line', completed: false },
-              ].map((item, index) => (
-                <div key={item.stage} className="flex flex-col items-center gap-2 flex-1">
-                  {/* Timeline Node */}
-                  <div className="relative flex items-center w-full">
-                    {/* Line before (except first) */}
-                    {index > 0 && (
-                      <div className={`flex-1 h-1 ${
-                        item.completed ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-gray-200 dark:bg-gray-700'
-                      }`}></div>
-                    )}
-
-                    {/* Node Circle */}
-                    <div className={`relative z-10 flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all ${
-                      item.current
-                        ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-600 dark:bg-indigo-400 shadow-lg shadow-indigo-500/50'
-                        : item.completed
-                        ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-600 dark:bg-indigo-400'
-                        : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
-                    }`}>
-                      <i className={`fas fa-${item.icon} text-sm ${
-                        item.completed || item.current
-                          ? 'text-white'
-                          : 'text-gray-400 dark:text-gray-500'
-                      }`}></i>
-                      {item.current && (
-                        <div className="absolute -inset-1 rounded-full border-2 border-indigo-400 animate-ping"></div>
-                      )}
-                    </div>
-
-                    {/* Line after (except last) */}
-                    {index < 4 && (
-                      <div className={`flex-1 h-1 ${
-                        item.completed ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-gray-200 dark:bg-gray-700'
-                      }`}></div>
-                    )}
-                  </div>
-
-                  {/* Label */}
-                  <span className={`text-xs font-medium whitespace-nowrap ${
-                    item.current
-                      ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                      : item.completed
-                      ? 'text-gray-700 dark:text-gray-300'
-                      : 'text-gray-400 dark:text-gray-500'
-                  }`}>
-                    {item.stage}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
 

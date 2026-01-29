@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import ProjectSelector from './ProjectSelector'
+import { useState, useEffect, useRef } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useProjectStore } from '@/core/store/projectStore'
+import { useAuthStore } from '@/core/store/authStore'
+import { updateDocument, getDocument } from '@/core/firebase/firestore'
 
 interface NavItem {
   label: string
@@ -73,14 +75,154 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Chat History', path: '/mentor/history', icon: 'fa-history' },
     ],
   },
+  {
+    title: 'SETTINGS',
+    icon: 'fa-cog',
+    items: [
+      { label: 'Config', path: '/settings', icon: 'fa-cog' },
+      { label: 'Profile', path: '/settings/profile', icon: 'fa-user' },
+      { label: 'Notifications', path: '/settings/notifications', icon: 'fa-bell' },
+      { label: 'Integrations', path: '/settings/integrations', icon: 'fa-plug' },
+      { label: 'Help', path: '/help', icon: 'fa-question-circle' },
+    ],
+  },
 ]
 
-const BOTTOM_ITEMS: NavItem[] = [
-  { label: 'Settings', path: '/settings', icon: 'fa-cog' },
-  { label: 'Help & Support', path: '/help', icon: 'fa-question-circle' },
-]
+// Project Name Display Component
+function ProjectNameDisplay() {
+  const activeProject = useProjectStore((s) => s.activeProject)
+  if (!activeProject) return null
+
+  return (
+    <span className="text-xs text-gray-500 dark:text-gray-400 truncate block">
+      {activeProject.name}
+    </span>
+  )
+}
+
+// Project Selector Dropdown Component
+function ProjectSelectorDropdown({ onClose }: { onClose: () => void }) {
+  const navigate = useNavigate()
+  const firebaseUser = useAuthStore((s) => s.firebaseUser)
+  const { projects, activeProject, setActiveProject } = useProjectStore()
+
+  async function handleProjectSelect(project: typeof activeProject) {
+    if (!project || !firebaseUser) return
+
+    onClose()
+    setActiveProject(project)
+
+    // Update user's active project
+    await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
+
+    // Check if onboarding is complete
+    try {
+      const onboardingMeta = await getDocument(`projects/${project.id}/meta`, 'onboarding')
+      if (!onboardingMeta?.completedAt) {
+        navigate('/onboarding')
+        return
+      }
+    } catch {
+      navigate('/onboarding')
+      return
+    }
+
+    navigate('/dashboard/overview')
+  }
+
+  function handleCreateNew() {
+    onClose()
+    navigate('/projects/new')
+  }
+
+  function handleManageProjects() {
+    onClose()
+    navigate('/projects')
+  }
+
+  const displayProjects = projects.slice(0, 5)
+  const showAllProjectsLink = projects.length > 1
+
+  return (
+    <div className="bg-white dark:bg-[#1a1d2e] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl">
+      {/* Projects list */}
+      <div className="py-2">
+        {displayProjects.length > 0 ? (
+          displayProjects.map((project) => (
+            <button
+              key={project.id}
+              onClick={() => handleProjectSelect(project)}
+              className={`w-full px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
+                activeProject?.id === project.id ? 'bg-primary/10' : ''
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-gradient-coral flex items-center justify-center flex-shrink-0">
+                  <i className="fas fa-rocket text-white text-xs"></i>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                    {project.name}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                    {project.stage.charAt(0).toUpperCase() + project.stage.slice(1)} stage
+                  </p>
+                </div>
+                {activeProject?.id === project.id && (
+                  <i className="fas fa-check text-primary flex-shrink-0"></i>
+                )}
+              </div>
+            </button>
+          ))
+        ) : (
+          <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
+            No projects yet
+          </div>
+        )}
+      </div>
+
+      {/* All projects link */}
+      {showAllProjectsLink && (
+        <>
+          <div className="border-t border-gray-200 dark:border-gray-700" />
+          <button
+            onClick={handleManageProjects}
+            className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center gap-2"
+          >
+            <i className="fas fa-folder-open w-4"></i>
+            <span>All Projects ({projects.length})</span>
+          </button>
+        </>
+      )}
+
+      <div className="border-t border-gray-200 dark:border-gray-700" />
+
+      {/* New project button */}
+      <button
+        onClick={handleCreateNew}
+        className="w-full px-4 py-2.5 text-left text-sm font-medium text-primary hover:bg-primary/5 dark:hover:bg-primary/10 transition-colors flex items-center gap-2"
+      >
+        <i className="fas fa-plus w-4"></i>
+        <span>New Project</span>
+      </button>
+    </div>
+  )
+}
 
 function NavItem({ item }: { item: NavItem }) {
+  const navRef = useRef<HTMLAnchorElement>(null)
+  const location = useLocation()
+
+  // Scroll to active item when route changes
+  useEffect(() => {
+    if (navRef.current && location.pathname === item.path) {
+      navRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    }
+  }, [location.pathname, item.path])
+
   if (item.locked) {
     return (
       <div className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-60">
@@ -93,6 +235,7 @@ function NavItem({ item }: { item: NavItem }) {
 
   return (
     <NavLink
+      ref={navRef}
       to={item.path}
       className={({ isActive }) =>
         `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
@@ -162,6 +305,22 @@ function CollapsibleSection({
 
 export default function Sidebar() {
   const location = useLocation()
+  const [showProjectSelector, setShowProjectSelector] = useState(false)
+  const projectSelectorRef = useRef<HTMLDivElement>(null)
+
+  // Close project selector dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (projectSelectorRef.current && !projectSelectorRef.current.contains(event.target as Node)) {
+        setShowProjectSelector(false)
+      }
+    }
+
+    if (showProjectSelector) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [showProjectSelector])
 
   // Find which section contains the current path
   const getActiveSectionTitle = (pathname: string): string => {
@@ -202,12 +361,28 @@ export default function Sidebar() {
 
   return (
     <aside className="w-64 h-screen bg-white dark:bg-[#0f1117] border-r border-gray-200 dark:border-gray-800 flex flex-col">
-      {/* Logo */}
-      <div className="p-6 flex items-center gap-3 flex-shrink-0">
-        <div className="w-10 h-10 rounded-xl bg-gradient-coral flex items-center justify-center">
-          <i className="fas fa-rocket text-white text-lg"></i>
-        </div>
-        <span className="text-xl font-bold gradient-text">Stairtup</span>
+      {/* Logo & Project Selector */}
+      <div className="p-6 flex-shrink-0" ref={projectSelectorRef}>
+        <button
+          onClick={() => setShowProjectSelector(!showProjectSelector)}
+          className="w-full flex items-center gap-3 group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-gradient-coral flex items-center justify-center flex-shrink-0">
+            <i className="fas fa-rocket text-white text-lg"></i>
+          </div>
+          <div className="flex-1 min-w-0 text-left">
+            <span className="text-xl font-bold gradient-text block">Stairtup</span>
+            <ProjectNameDisplay />
+          </div>
+          <i className={`fas fa-chevron-down text-xs text-gray-400 transition-transform ${showProjectSelector ? 'rotate-180' : ''}`}></i>
+        </button>
+
+        {/* Project Selector Dropdown */}
+        {showProjectSelector && (
+          <div className="mt-2">
+            <ProjectSelectorDropdown onClose={() => setShowProjectSelector(false)} />
+          </div>
+        )}
       </div>
 
       {/* Navigation - Scrollable */}
@@ -221,18 +396,6 @@ export default function Sidebar() {
           />
         ))}
       </nav>
-
-      {/* Project Selector - Above bottom actions */}
-      <div className="px-3 pb-3 flex-shrink-0">
-        <ProjectSelector />
-      </div>
-
-      {/* Bottom Actions - Sticky at bottom */}
-      <div className="p-3 pt-0 space-y-1 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
-        {BOTTOM_ITEMS.map((item) => (
-          <NavItem key={item.path} item={item} />
-        ))}
-      </div>
     </aside>
   )
 }
