@@ -65,16 +65,37 @@ export default function DashboardAlt() {
       {/* Top Header with Project Info & Overall Progress */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6">
         <div className="space-y-6">
-          {/* Top Row: Project Name, Progress Ring, Stage, Stats */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {/* Project Name */}
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-                {activeProject.name}
-              </h1>
+          {/* Top Row: Project Name, Progress Ring, Stage, XP Bar */}
+          <div className="flex items-start justify-between">
+            <div className="flex items-start gap-4">
+              <div>
+                {/* Project Name */}
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                  {activeProject.name}
+                </h1>
+
+                {/* Level and Stage Badge */}
+                <div className="flex items-center gap-3">
+                  {!xpDisplay ? (
+                    <div className="h-6 w-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                  ) : (
+                    <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
+                      Level {xpDisplay.currentLevel.level} — {xpDisplay.currentLevel.name}
+                    </p>
+                  )}
+
+                  {/* Stage Badge */}
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/30">
+                    <i className="fas fa-rocket text-indigo-600 dark:text-indigo-400 text-xs"></i>
+                    <span className="text-indigo-700 dark:text-indigo-300 font-medium text-sm">
+                      {activeProject.stage.charAt(0).toUpperCase() + activeProject.stage.slice(1)}
+                    </span>
+                  </div>
+                </div>
+              </div>
 
               {/* Small Progress Ring */}
-              <div className="relative w-16 h-16">
+              <div className="relative w-16 h-16 mt-1">
                 <svg className="transform -rotate-90 w-16 h-16">
                   <circle
                     cx="32"
@@ -103,37 +124,22 @@ export default function DashboardAlt() {
                   </span>
                 </div>
               </div>
-
-              {/* Stage Badge */}
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/30">
-                <i className="fas fa-rocket text-indigo-600 dark:text-indigo-400 text-xs"></i>
-                <span className="text-indigo-700 dark:text-indigo-300 font-medium text-sm">
-                  {activeProject.stage.charAt(0).toUpperCase() + activeProject.stage.slice(1)}
-                </span>
-              </div>
             </div>
 
-            {/* XP Bar */}
+            {/* XP Bar - Only Progress Bar */}
             <div className="flex flex-col items-end min-w-[280px]">
               {!xpDisplay ? (
                 <div className="animate-pulse space-y-2 w-full">
-                  <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-40 ml-auto"></div>
                   <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded w-full"></div>
                   <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 ml-auto"></div>
                 </div>
               ) : (
                 <>
-                  <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 transition-all duration-500">
-                    Level {xpDisplay.currentLevel.level} — {xpDisplay.currentLevel.name}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 transition-all duration-500">
-                    {displayXP.toLocaleString()} XP
-                  </p>
                   {xpDisplay.nextLevel && (
                     <div className="w-full">
                       <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-2">
-                        <span>{displayXP} XP</span>
-                        <span>{xpDisplay.nextLevel.xpRequired} XP</span>
+                        <span>{displayXP.toLocaleString()} XP</span>
+                        <span>{xpDisplay.nextLevel.xpRequired.toLocaleString()} XP</span>
                       </div>
                       <div className="h-2.5 w-full rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                         <div
@@ -148,7 +154,7 @@ export default function DashboardAlt() {
                   )}
                   {!xpDisplay.nextLevel && (
                     <p className="text-base text-indigo-600 dark:text-indigo-400 font-medium">
-                      Max level reached!
+                      Max level reached! 🎉
                     </p>
                   )}
                 </>

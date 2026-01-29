@@ -1,31 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/core/auth/useAuth'
 import { useUIStore } from '@/core/store/uiStore'
 import SparkChatDrawer from './SparkChatDrawer'
 
-const BREADCRUMB_MAP: Record<string, string> = {
-  '/projects': 'Projects',
-  '/dashboard': 'Overview',
-  '/dashboard/overview': 'Overview',
-  '/build/idea-forge': 'Idea Forge',
-  '/build/idea-forge/core-profile': 'Core Profile',
-  '/build/idea-forge/market-intel': 'Market Intel',
-  '/build/idea-forge/validation': 'Validation',
-  '/build/idea-forge/pivot-lab': 'Pivot Lab',
-  '/mentor': 'AI Chat',
-  '/mentor/history': 'Chat History',
-  '/mentor/persona': 'Persona Settings',
-  '/settings': 'Settings',
-  '/settings/members': 'Team Members',
-  '/admin': 'AI Brains',
-  '/admin/ai-brains': 'AI Brains',
-  '/admin/users': 'User Management',
-  '/admin/onboarding': 'Onboarding Questions',
-}
-
 export default function Header() {
-  const location = useLocation()
   const navigate = useNavigate()
   const { profile, signOut, isSuperAdmin } = useAuth()
   const toggleSidebar = useUIStore((s) => s.toggleSidebar)
@@ -34,11 +13,7 @@ export default function Header() {
   const [showSparkDrawer, setShowSparkDrawer] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
 
-  // Don't show breadcrumb on these pages (they show their own header)
-  const hidesBreadcrumb = location.pathname === '/dashboard/overview' ||
-                          location.pathname === '/dashboard' ||
-                          location.pathname === '/projects'
-  const breadcrumb = hidesBreadcrumb ? null : (BREADCRUMB_MAP[location.pathname] || 'Overview')
+  // No breadcrumb needed - removed per user request
 
   // Dark mode toggle function
   const toggleTheme = () => {
@@ -100,12 +75,14 @@ export default function Header() {
           <i className="fas fa-bars text-xl"></i>
         </button>
 
-        {/* Page title (only on non-dashboard pages) */}
-        {breadcrumb && (
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 hidden sm:block">
-            {breadcrumb}
-          </h1>
-        )}
+        {/* Back button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e] transition-colors text-gray-600 dark:text-gray-400"
+          title="Geri Git"
+        >
+          <i className="fas fa-arrow-left"></i>
+        </button>
 
         {/* Search */}
         <div className="flex-1 max-w-3xl">
