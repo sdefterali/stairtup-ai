@@ -18,7 +18,7 @@ interface NavSection {
 
 const NAV_SECTIONS: NavSection[] = [
   {
-    title: 'OVERVIEW',
+    title: 'DASHBOARD',
     icon: 'fa-chart-line',
     items: [{ label: 'Overview', path: '/dashboard', icon: 'fa-home' }],
   },
@@ -162,7 +162,7 @@ export default function Sidebar() {
         }
       }
     }
-    return 'BUILD' // Default to BUILD if no match
+    return 'DASHBOARD' // Default to DASHBOARD if no match
   }
 
   // State: open section based on current route

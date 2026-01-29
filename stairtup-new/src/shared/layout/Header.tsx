@@ -1,7 +1,7 @@
-import { useLocation } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/core/auth/useAuth'
 import { useUIStore } from '@/core/store/uiStore'
-import { useEffect } from 'react'
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/dashboard': 'Overview',
@@ -23,22 +23,28 @@ const BREADCRUMB_MAP: Record<string, string> = {
 
 export default function Header() {
   const location = useLocation()
-  const { profile } = useAuth()
+  const navigate = useNavigate()
+  const { profile, signOut } = useAuth()
   const toggleSidebar = useUIStore((s) => s.toggleSidebar)
+  const [isDark, setIsDark] = useState(false)
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
 
   const breadcrumb = BREADCRUMB_MAP[location.pathname] || 'Overview'
 
   // Dark mode toggle function
   const toggleTheme = () => {
     const html = document.documentElement
-    const isDark = html.classList.contains('dark')
+    const currentlyDark = html.classList.contains('dark')
 
-    if (isDark) {
+    if (currentlyDark) {
       html.classList.remove('dark')
       localStorage.setItem('theme', 'light')
+      setIsDark(false)
     } else {
       html.classList.add('dark')
       localStorage.setItem('theme', 'dark')
+      setIsDark(true)
     }
   }
 
@@ -49,10 +55,29 @@ export default function Header() {
 
     if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
       document.documentElement.classList.add('dark')
+      setIsDark(true)
     } else {
       document.documentElement.classList.remove('dark')
+      setIsDark(false)
     }
   }, [])
+
+  // Close profile menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setShowProfileMenu(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleLogout = async () => {
+    setShowProfileMenu(false)
+    await signOut()
+  }
 
   return (
     <header className="bg-white dark:bg-[#0f1117] border-b border-gray-200 dark:border-gray-800 p-4 flex items-center justify-between sticky top-0 z-10">
@@ -70,15 +95,28 @@ export default function Header() {
         <h1 className="text-2xl font-bold">{breadcrumb}</h1>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
+        {/* Spark AI */}
+        <button
+          onClick={() => navigate('/mentor')}
+          className="relative w-10 h-10 flex items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-lg hover:shadow-xl"
+          title="Spark AI"
+        >
+          <i className="fas fa-brain text-white"></i>
+          <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white dark:border-[#0f1117] animate-pulse"></span>
+        </button>
+
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
           className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e] transition-colors"
           title="Toggle theme"
         >
-          <i className="fas fa-moon dark:hidden"></i>
-          <i className="fas fa-sun hidden dark:inline"></i>
+          {isDark ? (
+            <i className="fas fa-sun text-yellow-400"></i>
+          ) : (
+            <i className="fas fa-moon text-gray-600"></i>
+          )}
         </button>
 
         {/* Filter Dropdown */}
@@ -95,15 +133,54 @@ export default function Header() {
         </button>
 
         {/* Profile */}
-        <button className="hidden sm:flex items-center gap-2 pl-2 pr-3 py-1.5 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-lg transition-colors">
-          <img
-            src={profile?.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.displayName || 'User')}&background=ff6b9d&color=fff`}
-            className="w-8 h-8 rounded-full"
-            alt="Profile"
-          />
-          <span className="text-sm font-medium">{profile?.displayName || 'User'}</span>
-          <i className="fas fa-chevron-down text-xs text-gray-500"></i>
-        </button>
+        <div className="relative" ref={profileMenuRef}>
+          <button
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+            className="hidden sm:flex items-center gap-2 pl-2 pr-3 py-1.5 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-lg transition-colors"
+          >
+            <img
+              src={profile?.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.displayName || 'User')}&background=ff6b9d&color=fff`}
+              className="w-8 h-8 rounded-full"
+              alt="Profile"
+            />
+            <span className="text-sm font-medium">{profile?.displayName || 'User'}</span>
+            <i className={`fas fa-chevron-down text-xs text-gray-500 transition-transform duration-200 ${showProfileMenu ? 'rotate-180' : ''}`}></i>
+          </button>
+
+          {/* Profile Dropdown Menu */}
+          {showProfileMenu && (
+            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1a1d2e] rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
+              <button
+                onClick={() => {
+                  setShowProfileMenu(false)
+                  navigate('/settings')
+                }}
+                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0f1117] transition-colors"
+              >
+                <i className="fas fa-user-cog w-4"></i>
+                <span>Profil Ayarları</span>
+              </button>
+              <button
+                onClick={() => {
+                  setShowProfileMenu(false)
+                  navigate('/help')
+                }}
+                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#0f1117] transition-colors"
+              >
+                <i className="fas fa-question-circle w-4"></i>
+                <span>Yardım</span>
+              </button>
+              <div className="border-t border-gray-200 dark:border-gray-700 my-2"></div>
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+              >
+                <i className="fas fa-sign-out-alt w-4"></i>
+                <span>Çıkış Yap</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )
