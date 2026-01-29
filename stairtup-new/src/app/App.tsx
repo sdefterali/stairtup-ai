@@ -1,0 +1,153 @@
+import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import AuthProvider from '@/core/auth/AuthContext'
+import AuthGuard from '@/core/auth/AuthGuard'
+import MainLayout from '@/shared/layout/MainLayout'
+import RootRedirect from './RootRedirect'
+import { ToastContainer, Spinner } from '@/shared/ui'
+import AIDebugPanel from '@/shared/layout/AIDebugPanel'
+import { useAuth } from '@/core/auth/useAuth'
+
+// Auth pages
+const LoginPage = lazy(() => import('@/modules/auth/LoginPage'))
+const SignupPage = lazy(() => import('@/modules/auth/SignupPage'))
+const ForgotPasswordPage = lazy(() => import('@/modules/auth/ForgotPasswordPage'))
+
+// Project pages
+const ProjectSelectPage = lazy(() => import('@/modules/project/ProjectSelectPage'))
+const ProjectCreatePage = lazy(() => import('@/modules/project/ProjectCreatePage'))
+
+// Onboarding
+const OnboardingWizard = lazy(() => import('@/modules/onboarding/OnboardingWizard'))
+
+// Overview
+const DashboardPage = lazy(() => import('@/modules/dashboard/DashboardPage'))
+
+// Idea Forge
+const IdeaForgePage = lazy(() => import('@/modules/build/idea-forge/IdeaForgePage'))
+const CoreProfilePage = lazy(() => import('@/modules/build/idea-forge/core-profile/CoreProfilePage'))
+const MarketIntelPage = lazy(() => import('@/modules/build/idea-forge/market-intel/MarketIntelPage'))
+const ValidationPage = lazy(() => import('@/modules/build/idea-forge/validation/ValidationPage'))
+const PivotLabPage = lazy(() => import('@/modules/build/idea-forge/pivot-lab/PivotLabPage'))
+
+// Mentor
+const ChatPage = lazy(() => import('@/modules/mentor/chat/ChatPage'))
+const HistoryPage = lazy(() => import('@/modules/mentor/history/HistoryPage'))
+const PersonaPage = lazy(() => import('@/modules/mentor/persona/PersonaPage'))
+
+// Admin
+import AdminGuard from '@/admin/super-admin/AdminGuard'
+const AdminLayout = lazy(() => import('@/admin/super-admin/AdminLayout'))
+const AIBrainsPage = lazy(() => import('@/admin/super-admin/ai-brains/AIBrainsPage'))
+const UsersPage = lazy(() => import('@/admin/super-admin/users/UsersPage'))
+const OnboardingQuestionsPage = lazy(() => import('@/admin/super-admin/onboarding/OnboardingQuestionsPage'))
+const SettingsPage = lazy(() => import('@/admin/startup-admin/settings/SettingsPage'))
+const MembersPage = lazy(() => import('@/admin/startup-admin/members/MembersPage'))
+
+// Placeholder for locked modules
+function LockedPlaceholder() {
+  return (
+    <div className="text-center py-20">
+      <p className="text-5xl mb-4">🔒</p>
+      <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-300">Coming Soon</h2>
+      <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">This module is not yet available.</p>
+    </div>
+  )
+}
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <Spinner size="lg" />
+    </div>
+  )
+}
+
+function AppRoutes() {
+  const { isAdmin } = useAuth()
+
+  return (
+    <>
+      <ToastContainer />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
+          {/* Onboarding wizard (full-screen, no sidebar) */}
+          <Route
+            path="/onboarding"
+            element={<AuthGuard><OnboardingWizard /></AuthGuard>}
+          />
+
+          {/* Project selection (no sidebar) */}
+          <Route
+            path="/projects"
+            element={<AuthGuard><ProjectSelectPage /></AuthGuard>}
+          />
+          <Route
+            path="/projects/new"
+            element={<AuthGuard><ProjectCreatePage /></AuthGuard>}
+          />
+
+          {/* App shell with sidebar */}
+          <Route
+            element={<AuthGuard><MainLayout /></AuthGuard>}
+          >
+            <Route path="/dashboard" element={<DashboardPage />} />
+
+            {/* BUILD - Idea Forge */}
+            <Route path="/build/idea-forge" element={<IdeaForgePage />} />
+            <Route path="/build/idea-forge/core-profile" element={<CoreProfilePage />} />
+            <Route path="/build/idea-forge/market-intel" element={<MarketIntelPage />} />
+            <Route path="/build/idea-forge/validation" element={<ValidationPage />} />
+            <Route path="/build/idea-forge/pivot-lab" element={<PivotLabPage />} />
+
+            {/* MENTOR */}
+            <Route path="/mentor" element={<ChatPage />} />
+            <Route path="/mentor/history" element={<HistoryPage />} />
+            <Route path="/mentor/persona" element={<PersonaPage />} />
+
+            {/* Locked sections */}
+            <Route path="/build/*" element={<LockedPlaceholder />} />
+            <Route path="/finance/*" element={<LockedPlaceholder />} />
+            <Route path="/fundraise/*" element={<LockedPlaceholder />} />
+            <Route path="/company/*" element={<LockedPlaceholder />} />
+            <Route path="/tools/*" element={<LockedPlaceholder />} />
+
+            {/* SuperAdmin */}
+            <Route path="/admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>
+              <Route index element={<AIBrainsPage />} />
+              <Route path="ai-brains" element={<AIBrainsPage />} />
+              <Route path="users" element={<UsersPage />} />
+              <Route path="onboarding" element={<OnboardingQuestionsPage />} />
+            </Route>
+
+            {/* Startup Admin */}
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/members" element={<MembersPage />} />
+          </Route>
+
+          {/* Root redirect - smart routing based on auth & project state */}
+          <Route path="/" element={<RootRedirect />} />
+
+          {/* Default redirect */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+
+      {/* AI Debug Panel - Shows on ALL pages for admins (including onboarding) */}
+      {isAdmin && <AIDebugPanel />}
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  )
+}

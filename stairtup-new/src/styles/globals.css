@@ -1,0 +1,295 @@
+@import "tailwindcss";
+
+/* ============================================
+   STAIRTUP V2.0 - Global Styles & Theme
+   ============================================ */
+
+/* Custom CSS Variables - Coral-Orange Design System */
+@theme {
+  /* Coral-Orange Primary Gradient */
+  --color-primary: #ff6b9d;
+  --color-primary-dark: #e6145a;
+  --color-primary-light: #ff9db5;
+  --color-primary-end: #ffa06b;
+
+  /* Chart Colors */
+  --color-chart-mint: #4fd1c5;
+  --color-chart-yellow: #fbd38d;
+  --color-chart-coral: #fc8181;
+
+  /* Status Colors */
+  --color-secondary: #ffa06b;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+
+  /* Dark Mode Backgrounds */
+  --color-dark-bg: #1a1d2e;
+  --color-dark-card: #0f1117;
+  --color-dark-sidebar: #0f1117;
+
+  /* Light Mode Backgrounds */
+  --color-light-bg: #f7fafc;
+  --color-light-card: #ffffff;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-input: 8px;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* Base styles */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-[var(--color-light-bg)] text-gray-900;
+  }
+
+  /* Dark mode */
+  .dark body {
+    @apply bg-[var(--color-dark-bg)] text-gray-100;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 4px;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: #4a5568;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: #718096;
+  }
+}
+
+/* Custom Utilities */
+@layer utilities {
+  /* Coral-Orange Gradient */
+  .bg-gradient-coral {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-end) 100%);
+  }
+
+  .text-gradient-coral {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Chart Gradients */
+  .bg-gradient-chart-mint {
+    background: linear-gradient(180deg, rgba(79, 209, 197, 0.4) 0%, rgba(79, 209, 197, 0.1) 100%);
+  }
+
+  .bg-gradient-chart-yellow {
+    background: linear-gradient(180deg, rgba(251, 211, 141, 0.4) 0%, rgba(251, 211, 141, 0.1) 100%);
+  }
+
+  .bg-gradient-chart-coral {
+    background: linear-gradient(180deg, rgba(252, 129, 129, 0.4) 0%, rgba(252, 129, 129, 0.1) 100%);
+  }
+
+  /* Dark mode card backgrounds */
+  .dark-card-bg {
+    @apply dark:bg-[var(--color-dark-card)];
+  }
+
+  .dark-sidebar-bg {
+    @apply dark:bg-[var(--color-dark-sidebar)];
+  }
+}
+
+/* Animations */
+@layer utilities {
+  /* Fade in animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Progress animations */
+  @keyframes progressFill {
+    from {
+      width: 0;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+
+  @keyframes bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Animation classes */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+
+  .animate-slide-in-left {
+    animation: slideInLeft 0.5s ease-out forwards;
+  }
+
+  .animate-slide-in-right {
+    animation: slideInRight 0.5s ease-out forwards;
+  }
+
+  .animate-progress-fill {
+    animation: progressFill 1s ease-out forwards;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.4s ease-out forwards;
+  }
+
+  /* Stagger delays */
+  .animation-delay-100 {
+    animation-delay: 100ms;
+  }
+
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+
+  .animation-delay-500 {
+    animation-delay: 500ms;
+  }
+
+  .animation-delay-600 {
+    animation-delay: 600ms;
+  }
+
+  /* Hover animations */
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Smooth transitions */
+  .transition-smooth {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

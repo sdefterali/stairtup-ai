@@ -1,0 +1,18 @@
+services:
+  firebase-emulators:
+    image: andreysenov/firebase-tools:latest
+    container_name: stairtup-emulators
+    ports:
+      - "4000:4000"   # Emulator UI
+      - "5001:5001"   # Functions
+      - "8080:8080"   # Firestore
+      - "9099:9099"   # Auth
+      - "9199:9199"   # Storage
+    volumes:
+      - ./firebase.json:/home/node/firebase.json
+      - ./firestore.rules:/home/node/firestore.rules
+      - ./firestore.indexes.json:/home/node/firestore.indexes.json
+      - ./storage.rules:/home/node/storage.rules
+      - ./.emulator-data:/home/node/.emulator-data
+    working_dir: /home/node
+    command: firebase emulators:start --project stairtup-staging --import=.emulator-data --export-on-exit=.emulator-data

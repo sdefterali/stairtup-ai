@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+
+/**
+ * Seed Firebase Emulator with demo data
+ * Run: node scripts/seed-emulator.js
+ */
+
+const admin = require('firebase-admin');
+
+// Connect to emulators
+process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST = 'localhost:9099';
+
+admin.initializeApp({ projectId: 'stairtup-staging' });
+
+const auth = admin.auth();
+const db = admin.firestore();
+
+// Demo users
+const DEMO_USERS = [
+  {
+    email: 'admin@stairtup.com',
+    password: 'admin123',
+    displayName: 'Admin User',
+    role: 'superadmin',
+  },
+  {
+    email: 'founder@startup.com',
+    password: 'founder123',
+    displayName: 'Sarah Founder',
+    role: 'user',
+  },
+  {
+    email: 'john@techco.com',
+    password: 'john123',
+    displayName: 'John Tech',
+    role: 'user',
+  },
+];
+
+// Demo projects
+const DEMO_PROJECTS = [
+  {
+    name: 'AI Tutoring Platform',
+    description: 'Students struggle to find affordable tutoring that fits their busy schedules',
+    stage: 'idea',
+    category: 'Edtech',
+    coreProfile: {
+      problem: 'Students struggle to find affordable tutoring that fits their busy schedules. Traditional tutors charge $50-100/hour and aren\'t available 24/7.',
+      solution: 'AI-powered tutoring platform that provides personalized learning assistance anytime, anywhere. Uses adaptive learning algorithms to understand student\'s knowledge gaps.',
+      targetAudience: 'High school students (14-18) preparing for SAT/ACT exams, particularly from middle-income families who can\'t afford traditional tutoring.',
+      valueProp: 'Affordable AI tutor available 24/7 for 1/10th the cost of human tutors. Personalized learning path based on student\'s strengths and weaknesses.',
+      category: 'Edtech',
+    },
+  },
+  {
+    name: 'TaskFlow',
+    description: 'Project management tool for small creative agencies',
+    stage: 'building',
+    category: 'SaaS',
+    coreProfile: {
+      problem: 'Small creative agencies (5-20 people) struggle with project coordination across multiple client projects, leading to missed deadlines and communication gaps.',
+      solution: 'Simple, intuitive project management tool designed specifically for creative workflows. Visual boards, client collaboration, and automated status updates.',
+      targetAudience: 'Small-to-medium creative agencies, digital marketing firms, and boutique consultancies with 5-20 team members.',
+      valueProp: 'Built by creatives, for creatives. Unlike generic tools, we understand agency workflows. 10-minute setup, not 10 days of training.',
+      category: 'SaaS',
+    },
+  },
+];
+
+// AI Configuration
+const AI_CONFIG = {
+  providers: [
+    {
+      id: 'openai',
+      enabled: true,
+      defaultModel: 'gpt-4o-mini',
+      models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+    },
+    {
+      id: 'anthropic',
+      enabled: false,
+      defaultModel: 'claude-sonnet-4-20250514',
+      models: ['claude-sonnet-4-20250514', 'claude-3.5-haiku'],
+    },
+    {
+      id: 'gemini',
+      enabled: false,
+      defaultModel: 'gemini-2.0-flash',
+      models: ['gemini-2.0-flash', 'gemini-2.5-pro'],
+    },
+    {
+      id: 'groq',
+      enabled: false,
+      defaultModel: 'llama-3.3-70b',
+      models: ['llama-3.3-70b', 'mixtral-8x7b'],
+    },
+  ],
+  assignments: [
+    { moduleId: 'mentor', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.7 },
+    { moduleId: 'idea-forge', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
+    { moduleId: 'market-intel', provider: 'openai', model: 'gpt-4o', temperature: 0.6 },
+    { moduleId: 'validation', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.5 },
+    { moduleId: 'pivot-lab', provider: 'openai', model: 'gpt-4o-mini', temperature: 0.6 },
+  ],
+  sparkPersona: {
+    name: 'Spark',
+    personality: 'Friendly, encouraging, and insightful startup mentor with deep knowledge of lean methodology.',
+    greeting: "Hey! I'm Spark, your AI startup mentor. What are you working on today?",
+    systemPrompt: 'You are Spark, an AI startup mentor. Be encouraging but honest. Guide founders through lean startup methodology.',
+  },
+};
+
+// AI Keys (use your actual keys or dummy for testing)
+const AI_KEYS = {
+  openai: process.env.OPENAI_API_KEY || 'sk-dummy-key-for-testing',
+  anthropic: process.env.ANTHROPIC_API_KEY || '',
+  gemini: process.env.GEMINI_API_KEY || '',
+  groq: process.env.GROQ_API_KEY || '',
+};
+
+async function seedData() {
+  console.log('🌱 Seeding Firebase Emulator...\n');
+
+  try {
+    // 1. Create users
+    console.log('👥 Creating users...');
+    const userIds = [];
+
+    for (const user of DEMO_USERS) {
+      try {
+        const userRecord = await auth.createUser({
+          email: user.email,
+          password: user.password,
+          displayName: user.displayName,
+        });
+
+        // Create Firestore profile
+        await db.doc(`users/${userRecord.uid}`).set({
+          email: user.email,
+          displayName: user.displayName,
+          role: user.role,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+
+        userIds.push({ uid: userRecord.uid, email: user.email, role: user.role });
+        console.log(`  ✓ ${user.email} (${user.role})`);
+      } catch (err) {
+        if (err.code === 'auth/email-already-exists') {
+          console.log(`  ⚠ ${user.email} already exists`);
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    // 2. Create projects for non-admin users
+    console.log('\n📁 Creating projects...');
+    const founderUser = userIds.find((u) => u.email === 'founder@startup.com');
+    const johnUser = userIds.find((u) => u.email === 'john@techco.com');
+
+    if (founderUser) {
+      const project1 = DEMO_PROJECTS[0];
+      const projectRef = db.collection('projects').doc();
+      await projectRef.set({
+        name: project1.name,
+        description: project1.description,
+        stage: project1.stage,
+        category: project1.category,
+        userId: founderUser.uid,
+        members: [founderUser.uid],
+        logoURL: null,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        progress: { overall: 15, modules: { 'idea-forge': 30 } },
+        rewards: {
+          totalXP: 150,
+          level: 1,
+          levelName: 'Starter',
+          badges: ['onboarding-complete'],
+          currentStreak: 3,
+          longestStreak: 5,
+          lastActiveDate: new Date().toISOString().split('T')[0],
+        },
+        activeModules: ['dashboard', 'idea-forge', 'mentor'],
+        settings: { currency: 'USD', industry: 'Edtech', targetRegion: 'US' },
+      });
+
+      // Add core profile to idea-forge module
+      await projectRef.collection('modules').doc('idea-forge').set({
+        coreProfile: project1.coreProfile,
+        status: 'in-progress',
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      console.log(`  ✓ ${project1.name} (${founderUser.email})`);
+    }
+
+    if (johnUser) {
+      const project2 = DEMO_PROJECTS[1];
+      const projectRef = db.collection('projects').doc();
+      await projectRef.set({
+        name: project2.name,
+        description: project2.description,
+        stage: project2.stage,
+        category: project2.category,
+        userId: johnUser.uid,
+        members: [johnUser.uid],
+        logoURL: null,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        progress: { overall: 45, modules: { 'idea-forge': 80, 'market-intel': 30 } },
+        rewards: {
+          totalXP: 450,
+          level: 2,
+          levelName: 'Builder',
+          badges: ['onboarding-complete', 'first-analysis'],
+          currentStreak: 7,
+          longestStreak: 12,
+          lastActiveDate: new Date().toISOString().split('T')[0],
+        },
+        activeModules: ['dashboard', 'idea-forge', 'market-intel', 'mentor'],
+        settings: { currency: 'USD', industry: 'SaaS', targetRegion: 'Global' },
+      });
+
+      // Add core profile to idea-forge module
+      await projectRef.collection('modules').doc('idea-forge').set({
+        coreProfile: project2.coreProfile,
+        status: 'completed',
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      console.log(`  ✓ ${project2.name} (${johnUser.email})`);
+    }
+
+    // 3. Create AI config
+    console.log('\n🤖 Creating AI configuration...');
+    await db.doc('config/ai').set({
+      ...AI_CONFIG,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    console.log('  ✓ AI providers configured');
+
+    // 4. Create AI keys
+    await db.doc('config/ai-keys').set({
+      ...AI_KEYS,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    console.log('  ✓ AI keys stored');
+
+    console.log('\n✅ Seeding complete!\n');
+    console.log('📋 Demo Accounts:');
+    console.log('  Admin:   admin@stairtup.com / admin123');
+    console.log('  Founder: founder@startup.com / founder123');
+    console.log('  User:    john@techco.com / john123');
+    console.log('\n🚀 Ready to use!\n');
+
+    process.exit(0);
+  } catch (error) {
+    console.error('\n❌ Seeding failed:', error);
+    process.exit(1);
+  }
+}
+
+seedData();

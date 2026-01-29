@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stairtup UI Test - New Design</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            coral: {
+              50: '#fff5f7',
+              100: '#ffe3e8',
+              200: '#ffc7d4',
+              300: '#ff9db5',
+              400: '#ff6b9d',
+              500: '#ff3d7f',
+              600: '#e6145a',
+              700: '#c40d48',
+              800: '#a30d3f',
+              900: '#8a0e3a',
+            },
+            orange: {
+              accent: '#ffa06b',
+            },
+          },
+          backgroundImage: {
+            'gradient-coral': 'linear-gradient(135deg, #ff6b9d 0%, #ffa06b 100%)',
+            'gradient-chart-mint': 'linear-gradient(180deg, rgba(79, 209, 197, 0.4) 0%, rgba(79, 209, 197, 0.1) 100%)',
+            'gradient-chart-yellow': 'linear-gradient(180deg, rgba(251, 211, 141, 0.4) 0%, rgba(251, 211, 141, 0.1) 100%)',
+            'gradient-chart-coral': 'linear-gradient(180deg, rgba(252, 129, 129, 0.4) 0%, rgba(252, 129, 129, 0.1) 100%)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e0;
+      border-radius: 4px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #4a5568;
+    }
+
+    /* Smooth transitions */
+    * {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Chart bars animation */
+    .chart-bar {
+      animation: growUp 0.6s ease-out forwards;
+      transform-origin: bottom;
+    }
+    @keyframes growUp {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #ff6b9d 0%, #ffa06b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-[#1a1d2e] text-gray-900 dark:text-gray-100">
+
+  <!-- Main Container -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white dark:bg-[#0f1117] border-r border-gray-200 dark:border-gray-800 flex flex-col">
+
+      <!-- Logo -->
+      <div class="p-6 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-coral flex items-center justify-center">
+          <i class="fas fa-rocket text-white text-lg"></i>
+        </div>
+        <span class="text-xl font-bold gradient-text">Stairtup</span>
+      </div>
+
+      <!-- Search -->
+      <div class="px-4 mb-4">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input
+            type="text"
+            placeholder="Search..."
+            class="w-full pl-10 pr-4 py-2 bg-gray-100 dark:bg-[#1a1d2e] border border-transparent focus:border-coral-400 dark:focus:border-coral-500 rounded-lg text-sm outline-none"
+          >
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-3 space-y-1">
+        <!-- Active Item -->
+        <a href="#" class="flex items-center gap-3 px-4 py-3 bg-gradient-coral text-white rounded-xl font-medium">
+          <i class="fas fa-chart-line"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-comments"></i>
+          <span>AI Chat</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-lightbulb"></i>
+          <span class="flex-1">Idea Forge</span>
+          <span class="px-2 py-0.5 bg-gray-200 dark:bg-gray-700 text-xs rounded-full">3</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-chart-bar"></i>
+          <span>Analytics</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-users"></i>
+          <span class="flex-1">Team</span>
+          <span class="px-2 py-0.5 bg-coral-100 dark:bg-coral-900/30 text-coral-600 dark:text-coral-400 text-xs rounded-full">2</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-folder"></i>
+          <span>Projects</span>
+        </a>
+      </nav>
+
+      <!-- Bottom Actions -->
+      <div class="p-3 space-y-1 border-t border-gray-200 dark:border-gray-800">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-question-circle"></i>
+          <span>Help & Support</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-xl">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+
+      <!-- Top Bar -->
+      <header class="bg-white dark:bg-[#0f1117] border-b border-gray-200 dark:border-gray-800 p-4 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-4 flex-1">
+          <button class="lg:hidden">
+            <i class="fas fa-bars text-xl"></i>
+          </button>
+          <h1 class="text-2xl font-bold">Dashboard</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Theme Toggle -->
+          <button
+            onclick="toggleTheme()"
+            class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e] transition-colors"
+            title="Toggle theme"
+          >
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:inline"></i>
+          </button>
+
+          <!-- Filter Dropdown -->
+          <button class="flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1a1d2e]">
+            <i class="fas fa-calendar text-sm"></i>
+            <span class="text-sm">Last month</span>
+            <i class="fas fa-chevron-down text-xs"></i>
+          </button>
+
+          <!-- Notifications -->
+          <button class="relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e]">
+            <i class="fas fa-bell"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 bg-coral-500 rounded-full"></span>
+          </button>
+
+          <!-- Profile -->
+          <button class="flex items-center gap-2 pl-2 pr-3 py-1.5 hover:bg-gray-100 dark:hover:bg-[#1a1d2e] rounded-lg">
+            <img src="https://ui-avatars.com/api/?name=John+Doe&background=ff6b9d&color=fff" class="w-8 h-8 rounded-full" alt="Profile">
+            <span class="text-sm font-medium">John Doe</span>
+            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="p-6 space-y-6">
+
+        <!-- Sales Card -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-gray-100 dark:border-gray-800">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-lg font-semibold">Sales Overview</h2>
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e]">
+              <i class="fas fa-ellipsis-v text-gray-400"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Metrics -->
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-[#4fd1c5]"></div>
+                <div>
+                  <div class="text-2xl font-bold">$31,221</div>
+                  <div class="text-sm text-gray-500">Earnings</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-[#fbd38d]"></div>
+                <div>
+                  <div class="text-2xl font-bold">$31,221</div>
+                  <div class="text-sm text-gray-500">Earnings</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-[#fc8181]"></div>
+                <div>
+                  <div class="text-2xl font-bold">$31,221</div>
+                  <div class="text-sm text-gray-500">Earnings</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart Area -->
+            <div class="lg:col-span-2 h-64">
+              <div class="w-full h-full relative">
+                <!-- Fake area chart with divs -->
+                <div class="absolute bottom-0 left-0 right-0 h-full flex items-end gap-1">
+                  <div class="flex-1 h-[45%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[55%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[60%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[58%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[70%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[75%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[72%] bg-gradient-chart-coral rounded-t-lg"></div>
+                  <div class="flex-1 h-[80%] bg-gradient-chart-coral rounded-t-lg"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-full flex items-end gap-1">
+                  <div class="flex-1 h-[55%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[65%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[70%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[68%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[80%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[85%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[82%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                  <div class="flex-1 h-[90%] bg-gradient-chart-yellow rounded-t-lg"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-full flex items-end gap-1">
+                  <div class="flex-1 h-[65%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[75%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[80%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[78%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[90%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[95%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[92%] bg-gradient-chart-mint rounded-t-lg"></div>
+                  <div class="flex-1 h-[100%] bg-gradient-chart-mint rounded-t-lg"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Earnings Card -->
+          <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-gray-100 dark:border-gray-800">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-lg font-semibold">Earnings</h2>
+              <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e]">
+                <i class="fas fa-ellipsis-v text-gray-400"></i>
+              </button>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="h-64 flex items-end justify-around gap-4">
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="w-full bg-gradient-coral rounded-t-xl chart-bar" style="height: 45%; animation-delay: 0.1s;"></div>
+                <span class="text-xs text-gray-500">1 APR</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="w-full bg-gradient-coral rounded-t-xl chart-bar" style="height: 55%; animation-delay: 0.2s;"></div>
+                <span class="text-xs text-gray-500">7 APR</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="w-full bg-gradient-coral rounded-t-xl chart-bar" style="height: 75%; animation-delay: 0.3s;"></div>
+                <span class="text-xs text-gray-500">14 APR</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="w-full bg-gradient-coral rounded-t-xl chart-bar" style="height: 85%; animation-delay: 0.4s;"></div>
+                <span class="text-xs text-gray-500">21 APR</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="w-full bg-gradient-coral rounded-t-xl chart-bar" style="height: 65%; animation-delay: 0.5s;"></div>
+                <span class="text-xs text-gray-500">28 APR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Products Card -->
+          <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-gray-100 dark:border-gray-800">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-lg font-semibold">Top Products</h2>
+              <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-[#1a1d2e]">
+                <i class="fas fa-ellipsis-v text-gray-400"></i>
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Product Item -->
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=100&h=100&fit=crop" class="w-14 h-14 rounded-lg object-cover" alt="Product">
+                  <div class="absolute -bottom-1 -left-1 w-6 h-6 bg-coral-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</div>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium">AI Tutoring Platform</div>
+                  <div class="text-sm text-gray-500">45,678 Users</div>
+                </div>
+                <div class="text-sm font-medium">$25.50</div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <img src="https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?w=100&h=100&fit=crop" class="w-14 h-14 rounded-lg object-cover" alt="Product">
+                  <div class="absolute -bottom-1 -left-1 w-6 h-6 bg-coral-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</div>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium">TaskFlow SaaS</div>
+                  <div class="text-sm text-gray-500">45,678 Users</div>
+                </div>
+                <div class="text-sm font-medium">$25.50</div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=100&h=100&fit=crop" class="w-14 h-14 rounded-lg object-cover" alt="Product">
+                  <div class="absolute -bottom-1 -left-1 w-6 h-6 bg-gray-400 text-white rounded-full flex items-center justify-center text-xs font-bold">3</div>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium">Market Intel Tool</div>
+                  <div class="text-sm text-gray-500">45,678 Users</div>
+                </div>
+                <div class="text-sm font-medium">$25.50</div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=100&h=100&fit=crop" class="w-14 h-14 rounded-lg object-cover" alt="Product">
+                  <div class="absolute -bottom-1 -left-1 w-6 h-6 bg-gray-400 text-white rounded-full flex items-center justify-center text-xs font-bold">4</div>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium">Pitch Deck Builder</div>
+                  <div class="text-sm text-gray-500">45,678 Users</div>
+                </div>
+                <div class="text-sm font-medium">$25.50</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement
+      html.classList.toggle('dark')
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light')
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme')
+    if (savedTheme === 'light') {
+      document.documentElement.classList.remove('dark')
+    }
+  </script>
+
+</body>
+</html>

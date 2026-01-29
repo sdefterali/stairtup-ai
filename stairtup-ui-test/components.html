@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stairtup UI Components Library</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            coral: {
+              50: '#fff5f7',
+              100: '#ffe3e8',
+              200: '#ffc7d1',
+              300: '#ff9db5',
+              400: '#ff6b9d',
+              500: '#ff3d7f',
+              600: '#e6145a',
+              700: '#c00043',
+              800: '#9e003a',
+              900: '#7a0030',
+            },
+            orange: {
+              accent: '#ffa06b',
+            }
+          },
+          backgroundImage: {
+            'gradient-coral': 'linear-gradient(135deg, #ff6b9d 0%, #ffa06b 100%)',
+            'gradient-chart-mint': 'linear-gradient(180deg, rgba(79, 209, 197, 0.4) 0%, rgba(79, 209, 197, 0.1) 100%)',
+            'gradient-chart-yellow': 'linear-gradient(180deg, rgba(251, 211, 141, 0.4) 0%, rgba(251, 211, 141, 0.1) 100%)',
+            'gradient-chart-coral': 'linear-gradient(180deg, rgba(252, 129, 129, 0.4) 0%, rgba(252, 129, 129, 0.1) 100%)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .component-section {
+      scroll-margin-top: 100px;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a1d2e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3748;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4a5568;
+    }
+
+    /* Toggle switch */
+    .toggle-checkbox:checked {
+      background-image: linear-gradient(135deg, #ff6b9d 0%, #ffa06b 100%);
+      border-color: transparent;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      transform: translateX(100%);
+    }
+
+    /* Chart animations */
+    @keyframes growHeight {
+      from { height: 0; }
+      to { height: var(--target-height); }
+    }
+    .bar-grow {
+      animation: growHeight 1s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-[#1a1d2e] text-gray-900 dark:text-gray-100 transition-colors">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white dark:bg-[#0f1117] border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold bg-gradient-coral bg-clip-text text-transparent">
+          Stairtup UI Library
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          Complete component reference
+        </p>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button id="themeToggle" class="p-3 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+        <i class="fas fa-sun text-yellow-500 dark:hidden"></i>
+        <i class="fas fa-moon text-indigo-400 hidden dark:inline"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="sticky top-[73px] z-40 bg-white dark:bg-[#0f1117] border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-6 py-3 overflow-x-auto">
+      <div class="flex gap-2 text-sm whitespace-nowrap">
+        <a href="#typography" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Typography</a>
+        <a href="#colors" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Colors</a>
+        <a href="#buttons" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Buttons</a>
+        <a href="#inputs" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Inputs</a>
+        <a href="#cards" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Cards</a>
+        <a href="#tables" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Tables</a>
+        <a href="#badges" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Badges</a>
+        <a href="#charts" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Charts</a>
+        <a href="#lists" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Lists</a>
+        <a href="#toggles" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Toggles</a>
+        <a href="#pagination" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Pagination</a>
+        <a href="#steppers" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Steppers</a>
+        <a href="#chat" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Chat</a>
+        <a href="#avatars" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Avatars</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-12">
+
+    <!-- Typography Section -->
+    <section id="typography" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Typography</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-4">
+        <div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Heading 1</p>
+          <h1 class="text-2xl font-bold">The quick brown fox jumps</h1>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Heading 2</p>
+          <h2 class="text-lg font-semibold">The quick brown fox jumps</h2>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Body Text</p>
+          <p class="text-base">The quick brown fox jumps over the lazy dog</p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Small Text</p>
+          <p class="text-sm">The quick brown fox jumps over the lazy dog</p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Extra Small Text</p>
+          <p class="text-xs">The quick brown fox jumps over the lazy dog</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colors Section -->
+    <section id="colors" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Colors</h2>
+
+      <!-- Primary Gradient -->
+      <div class="mb-6">
+        <p class="text-sm font-semibold mb-3">Primary Gradient</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <div class="h-24 rounded-xl bg-gradient-coral"></div>
+            <p class="text-xs mt-2 text-gray-500">Coral Gradient</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Colors -->
+      <div class="mb-6">
+        <p class="text-sm font-semibold mb-3">Chart Colors</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <div class="h-24 rounded-xl bg-[#4fd1c5]"></div>
+            <p class="text-xs mt-2 text-gray-500">#4fd1c5 - Mint</p>
+          </div>
+          <div>
+            <div class="h-24 rounded-xl bg-[#fbd38d]"></div>
+            <p class="text-xs mt-2 text-gray-500">#fbd38d - Yellow</p>
+          </div>
+          <div>
+            <div class="h-24 rounded-xl bg-[#fc8181]"></div>
+            <p class="text-xs mt-2 text-gray-500">#fc8181 - Coral</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Background Colors -->
+      <div>
+        <p class="text-sm font-semibold mb-3">Background Colors</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <div class="h-24 rounded-xl bg-[#f7fafc] border border-gray-200"></div>
+            <p class="text-xs mt-2 text-gray-500">#f7fafc - Light BG</p>
+          </div>
+          <div>
+            <div class="h-24 rounded-xl bg-white border border-gray-200"></div>
+            <p class="text-xs mt-2 text-gray-500">#ffffff - Light Card</p>
+          </div>
+          <div>
+            <div class="h-24 rounded-xl bg-[#1a1d2e]"></div>
+            <p class="text-xs mt-2 text-gray-500">#1a1d2e - Dark BG</p>
+          </div>
+          <div>
+            <div class="h-24 rounded-xl bg-[#0f1117]"></div>
+            <p class="text-xs mt-2 text-gray-500">#0f1117 - Dark Card</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buttons Section -->
+    <section id="buttons" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Buttons</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-6">
+
+        <!-- Primary Gradient -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Primary (Gradient)</p>
+          <div class="flex flex-wrap gap-3">
+            <button class="px-6 py-2.5 rounded-xl bg-gradient-coral text-white font-medium hover:opacity-90 transition-opacity">
+              Default
+            </button>
+            <button class="px-5 py-2 rounded-xl bg-gradient-coral text-white text-sm font-medium hover:opacity-90 transition-opacity">
+              Small
+            </button>
+            <button class="px-8 py-3 rounded-xl bg-gradient-coral text-white font-medium hover:opacity-90 transition-opacity">
+              Large
+            </button>
+            <button class="px-6 py-2.5 rounded-xl bg-gradient-coral text-white font-medium opacity-50 cursor-not-allowed">
+              Disabled
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Secondary</p>
+          <div class="flex flex-wrap gap-3">
+            <button class="px-6 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+              Default
+            </button>
+            <button class="px-5 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+              Small
+            </button>
+            <button class="px-8 py-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+              Large
+            </button>
+          </div>
+        </div>
+
+        <!-- Outline -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Outline</p>
+          <div class="flex flex-wrap gap-3">
+            <button class="px-6 py-2.5 rounded-xl border-2 border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-medium hover:border-gray-400 dark:hover:border-gray-600 transition-colors">
+              Default
+            </button>
+            <button class="px-6 py-2.5 rounded-xl border-2 border-gradient-coral bg-gradient-coral bg-clip-text text-transparent font-medium hover:opacity-80 transition-opacity" style="border-image: linear-gradient(135deg, #ff6b9d 0%, #ffa06b 100%) 1;">
+              Gradient Border
+            </button>
+          </div>
+        </div>
+
+        <!-- Icon Buttons -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Icon Buttons</p>
+          <div class="flex flex-wrap gap-3">
+            <button class="w-10 h-10 rounded-xl bg-gradient-coral text-white flex items-center justify-center hover:opacity-90 transition-opacity">
+              <i class="fas fa-heart"></i>
+            </button>
+            <button class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+              <i class="fas fa-share"></i>
+            </button>
+            <button class="w-10 h-10 rounded-xl border-2 border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 flex items-center justify-center hover:border-gray-400 dark:hover:border-gray-600 transition-colors">
+              <i class="fas fa-download"></i>
+            </button>
+            <button class="px-6 py-2.5 rounded-xl bg-gradient-coral text-white font-medium hover:opacity-90 transition-opacity flex items-center gap-2">
+              <i class="fas fa-plus"></i>
+              <span>Add Item</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Button Group -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Button Group</p>
+          <div class="inline-flex rounded-xl overflow-hidden">
+            <button class="px-4 py-2 bg-gradient-coral text-white font-medium">
+              Day
+            </button>
+            <button class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium hover:bg-gray-200 dark:hover:bg-gray-700">
+              Week
+            </button>
+            <button class="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium hover:bg-gray-200 dark:hover:bg-gray-700">
+              Month
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Inputs Section -->
+    <section id="inputs" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Form Inputs</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-6">
+
+        <!-- Text Input -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Text Input</label>
+          <input type="text" placeholder="Enter your name" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-coral-400 dark:focus:ring-coral-500 transition-shadow">
+        </div>
+
+        <!-- Search Input -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Search Input</label>
+          <div class="relative">
+            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="search" placeholder="Search products..." class="w-full pl-11 pr-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-coral-400 dark:focus:ring-coral-500 transition-shadow">
+          </div>
+        </div>
+
+        <!-- Select Dropdown -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Select Dropdown</label>
+          <div class="relative">
+            <select class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-coral-400 dark:focus:ring-coral-500 transition-shadow appearance-none">
+              <option>Select an option</option>
+              <option>Option 1</option>
+              <option>Option 2</option>
+              <option>Option 3</option>
+            </select>
+            <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- Textarea -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Textarea</label>
+          <textarea rows="4" placeholder="Enter your message..." class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-coral-400 dark:focus:ring-coral-500 transition-shadow resize-none"></textarea>
+        </div>
+
+        <!-- Input with Icon Right -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Input with Icon (Right)</label>
+          <div class="relative">
+            <input type="email" placeholder="email@example.com" class="w-full px-4 pr-11 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-coral-400 dark:focus:ring-coral-500 transition-shadow">
+            <i class="fas fa-envelope absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Cards Section -->
+    <section id="cards" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Cards</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Basic Card -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-2">Basic Card</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Simple card with title and description. Perfect for content sections.
+          </p>
+        </div>
+
+        <!-- Card with Icon -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <div class="w-12 h-12 rounded-xl bg-gradient-coral flex items-center justify-center mb-4">
+            <i class="fas fa-rocket text-white text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">Card with Icon</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Card with gradient icon badge at the top.
+          </p>
+        </div>
+
+        <!-- Card with Stats -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Total Revenue</p>
+              <p class="text-2xl font-bold mt-1">$12,543</p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gradient-coral flex items-center justify-center">
+              <i class="fas fa-arrow-up text-white text-sm"></i>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <span class="text-green-500 font-medium">+12.5%</span>
+            <span class="text-gray-500 dark:text-gray-400">vs last month</span>
+          </div>
+        </div>
+
+        <!-- Card with Header Actions -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Recent Activity</h3>
+            <button class="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors">
+              <i class="fas fa-ellipsis-h text-gray-400"></i>
+            </button>
+          </div>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Card with action menu in header.
+          </p>
+        </div>
+
+        <!-- Gradient Card -->
+        <div class="bg-gradient-coral rounded-2xl p-6 text-white">
+          <h3 class="text-lg font-semibold mb-2">Gradient Card</h3>
+          <p class="text-sm opacity-90">
+            Card with gradient background for important highlights.
+          </p>
+        </div>
+
+        <!-- Card with Image -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl overflow-hidden shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <div class="h-32 bg-gradient-chart-mint"></div>
+          <div class="p-6">
+            <h3 class="text-lg font-semibold mb-2">Card with Image</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              Card with image header section.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Tables Section -->
+    <section id="tables" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Tables</h2>
+
+      <!-- Basic Table -->
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl overflow-hidden shadow-sm dark:shadow-none border border-transparent dark:border-gray-800 mb-6">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-800">
+          <h3 class="text-lg font-semibold">Recent Orders</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 dark:bg-gray-800/50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Order ID</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Customer</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Amount</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">#ORD-001</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">John Doe</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold">$250.00</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                    Delivered
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jan 15, 2026</td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">#ORD-002</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">Jane Smith</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold">$480.00</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                    Pending
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jan 20, 2026</td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">#ORD-003</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">Bob Wilson</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold">$175.50</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                    Cancelled
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jan 22, 2026</td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">#ORD-004</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">Alice Johnson</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold">$320.00</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                    Processing
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Jan 25, 2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Striped Table -->
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl overflow-hidden shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-800">
+          <h3 class="text-lg font-semibold">Striped Table</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 dark:bg-gray-800/50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Product</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Category</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Price</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="bg-gray-50/50 dark:bg-gray-800/20">
+                <td class="px-6 py-4 text-sm font-medium">Wireless Headphones</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">Electronics</td>
+                <td class="px-6 py-4 text-sm font-semibold">$99.99</td>
+                <td class="px-6 py-4 text-sm">145</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 text-sm font-medium">Smart Watch</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">Wearables</td>
+                <td class="px-6 py-4 text-sm font-semibold">$249.99</td>
+                <td class="px-6 py-4 text-sm">78</td>
+              </tr>
+              <tr class="bg-gray-50/50 dark:bg-gray-800/20">
+                <td class="px-6 py-4 text-sm font-medium">Laptop Stand</td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">Accessories</td>
+                <td class="px-6 py-4 text-sm font-semibold">$45.00</td>
+                <td class="px-6 py-4 text-sm">230</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Badges Section -->
+    <section id="badges" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Badges</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-6">
+
+        <!-- Status Badges -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Status Badges</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+              Success
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+              Info
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+              Warning
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+              Danger
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400">
+              Neutral
+            </span>
+          </div>
+        </div>
+
+        <!-- Gradient Badge -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Gradient Badge</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-gradient-coral text-white">
+              Premium
+            </span>
+          </div>
+        </div>
+
+        <!-- Numbered Badges -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Numbered Badges</p>
+          <div class="flex flex-wrap gap-3">
+            <div class="relative inline-block">
+              <i class="fas fa-bell text-2xl"></i>
+              <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-medium">
+                5
+              </span>
+            </div>
+            <div class="relative inline-block">
+              <i class="fas fa-shopping-cart text-2xl"></i>
+              <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-gradient-coral text-white text-xs flex items-center justify-center font-medium">
+                12
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dot Badges -->
+        <div>
+          <p class="text-sm font-semibold mb-3">Dot Badges</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>
+              Online
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+              Away
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-500"></span>
+              Offline
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section id="charts" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Charts</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Bar Chart -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-6">Monthly Revenue</h3>
+          <div class="flex items-end justify-between h-48 gap-2">
+            <div class="flex-1 flex flex-col items-center">
+              <div class="w-full bg-gradient-chart-mint rounded-t-lg bar-grow" style="--target-height: 60%;"></div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Jan</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <div class="w-full bg-gradient-chart-yellow rounded-t-lg bar-grow" style="--target-height: 80%; animation-delay: 0.1s;"></div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Feb</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <div class="w-full bg-gradient-chart-coral rounded-t-lg bar-grow" style="--target-height: 45%; animation-delay: 0.2s;"></div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Mar</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <div class="w-full bg-gradient-chart-mint rounded-t-lg bar-grow" style="--target-height: 90%; animation-delay: 0.3s;"></div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Apr</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <div class="w-full bg-gradient-chart-yellow rounded-t-lg bar-grow" style="--target-height: 70%; animation-delay: 0.4s;"></div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">May</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <div class="w-full bg-gradient-chart-coral rounded-t-lg bar-grow" style="--target-height: 100%; animation-delay: 0.5s;"></div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Jun</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Area Chart (Fake layered divs) -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-6">User Growth</h3>
+          <div class="relative h-48">
+            <!-- Grid lines -->
+            <div class="absolute inset-0 flex flex-col justify-between">
+              <div class="border-t border-gray-200 dark:border-gray-800"></div>
+              <div class="border-t border-gray-200 dark:border-gray-800"></div>
+              <div class="border-t border-gray-200 dark:border-gray-800"></div>
+              <div class="border-t border-gray-200 dark:border-gray-800"></div>
+            </div>
+            <!-- Fake area chart using clip-path -->
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" style="stop-color:#4fd1c5;stop-opacity:0.4" />
+                  <stop offset="100%" style="stop-color:#4fd1c5;stop-opacity:0.05" />
+                </linearGradient>
+              </defs>
+              <path d="M 0 80 L 20 60 L 40 70 L 60 40 L 80 50 L 100 20 L 100 100 L 0 100 Z" fill="url(#areaGradient)" />
+              <path d="M 0 80 L 20 60 L 40 70 L 60 40 L 80 50 L 100 20" stroke="#4fd1c5" stroke-width="2" fill="none" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-6">Sales by Category</h3>
+          <div class="flex items-center justify-center gap-8">
+            <!-- Donut -->
+            <div class="relative w-32 h-32">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle cx="64" cy="64" r="60" fill="none" stroke="#e5e7eb" stroke-width="20" class="dark:stroke-gray-800" />
+                <circle cx="64" cy="64" r="60" fill="none" stroke="#4fd1c5" stroke-width="20"
+                  stroke-dasharray="377" stroke-dashoffset="94" stroke-linecap="round" />
+                <circle cx="64" cy="64" r="60" fill="none" stroke="#fbd38d" stroke-width="20"
+                  stroke-dasharray="377" stroke-dashoffset="188" stroke-linecap="round" />
+                <circle cx="64" cy="64" r="60" fill="none" stroke="#fc8181" stroke-width="20"
+                  stroke-dasharray="377" stroke-dashoffset="282" stroke-linecap="round" />
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                  <p class="text-2xl font-bold">100%</p>
+                </div>
+              </div>
+            </div>
+            <!-- Legend -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-[#4fd1c5]"></div>
+                <span class="text-sm">Electronics (45%)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-[#fbd38d]"></div>
+                <span class="text-sm">Fashion (30%)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-[#fc8181]"></div>
+                <span class="text-sm">Home (25%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bars -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-6">Project Progress</h3>
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium">Design</span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">85%</span>
+              </div>
+              <div class="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-coral rounded-full" style="width: 85%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium">Development</span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">60%</span>
+              </div>
+              <div class="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-[#4fd1c5] rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium">Testing</span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">40%</span>
+              </div>
+              <div class="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-[#fbd38d] rounded-full" style="width: 40%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Lists Section -->
+    <section id="lists" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Lists</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Product List -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-4">Top Products</h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <div class="w-12 h-12 rounded-lg bg-gradient-chart-mint flex items-center justify-center text-xl">
+                📱
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">iPhone 15 Pro</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Electronics</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-semibold">$999</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">128 sold</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <div class="w-12 h-12 rounded-lg bg-gradient-chart-yellow flex items-center justify-center text-xl">
+                💻
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">MacBook Pro</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Computers</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-semibold">$2,499</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">64 sold</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <div class="w-12 h-12 rounded-lg bg-gradient-chart-coral flex items-center justify-center text-xl">
+                🎧
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">AirPods Pro</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Audio</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-semibold">$249</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">215 sold</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Country List with Flags -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-4">Top Countries</h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <span class="text-2xl">🇺🇸</span>
+              <div class="flex-1">
+                <p class="text-sm font-medium">United States</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">1,245 orders</p>
+              </div>
+              <span class="text-sm font-semibold">$45,230</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <span class="text-2xl">🇬🇧</span>
+              <div class="flex-1">
+                <p class="text-sm font-medium">United Kingdom</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">892 orders</p>
+              </div>
+              <span class="text-sm font-semibold">$32,140</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <span class="text-2xl">🇩🇪</span>
+              <div class="flex-1">
+                <p class="text-sm font-medium">Germany</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">654 orders</p>
+              </div>
+              <span class="text-sm font-semibold">$24,560</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Numbered List -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-4">Leaderboard</h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-coral text-white flex items-center justify-center text-sm font-bold">
+                1
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">Sarah Johnson</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">1,245 points</p>
+              </div>
+              <i class="fas fa-trophy text-yellow-500"></i>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-bold">
+                2
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">Mike Chen</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">1,120 points</p>
+              </div>
+              <i class="fas fa-medal text-gray-400"></i>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-bold">
+                3
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">Emma Davis</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">985 points</p>
+              </div>
+              <i class="fas fa-medal text-orange-600"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity List -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+          <div class="space-y-4">
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-check text-green-600 dark:text-green-400 text-xs"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">Order completed</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">2 hours ago</p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-user-plus text-blue-600 dark:text-blue-400 text-xs"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">New user registered</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">5 hours ago</p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-exclamation text-yellow-600 dark:text-yellow-400 text-xs"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">Low stock alert</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">1 day ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Toggles Section -->
+    <section id="toggles" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Toggle Switches</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-6">
+
+        <!-- Basic Toggles -->
+        <div>
+          <p class="text-sm font-semibold mb-4">Basic Toggle</p>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm">Email notifications</span>
+              <label class="relative inline-block w-12 h-6 cursor-pointer">
+                <input type="checkbox" class="sr-only toggle-checkbox peer" checked>
+                <div class="w-12 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer peer-checked:bg-gradient-coral transition-all"></div>
+                <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm">Push notifications</span>
+              <label class="relative inline-block w-12 h-6 cursor-pointer">
+                <input type="checkbox" class="sr-only toggle-checkbox peer">
+                <div class="w-12 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer peer-checked:bg-gradient-coral transition-all"></div>
+                <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm">SMS alerts</span>
+              <label class="relative inline-block w-12 h-6 cursor-pointer">
+                <input type="checkbox" class="sr-only toggle-checkbox peer" checked>
+                <div class="w-12 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer peer-checked:bg-gradient-coral transition-all"></div>
+                <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle with Description -->
+        <div>
+          <p class="text-sm font-semibold mb-4">Toggle with Description</p>
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1">
+                <p class="text-sm font-medium mb-1">Marketing emails</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Receive updates about new products and features</p>
+              </div>
+              <label class="relative inline-block w-12 h-6 cursor-pointer flex-shrink-0">
+                <input type="checkbox" class="sr-only toggle-checkbox peer" checked>
+                <div class="w-12 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer peer-checked:bg-gradient-coral transition-all"></div>
+                <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-6"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Pagination Section -->
+    <section id="pagination" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Pagination</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-6">
+
+        <!-- Basic Pagination -->
+        <div>
+          <p class="text-sm font-semibold mb-4">Basic Pagination</p>
+          <div class="flex items-center justify-center gap-2">
+            <button class="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <i class="fas fa-chevron-left text-sm"></i>
+            </button>
+            <button class="w-10 h-10 rounded-lg bg-gradient-coral text-white font-medium">
+              1
+            </button>
+            <button class="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              2
+            </button>
+            <button class="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              3
+            </button>
+            <span class="px-2">...</span>
+            <button class="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              10
+            </button>
+            <button class="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <i class="fas fa-chevron-right text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pagination with Info -->
+        <div>
+          <p class="text-sm font-semibold mb-4">Pagination with Info</p>
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              Showing <span class="font-medium text-gray-900 dark:text-gray-100">1-10</span> of <span class="font-medium text-gray-900 dark:text-gray-100">245</span> results
+            </p>
+            <div class="flex items-center gap-2">
+              <button class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                Previous
+              </button>
+              <button class="px-4 py-2 rounded-lg bg-gradient-coral text-white text-sm font-medium">
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Steppers Section -->
+    <section id="steppers" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Steppers & Timeline</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Horizontal Stepper -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-6">Horizontal Stepper</h3>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col items-center flex-1">
+              <div class="w-10 h-10 rounded-full bg-gradient-coral text-white flex items-center justify-center font-medium mb-2">
+                <i class="fas fa-check text-sm"></i>
+              </div>
+              <p class="text-xs font-medium">Order Placed</p>
+            </div>
+            <div class="flex-1 h-0.5 bg-gradient-coral -mt-8"></div>
+            <div class="flex flex-col items-center flex-1">
+              <div class="w-10 h-10 rounded-full bg-gradient-coral text-white flex items-center justify-center font-medium mb-2">
+                2
+              </div>
+              <p class="text-xs font-medium">Processing</p>
+            </div>
+            <div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 -mt-8"></div>
+            <div class="flex flex-col items-center flex-1">
+              <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-medium mb-2">
+                3
+              </div>
+              <p class="text-xs font-medium text-gray-400">Shipped</p>
+            </div>
+            <div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 -mt-8"></div>
+            <div class="flex flex-col items-center flex-1">
+              <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-medium mb-2">
+                4
+              </div>
+              <p class="text-xs font-medium text-gray-400">Delivered</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vertical Timeline -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-6">Vertical Timeline</h3>
+          <div class="space-y-4">
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full bg-gradient-coral text-white flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-check text-sm"></i>
+                </div>
+                <div class="w-0.5 h-full bg-gradient-coral mt-2"></div>
+              </div>
+              <div class="flex-1 pb-4">
+                <p class="text-sm font-medium mb-1">Order confirmed</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Jan 28, 2026 at 10:30 AM</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full bg-gradient-coral text-white flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-box text-sm"></i>
+                </div>
+                <div class="w-0.5 h-full bg-gray-200 dark:bg-gray-700 mt-2"></div>
+              </div>
+              <div class="flex-1 pb-4">
+                <p class="text-sm font-medium mb-1">Package shipped</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Jan 29, 2026 at 2:15 PM</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-truck text-sm"></i>
+                </div>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-medium mb-1 text-gray-400">Out for delivery</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Expected Jan 30, 2026</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Chat Section -->
+    <section id="chat" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Chat Interface</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Chat Messages -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-4">Chat Messages</h3>
+          <div class="space-y-4">
+            <!-- User message -->
+            <div class="flex justify-end">
+              <div class="max-w-xs">
+                <div class="bg-gradient-coral text-white rounded-2xl rounded-tr-sm px-4 py-2.5">
+                  <p class="text-sm">Hey! Can you help me with my order?</p>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">2:30 PM</p>
+              </div>
+            </div>
+            <!-- Bot message -->
+            <div class="flex justify-start">
+              <div class="max-w-xs">
+                <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl rounded-tl-sm px-4 py-2.5">
+                  <p class="text-sm">Of course! I'd be happy to help. What's your order number?</p>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">2:31 PM</p>
+              </div>
+            </div>
+            <!-- User message -->
+            <div class="flex justify-end">
+              <div class="max-w-xs">
+                <div class="bg-gradient-coral text-white rounded-2xl rounded-tr-sm px-4 py-2.5">
+                  <p class="text-sm">#ORD-12345</p>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">2:32 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggestion Cards -->
+        <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 shadow-sm dark:shadow-none border border-transparent dark:border-gray-800">
+          <h3 class="text-lg font-semibold mb-4">AI Suggestions</h3>
+          <div class="space-y-3">
+            <button class="w-full p-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-coral-400 dark:hover:border-coral-500 text-left transition-colors">
+              <p class="text-sm font-medium mb-1">Track my order</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Get real-time updates on your shipment</p>
+            </button>
+            <button class="w-full p-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-coral-400 dark:hover:border-coral-500 text-left transition-colors">
+              <p class="text-sm font-medium mb-1">Return an item</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Start a return or exchange process</p>
+            </button>
+            <button class="w-full p-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-coral-400 dark:hover:border-coral-500 text-left transition-colors">
+              <p class="text-sm font-medium mb-1">Speak to a human</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Connect with our support team</p>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Avatars Section -->
+    <section id="avatars" class="component-section">
+      <h2 class="text-2xl font-bold mb-6">Avatars</h2>
+      <div class="bg-white dark:bg-[#0f1117] rounded-2xl p-6 space-y-6">
+
+        <!-- Basic Avatars -->
+        <div>
+          <p class="text-sm font-semibold mb-4">Sizes</p>
+          <div class="flex items-end gap-4">
+            <div class="w-8 h-8 rounded-full bg-gradient-coral flex items-center justify-center text-white text-xs font-medium">
+              SJ
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gradient-coral flex items-center justify-center text-white text-sm font-medium">
+              SJ
+            </div>
+            <div class="w-12 h-12 rounded-full bg-gradient-coral flex items-center justify-center text-white font-medium">
+              SJ
+            </div>
+            <div class="w-16 h-16 rounded-full bg-gradient-coral flex items-center justify-center text-white text-lg font-medium">
+              SJ
+            </div>
+          </div>
+        </div>
+
+        <!-- Avatar with Status -->
+        <div>
+          <p class="text-sm font-semibold mb-4">With Status Indicator</p>
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <div class="w-12 h-12 rounded-full bg-gradient-coral flex items-center justify-center text-white font-medium">
+                SJ
+              </div>
+              <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white dark:border-[#0f1117]"></div>
+            </div>
+            <div class="relative">
+              <div class="w-12 h-12 rounded-full bg-gradient-coral flex items-center justify-center text-white font-medium">
+                MC
+              </div>
+              <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-yellow-500 rounded-full border-2 border-white dark:border-[#0f1117]"></div>
+            </div>
+            <div class="relative">
+              <div class="w-12 h-12 rounded-full bg-gradient-coral flex items-center justify-center text-white font-medium">
+                ED
+              </div>
+              <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gray-400 rounded-full border-2 border-white dark:border-[#0f1117]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avatar Group -->
+        <div>
+          <p class="text-sm font-semibold mb-4">Avatar Group</p>
+          <div class="flex -space-x-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-coral flex items-center justify-center text-white text-sm font-medium border-2 border-white dark:border-[#0f1117]">
+              SJ
+            </div>
+            <div class="w-10 h-10 rounded-full bg-[#4fd1c5] flex items-center justify-center text-white text-sm font-medium border-2 border-white dark:border-[#0f1117]">
+              MC
+            </div>
+            <div class="w-10 h-10 rounded-full bg-[#fbd38d] flex items-center justify-center text-white text-sm font-medium border-2 border-white dark:border-[#0f1117]">
+              ED
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 text-xs font-medium border-2 border-white dark:border-[#0f1117]">
+              +5
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-12 py-8 border-t border-gray-200 dark:border-gray-800 text-center">
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        Stairtup UI Components Library — Coral-Orange Design System
+      </p>
+      <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">
+        Last updated: January 29, 2026
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    // Check localStorage on load
+    if (localStorage.getItem('theme') === 'light') {
+      html.classList.remove('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Smooth scroll for navigation
+    document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+
+</body>
+</html>
