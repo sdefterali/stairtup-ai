@@ -346,11 +346,13 @@ export default function Sidebar() {
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const [showProjectSelector, setShowProjectSelector] = useState(false)
   const projectSelectorRef = useRef<HTMLDivElement>(null)
-  const [menuPrefs, setMenuPrefs] = useState<MenuPreferences>({
+
+  // Menu preferences (hardcoded for now - Firestore integration disabled)
+  const menuPrefs: MenuPreferences = {
     collapsible: true,
     showIcons: true,
     compactMode: false,
-  })
+  }
 
   // Load menu preferences from Firestore (TEMPORARILY DISABLED)
   useEffect(() => {

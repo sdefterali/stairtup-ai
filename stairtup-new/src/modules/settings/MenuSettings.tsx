@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Card from '@/shared/ui/Card'
 import Button from '@/shared/ui/Button'
 import { useAuthStore } from '@/core/store/authStore'
-import { getDocument, updateDocument } from '@/core/firebase/firestore'
+import { updateDocument } from '@/core/firebase/firestore'
 import { toast } from 'react-hot-toast'
 
 interface MenuSection {
@@ -132,42 +132,6 @@ export default function MenuSettings() {
 
     setSections(newSections)
     autoSave({ sections: newSections })
-  }
-
-  const _handleSave = async () => {
-    if (!firebaseUser) {
-      toast.error('User not authenticated')
-      return
-    }
-
-    setSaving(true)
-
-    try {
-      await updateDocument(
-        `users/${firebaseUser.uid}/preferences`,
-        'menu',
-        {
-          sections,
-          sidebarPosition,
-          collapsible,
-          showIcons,
-          compactMode,
-          updatedAt: new Date().toISOString(),
-        }
-      )
-
-      toast.success('Menu settings saved successfully!')
-
-      // Trigger a page reload to apply changes to sidebar
-      setTimeout(() => {
-        window.location.reload()
-      }, 500)
-    } catch (error) {
-      console.error('Failed to save menu settings:', error)
-      toast.error('Failed to save menu settings')
-    } finally {
-      setSaving(false)
-    }
   }
 
   const handleReset = async () => {
