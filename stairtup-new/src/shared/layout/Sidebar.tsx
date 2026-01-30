@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { useProjectStore } from '@/core/store/projectStore'
 import { useAuthStore } from '@/core/store/authStore'
 import { useAuth } from '@/core/auth/useAuth'
 import { getDocument } from '@/core/firebase/firestore'
@@ -250,8 +249,8 @@ export default function Sidebar() {
     loadMenuPrefs()
   }, [firebaseUser])
 
-  // Apply user menu preferences (filter and sort sections)
-  const getFilteredSections = (): NavSection[] => {
+  // Apply user menu preferences (filter and sort sections) - Memoized
+  const filteredSections = useMemo((): NavSection[] => {
     if (!menuPrefs.sections) return NAV_SECTIONS
 
     const sectionMap = new Map(
@@ -270,12 +269,10 @@ export default function Sidebar() {
       .filter(item => item.enabled)
       .sort((a, b) => a.order - b.order)
       .map(item => item.section)
-  }
-
-  const filteredSections = getFilteredSections()
+  }, [menuPrefs.sections])
 
   // Find which section contains the current path
-  const getActiveSectionTitle = (pathname: string): string => {
+  const getActiveSectionTitle = useCallback((pathname: string): string => {
     for (const section of filteredSections) {
       for (const item of section.items) {
         if (pathname.startsWith(item.path)) {
@@ -284,7 +281,7 @@ export default function Sidebar() {
       }
     }
     return 'DASHBOARD'
-  }
+  }, [filteredSections])
 
   // State: multiple sections can be open at the same time
   const [openSections, setOpenSections] = useState<Set<string>>(() => {
@@ -296,7 +293,7 @@ export default function Sidebar() {
   useEffect(() => {
     const activeSection = getActiveSectionTitle(location.pathname)
     setOpenSections((prev) => new Set(prev).add(activeSection))
-  }, [location.pathname])
+  }, [location.pathname, getActiveSectionTitle])
 
   const handleToggle = (sectionTitle: string) => {
     setOpenSections((prev) => {

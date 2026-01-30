@@ -3,7 +3,7 @@ import { useProjectStore } from '@/core/store/projectStore'
 import { useGrowthEngineStore } from '../store'
 import { saveContent, generateContentIdeas } from '../api'
 import { Card, Button } from '@/shared/ui'
-import type { ContentItem, ContentType, Platform } from '../types'
+import type { ContentItem, ContentType, Platform, ContentIdea } from '../types'
 
 const CONTENT_TYPES: { value: ContentType; label: string; icon: string }[] = [
   { value: 'blog', label: 'Blog Post', icon: '📝' },
@@ -417,7 +417,7 @@ function CreateContentModal({
 function AIIdeasModal({ onClose }: { onClose: () => void }) {
   const activeProject = useProjectStore((s) => s.activeProject)
   const [generating, setGenerating] = useState(false)
-  const [ideas, setIdeas] = useState<any[]>([])
+  const [ideas, setIdeas] = useState<ContentIdea[]>([])
 
   async function handleGenerate() {
     if (!activeProject) return

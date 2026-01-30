@@ -54,12 +54,14 @@ export default function QuestionEditor({ open, onClose, onSave, question, existi
   const isEditing = !!question
 
   useEffect(() => {
-    if (question) {
-      setForm({ ...question })
-    } else {
-      setForm(emptyQuestion())
+    if (open) {
+      if (question) {
+        setForm({ ...question })
+      } else {
+        setForm(emptyQuestion())
+      }
+      setErrors({})
     }
-    setErrors({})
   }, [question, open])
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {

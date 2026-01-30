@@ -118,7 +118,7 @@ export default function AIBrainsPage() {
     setSaving(true)
     try {
       // Strip API keys from main config (stored separately)
-      const sanitizedProviders = providers.map(({ apiKey: _key, ...rest }) => rest)
+      const sanitizedProviders = providers.map(({ apiKey: _key, ...rest }: ProviderConfig) => rest)
       await setDocument('config', 'ai', {
         providers: sanitizedProviders,
         assignments,

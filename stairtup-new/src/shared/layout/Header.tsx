@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/core/auth/useAuth'
 import { useUIStore } from '@/core/store/uiStore'
@@ -91,35 +91,8 @@ export default function Header() {
     }
   }, [showSearchResults])
 
-  // Keyboard navigation for search results
-  useEffect(() => {
-    if (!showSearchResults) return
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const allResults = getSearchCategories().flatMap(cat => cat.results)
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        setSelectedIndex(prev => Math.min(prev + 1, allResults.length - 1))
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        setSelectedIndex(prev => Math.max(prev - 1, 0))
-      } else if (e.key === 'Enter') {
-        e.preventDefault()
-        handleSelectResult(allResults[selectedIndex])
-      } else if (e.key === 'Escape') {
-        e.preventDefault()
-        setShowSearchResults(false)
-        searchInputRef.current?.blur()
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [showSearchResults, selectedIndex])
-
-  // Generate search categories with all available items
-  const getSearchCategories = (): SearchCategory[] => {
+  // Generate search categories with all available items (memoized)
+  const getSearchCategories = useCallback((): SearchCategory[] => {
     const categories: SearchCategory[] = []
 
     // Applications category - menu items
@@ -197,9 +170,36 @@ export default function Header() {
     }
 
     return categories
-  }
+  }, [searchQuery, isDark, isSuperAdmin])
 
-  const handleSelectResult = (result: SearchResult | undefined) => {
+  // Keyboard navigation for search results
+  useEffect(() => {
+    if (!showSearchResults) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const allResults = getSearchCategories().flatMap(cat => cat.results)
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setSelectedIndex(prev => Math.min(prev + 1, allResults.length - 1))
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setSelectedIndex(prev => Math.max(prev - 1, 0))
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        handleSelectResult(allResults[selectedIndex])
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        setShowSearchResults(false)
+        searchInputRef.current?.blur()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showSearchResults, selectedIndex, getSearchCategories])
+
+  const handleSelectResult = useCallback((result: SearchResult | undefined) => {
     if (!result) return
 
     setShowSearchResults(false)
@@ -211,7 +211,7 @@ export default function Header() {
     } else if (result.path) {
       navigate(result.path)
     }
-  }
+  }, [navigate])
 
   const handleLogout = async () => {
     setShowProfileMenu(false)

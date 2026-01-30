@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { httpsCallable } from 'firebase/functions'
+import { functions } from '@/core/firebase/config'
 import { Card, Toggle, Input, Badge, Button, toast } from '@/shared/ui'
 import type { ProviderConfig } from './AIBrainsPage'
 
@@ -14,51 +16,14 @@ const PROVIDER_COLORS: Record<string, string> = {
   groq: 'text-primary dark:text-primary',
 }
 
-async function testProviderConnection(providerId: string, apiKey: string, model: string): Promise<void> {
-  const testMessage = 'Say "ok" and nothing else.'
+// Call Cloud Function for secure API key testing (NEVER send keys from client!)
+const testProviderConnectionFn = httpsCallable<
+  { providerId: string; apiKey: string; model: string },
+  { success: boolean; response: unknown }
+>(functions, 'testProviderConnection')
 
-  if (providerId === 'openai' || providerId === 'groq') {
-    const url = providerId === 'openai'
-      ? 'https://api.openai.com/v1/chat/completions'
-      : 'https://api.groq.com/openai/v1/chat/completions'
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: testMessage }], max_tokens: 5 }),
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err?.error?.message || `HTTP ${res.status}`)
-    }
-  } else if (providerId === 'anthropic') {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify({ model, max_tokens: 5, messages: [{ role: 'user', content: testMessage }] }),
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err?.error?.message || `HTTP ${res.status}`)
-    }
-  } else if (providerId === 'gemini') {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: testMessage }] }], generationConfig: { maxOutputTokens: 5 } }),
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err?.error?.message || `HTTP ${res.status}`)
-    }
-  } else {
-    throw new Error(`Unknown provider: ${providerId}`)
-  }
+async function testProviderConnection(providerId: string, apiKey: string, model: string): Promise<void> {
+  await testProviderConnectionFn({ providerId, apiKey, model })
 }
 
 export default function ProviderCard({ provider, onChange }: Props) {

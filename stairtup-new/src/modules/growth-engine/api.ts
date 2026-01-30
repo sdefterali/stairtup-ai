@@ -230,9 +230,17 @@ Return ONLY a JSON array:
       maxTokens: 2000,
     })
 
-    const keywordsData = JSON.parse(response.content)
+    interface KeywordData {
+      keyword: string
+      volume: number
+      difficulty: number
+      intent: 'informational' | 'navigational' | 'commercial' | 'transactional'
+      priority: number
+    }
 
-    return keywordsData.map((kw: any, index: number) => ({
+    const keywordsData = JSON.parse(response.content) as KeywordData[]
+
+    return keywordsData.map((kw, index) => ({
       id: `kw-${Date.now()}-${index}`,
       keyword: kw.keyword,
       volume: kw.volume,
@@ -287,9 +295,15 @@ Return ONLY the post text (no explanation, no JSON).`
   }
 }
 
+interface AnalyticsData {
+  traffic: Record<string, number | string>
+  conversions: Record<string, number | string>
+  costs: Record<string, number | string>
+}
+
 export async function analyzeGrowthOpportunities(
   projectId: string,
-  analyticsData: any
+  analyticsData: AnalyticsData
 ): Promise<GrowthInsight[]> {
   const prompt = `You are a growth marketing advisor.
 

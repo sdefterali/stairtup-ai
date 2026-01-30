@@ -87,8 +87,8 @@ export default function XPConfigPage() {
       if (labelsDoc) {
         setActionLabels(labelsDoc as Record<string, string>)
       }
-      if (levelsDoc && (levelsDoc as any).levels) {
-        setLevels((levelsDoc as any).levels as LevelDefinition[])
+      if (levelsDoc && 'levels' in levelsDoc && Array.isArray(levelsDoc.levels)) {
+        setLevels(levelsDoc.levels as LevelDefinition[])
       }
     } catch (error) {
       console.warn('[XPConfig] Failed to load config, using defaults:', error)

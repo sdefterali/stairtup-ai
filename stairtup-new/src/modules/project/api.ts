@@ -5,7 +5,6 @@ import {
   queryCollection,
   getDocument,
   where,
-  orderBy,
 } from '@/core/firebase/firestore'
 import { serverTimestamp } from 'firebase/firestore'
 import type { Project, ProjectFormData } from './types'

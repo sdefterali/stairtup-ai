@@ -32,7 +32,7 @@ export default function SparkChatDrawer({ isOpen, onClose }: SparkChatDrawerProp
     if (!message.trim()) return
 
     // TODO: Implement AI chat
-    console.log('Send message:', message)
+    // Send message implementation pending
     setMessage('')
   }
 

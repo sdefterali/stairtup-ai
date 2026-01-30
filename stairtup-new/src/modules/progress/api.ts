@@ -8,10 +8,16 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '@/core/firebase/config'
 import type { XPAction } from './types'
 
+interface BadgeMetadata {
+  fieldCount?: number
+  moduleCompleted?: string
+  [key: string]: number | string | undefined
+}
+
 interface UpdateProgressRequest {
   projectId: string
   action: XPAction
-  metadata?: Record<string, any>
+  metadata?: BadgeMetadata
 }
 
 interface UpdateProgressResponse {

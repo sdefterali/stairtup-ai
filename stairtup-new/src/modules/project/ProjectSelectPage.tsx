@@ -69,14 +69,14 @@ export default function ProjectSelectPage() {
     if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) return
 
     // TODO: Implement delete project API
-    console.log('Delete project:', _projectId)
+    // Delete project implementation pending
   }
 
   const handleArchive = async (_projectId: string, e: React.MouseEvent) => {
     e.stopPropagation()
 
     // TODO: Implement archive project API
-    console.log('Archive project:', _projectId)
+    // Archive project implementation pending
   }
 
   const handleSettings = (_projectId: string, e: React.MouseEvent) => {

@@ -15,11 +15,17 @@ interface ProgressData {
   lastActiveDate: string
 }
 
+interface BadgeMetadata {
+  fieldCount?: number
+  moduleCompleted?: string
+  [key: string]: number | string | undefined
+}
+
 interface TrackActionOptions {
   projectId: string
   action: XPAction
   userId: string
-  metadata?: Record<string, any>
+  metadata?: BadgeMetadata
   silent?: boolean // Don't show toast notifications
 }
 
@@ -34,14 +40,16 @@ export async function trackAction(options: TrackActionOptions): Promise<{
 }> {
   const { projectId, action, metadata = {}, silent = false } = options
 
-  console.log('[trackAction] Starting for project:', projectId, 'action:', action)
+  // Tracking action for project
 
   try {
     // Get current progress from project document
     const projectDoc = await getDocument('projects', projectId)
-    console.log('[trackAction] Project doc:', projectDoc)
-    const rewardsData = (projectDoc as any)?.rewards
-    console.log('[trackAction] Current rewards data:', rewardsData)
+    // Retrieved project document
+    const rewardsData = projectDoc && typeof projectDoc === 'object' && 'rewards' in projectDoc
+      ? projectDoc.rewards
+      : undefined
+    // Current rewards data loaded
     const currentProgress: ProgressData = rewardsData || {
       totalXP: 0,
       level: 0,
@@ -93,14 +101,6 @@ export async function trackAction(options: TrackActionOptions): Promise<{
     const finalTotalXP = newTotalXP + badgeXP
 
     // Update Firestore
-    console.log('[trackAction] Updating Firestore with:', {
-      totalXP: finalTotalXP,
-      level: newLevel.level,
-      levelName: newLevel.name,
-      xpEarned: xpEarned + badgeXP,
-      leveledUp
-    })
-
     await updateDocument(`projects`, projectId, {
       'rewards.totalXP': finalTotalXP,
       'rewards.level': newLevel.level,
@@ -115,7 +115,7 @@ export async function trackAction(options: TrackActionOptions): Promise<{
       updatedAt: serverTimestamp(),
     })
 
-    console.log('[trackAction] Firestore update complete!')
+    // Firestore update complete
 
     // Show notifications
     if (!silent) {
@@ -160,7 +160,7 @@ export async function trackAction(options: TrackActionOptions): Promise<{
  */
 function checkBadgeCondition(
   badge: BadgeDefinition,
-  metadata: Record<string, any>,
+  metadata: BadgeMetadata,
   streak: number,
   _totalXP: number
 ): boolean {
@@ -178,11 +178,13 @@ function checkBadgeCondition(
 
     case 'score':
       if (!condition.field) return false
-      return (metadata[condition.field] || 0) >= condition.target
+      const scoreValue = metadata[condition.field]
+      return typeof scoreValue === 'number' && scoreValue >= condition.target
 
     case 'action_count':
       if (!condition.field) return false
-      return (metadata[condition.field] || 0) >= condition.target
+      const countValue = metadata[condition.field]
+      return typeof countValue === 'number' && countValue >= condition.target
 
     default:
       return false
@@ -206,6 +208,6 @@ export async function awardOnboardingXP(projectId: string, userId: string): Prom
     silent: false, // Show XP notification
   })
 
-  console.log('[awardOnboardingXP] Awarded', result.xpEarned, 'XP for onboarding completion')
+  // Awarded XP for onboarding completion
   return result.xpEarned
 }

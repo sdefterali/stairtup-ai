@@ -37,3 +37,14 @@ ui-debug.log
 
 # Cloud Functions build
 functions/lib/
+
+# Emulator data
+emulator-data/
+
+# Service account keys
+service-account-key.json
+functions/service-account-key.json
+
+# System files
+.DS_Store
+**/.DS_Store

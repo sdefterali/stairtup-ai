@@ -96,7 +96,7 @@ export default function SocialMediaPage() {
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               {selectedPlatform in BEST_TIMES
-                ? (BEST_TIMES as any)[selectedPlatform].join(' • ')
+                ? BEST_TIMES[selectedPlatform as keyof typeof BEST_TIMES].join(' • ')
                 : 'Times vary by platform'}
             </p>
           </div>
@@ -434,10 +434,16 @@ function AIGenerateModal({
   const activeProject = useProjectStore((s) => s.activeProject)
   const [generating, setGenerating] = useState(false)
   const [generatedPost, setGeneratedPost] = useState('')
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    platform: Platform
+    topic: string
+    tone: 'professional' | 'casual' | 'friendly' | 'formal'
+    includeHashtags: boolean
+    includeEmojis: boolean
+  }>({
     platform: defaultPlatform,
     topic: '',
-    tone: 'professional' as const,
+    tone: 'professional',
     includeHashtags: true,
     includeEmojis: true,
   })
@@ -514,7 +520,7 @@ function AIGenerateModal({
             </label>
             <select
               value={formData.tone}
-              onChange={(e) => setFormData({ ...formData, tone: e.target.value as any })}
+              onChange={(e) => setFormData({ ...formData, tone: e.target.value as 'professional' | 'casual' | 'friendly' | 'formal' })}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
             >
               <option value="professional">Professional</option>

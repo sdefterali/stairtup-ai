@@ -6,12 +6,18 @@
 
 import { BADGE_DEFINITIONS, type BadgeDefinition, type RewardsData } from './types'
 
+interface BadgeMetadata {
+  fieldCount?: number
+  moduleCompleted?: string
+  [key: string]: number | string | undefined
+}
+
 /**
  * Check if a badge condition is met
  */
 function checkBadgeCondition(
   badge: BadgeDefinition,
-  metadata: Record<string, any>,
+  metadata: BadgeMetadata,
   currentStreak: number,
   totalXP: number,
 ): boolean {
@@ -29,11 +35,13 @@ function checkBadgeCondition(
 
     case 'score':
       if (!condition.field) return false
-      return (metadata[condition.field] || 0) >= condition.target
+      const scoreValue = metadata[condition.field]
+      return typeof scoreValue === 'number' && scoreValue >= condition.target
 
     case 'action_count':
       if (!condition.field) return false
-      return (metadata[condition.field] || 0) >= condition.target
+      const countValue = metadata[condition.field]
+      return typeof countValue === 'number' && countValue >= condition.target
 
     default:
       return false
@@ -45,7 +53,7 @@ function checkBadgeCondition(
  */
 export function checkNewBadges(
   currentRewards: RewardsData,
-  metadata: Record<string, any>,
+  metadata: BadgeMetadata,
   newStreak: number,
   newTotalXP: number,
 ): BadgeDefinition[] {

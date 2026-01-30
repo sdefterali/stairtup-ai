@@ -23,7 +23,7 @@ export const onUserDeleted = functions.auth.user().onDelete(async (user) => {
   const { uid, email } = user
   const db = admin.firestore()
 
-  console.log('🗑️  Starting cleanup for deleted user:', uid, email)
+  // Starting cleanup for deleted user
 
   try {
     // Use batch for atomic deletion (up to 500 operations)
@@ -80,9 +80,7 @@ export const onUserDeleted = functions.auth.user().onDelete(async (user) => {
     // Commit batch
     await batch.commit()
 
-    console.log(
-      `✅ User cleanup complete: ${totalDeleted} documents deleted for user ${uid}`,
-    )
+    // User cleanup complete
   } catch (error) {
     console.error('❌ Failed to cleanup user data:', uid, error)
     throw error // Rethrow to trigger Cloud Functions retry

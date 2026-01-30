@@ -14,8 +14,8 @@ interface UserProfile {
   displayName: string
   photoURL: string | null
   role: 'user' | 'admin' | 'superadmin'
-  createdAt: admin.firestore.FieldValue
-  lastLoginAt: admin.firestore.FieldValue
+  createdAt: Timestamp
+  lastLoginAt: Timestamp
   preferences: {
     theme: 'light' | 'dark' | 'system'
     language: string
@@ -49,7 +49,7 @@ export const onUserCreated = functions.auth.user().onCreate(async (user) => {
   // Check if document already exists (shouldn't happen, but safe check)
   const existingDoc = await userRef.get()
   if (existingDoc.exists) {
-    console.log('User document already exists:', uid)
+    // User document already exists
     return
   }
 
@@ -59,8 +59,8 @@ export const onUserCreated = functions.auth.user().onCreate(async (user) => {
     displayName: displayName || email.split('@')[0],
     photoURL: photoURL || null,
     role: 'user', // Default role - only superadmin can change this
-    createdAt: Timestamp.now() as any,
-    lastLoginAt: Timestamp.now() as any,
+    createdAt: Timestamp.now(),
+    lastLoginAt: Timestamp.now(),
     preferences: {
       theme: 'system',
       language: 'en',
@@ -76,7 +76,7 @@ export const onUserCreated = functions.auth.user().onCreate(async (user) => {
 
   try {
     await userRef.set(profile)
-    console.log('✅ User document created:', uid, email)
+    // User document created successfully
   } catch (error) {
     console.error('❌ Failed to create user document:', uid, error)
     throw error // Rethrow to trigger Cloud Functions retry

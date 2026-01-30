@@ -12,10 +12,16 @@ import { XP_TABLE, LEVELS, type XPAction, type RewardsData } from './types'
 import { updateStreak } from './streakUpdater'
 import { checkNewBadges, calculateBadgeXP } from './badgeChecker'
 
+interface BadgeMetadata {
+  fieldCount?: number
+  moduleCompleted?: string
+  [key: string]: number | string | undefined
+}
+
 interface UpdateProgressRequest {
   projectId: string
   action: XPAction
-  metadata?: Record<string, any>
+  metadata?: BadgeMetadata
 }
 
 /**
@@ -157,7 +163,7 @@ export const updateProgress = onCall<UpdateProgressRequest>(async (request) => {
         }
       })
 
-      console.log(`✅ Progress updated for project ${projectId}:`, result)
+      // Progress updated successfully
       return result
     } catch (error) {
       console.error('❌ Failed to update progress:', error)

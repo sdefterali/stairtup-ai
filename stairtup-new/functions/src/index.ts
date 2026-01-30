@@ -19,6 +19,5 @@ export { onUserDeleted } from './auth/onDelete'
 // Progress Functions (TASK-026)
 export { updateProgress } from './modules/progress/updateProgress'
 
-// Admin Functions (will be implemented in TASK-016/017)
-// export { setUserRole } from './admin/users'
-// export { updateAIConfig } from './admin/ai-config'
+// Admin Functions
+export { testProviderConnection } from './admin/testProviderConnection'

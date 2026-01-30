@@ -83,7 +83,9 @@ export default function LevelUpAnimation() {
     const checkForChanges = async () => {
       try {
         const projectDoc = await getDocument('projects', activeProject.id)
-        const rewardsData = (projectDoc as any)?.rewards
+        const rewardsData = projectDoc && typeof projectDoc === 'object' && 'rewards' in projectDoc
+          ? projectDoc.rewards
+          : undefined
         if (!rewardsData) return
 
         const rewards = rewardsData as RewardsData

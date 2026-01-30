@@ -15,8 +15,8 @@ export async function loadLevels(): Promise<LevelDefinition[]> {
 
   try {
     const levelsDoc = await getDocument('config', 'level-system')
-    if (levelsDoc && (levelsDoc as any).levels) {
-      cachedLevels = (levelsDoc as any).levels as LevelDefinition[]
+    if (levelsDoc && 'levels' in levelsDoc && Array.isArray(levelsDoc.levels)) {
+      cachedLevels = levelsDoc.levels as LevelDefinition[]
       return cachedLevels
     }
   } catch (error) {

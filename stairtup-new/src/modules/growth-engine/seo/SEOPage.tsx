@@ -389,12 +389,19 @@ function KeywordResearchModal({ onClose }: { onClose: () => void }) {
 function AddKeywordModal({ onClose }: { onClose: () => void }) {
   const activeProject = useProjectStore((s) => s.activeProject)
   const { addKeyword } = useGrowthEngineStore()
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    keyword: string
+    volume: number
+    difficulty: number
+    priority: number
+    intent: 'informational' | 'navigational' | 'commercial' | 'transactional'
+    targetURL: string
+  }>({
     keyword: '',
     volume: 0,
     difficulty: 50,
     priority: 3,
-    intent: 'informational' as const,
+    intent: 'informational',
     targetURL: '',
   })
 
@@ -495,7 +502,7 @@ function AddKeywordModal({ onClose }: { onClose: () => void }) {
               <select
                 value={formData.intent}
                 onChange={(e) =>
-                  setFormData({ ...formData, intent: e.target.value as any })
+                  setFormData({ ...formData, intent: e.target.value as 'informational' | 'navigational' | 'commercial' | 'transactional' })
                 }
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
               >
