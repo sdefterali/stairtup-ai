@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/core/store/authStore'
 import { useAuth } from '@/core/auth/useAuth'
 import { useOnboardingStore } from './store'
+import { useProjectStore } from '@/core/store/projectStore'
 import { loadOnboardingQuestions, loadDraft, saveDraft, completeOnboarding } from './api'
+import { getUserProjects } from '@/modules/project/api'
 import { Spinner } from '@/shared/ui'
 import SparkChatDrawer from '@/shared/layout/SparkChatDrawer'
 import QuestionStep from './QuestionStep'
@@ -23,6 +25,7 @@ export default function OnboardingWizard() {
     conditionalAnswers,
     storyAnswer,
     storySkipped,
+    projectId: storeProjectId,
     setQuestions,
     setIsLoading,
     restoreDraft,
@@ -104,6 +107,7 @@ export default function OnboardingWizard() {
                 currentStepIndex: draft.currentStepIndex,
                 storyAnswer: draft.storyAnswer,
                 storySkipped: draft.storySkipped,
+                projectId: draft.projectId,
               })
             }
           } catch {
@@ -130,35 +134,62 @@ export default function OnboardingWizard() {
         currentStepIndex,
         storyAnswer,
         storySkipped,
+        projectId: storeProjectId,
       })
     }, 1000) // Debounce 1 second
 
     return () => clearTimeout(saveTimer)
-  }, [answers, conditionalAnswers, currentStepIndex, storyAnswer, storySkipped, firebaseUser])
+  }, [answers, conditionalAnswers, currentStepIndex, storyAnswer, storySkipped, storeProjectId, firebaseUser])
 
-  // Quit or Save & Quit
+  // Save & Quit — create/update project but do NOT mark onboarding as complete
   async function handleQuit() {
     if (!firebaseUser) {
       navigate('/dashboard/overview')
       return
     }
 
-    // If project name is filled, create the project
     const projectName = answers.name as string | undefined
+    const existingProjectId = storeProjectId
+
     if (projectName && projectName.trim()) {
+      // Create or update project with partial flag (no completedAt)
       setIsSaving(true)
       try {
-        await completeOnboarding({
+        const projectId = await completeOnboarding({
           uid: firebaseUser.uid,
           answers,
           conditionalAnswers,
           storyAnswer,
           storySkipped,
           questions,
+          partial: true,
+          existingProjectId,
         })
+
+        // Save draft WITH projectId so we can resume later
+        await saveDraft(firebaseUser.uid, {
+          answers,
+          conditionalAnswers,
+          currentStepIndex,
+          storyAnswer,
+          storySkipped,
+          projectId,
+        }).catch(() => {})
+
+        // Refresh projects in store
+        try {
+          const projects = await getUserProjects(firebaseUser.uid)
+          const { setProjects, setActiveProject } = useProjectStore.getState()
+          setProjects(projects)
+          const created = projects.find((p) => p.id === projectId)
+          if (created) setActiveProject(created)
+        } catch {
+          // Store update failed — not critical
+        }
+
         navigate('/dashboard/overview')
       } catch (error) {
-        console.error('[Onboarding] Failed to create project:', error)
+        console.error('[Onboarding] Failed to save project:', error)
         // Fallback: just save draft and exit
         await saveDraft(firebaseUser.uid, {
           answers,
@@ -166,18 +197,32 @@ export default function OnboardingWizard() {
           currentStepIndex,
           storyAnswer,
           storySkipped,
-        })
+          projectId: existingProjectId,
+        }).catch(() => {})
         navigate('/dashboard/overview')
       } finally {
         setIsSaving(false)
       }
     } else {
-      // No project name, just quit without creating
-      navigate('/dashboard/overview')
+      // No project name — just save draft and quit
+      await saveDraft(firebaseUser.uid, {
+        answers,
+        conditionalAnswers,
+        currentStepIndex,
+        storyAnswer,
+        storySkipped,
+        projectId: existingProjectId,
+      }).catch(() => {})
+
+      const { projects } = useProjectStore.getState()
+      if (projects.length > 0) {
+        navigate('/dashboard/overview')
+      } else {
+        navigate('/projects')
+      }
     }
   }
 
-  // Check if we should show "Save & Quit" or just "Quit"
   const hasProjectName = !!(answers.name as string)?.trim()
   const quitButtonText = hasProjectName ? 'Save & Quit' : 'Quit'
 

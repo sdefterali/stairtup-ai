@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useProjectStore } from '@/core/store/projectStore'
 import { useAuthStore } from '@/core/store/authStore'
 import { useAuth } from '@/core/auth/useAuth'
-import { updateDocument, getDocument } from '@/core/firebase/firestore'
+import { getDocument } from '@/core/firebase/firestore'
+import ProjectSelector from './ProjectSelector'
 
 interface NavItem {
   label: string
@@ -92,131 +93,7 @@ const NAV_SECTIONS: NavSection[] = [
   },
 ]
 
-// Project Name Display Component
-function ProjectNameDisplay() {
-  const activeProject = useProjectStore((s) => s.activeProject)
-  if (!activeProject) return null
-
-  return (
-    <span className="text-xs text-gray-500 dark:text-gray-400 truncate block">
-      {activeProject.name}
-    </span>
-  )
-}
-
-// Project Selector Dropdown Component
-function ProjectSelectorDropdown({ onClose }: { onClose: () => void }) {
-  const navigate = useNavigate()
-  const firebaseUser = useAuthStore((s) => s.firebaseUser)
-  const { projects, activeProject, setActiveProject } = useProjectStore()
-
-  // Debug
-  console.log('[ProjectSelectorDropdown] Projects:', projects.length, projects)
-
-  async function handleProjectSelect(project: typeof activeProject) {
-    if (!project || !firebaseUser) return
-
-    onClose()
-    setActiveProject(project)
-
-    // Update user's active project
-    await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
-
-    // Check if onboarding is complete
-    try {
-      const onboardingMeta = await getDocument(`projects/${project.id}/meta`, 'onboarding')
-      if (!onboardingMeta?.completedAt) {
-        navigate('/onboarding')
-        return
-      }
-    } catch {
-      navigate('/onboarding')
-      return
-    }
-
-    navigate('/dashboard/overview')
-  }
-
-  function handleCreateNew() {
-    onClose()
-    navigate('/projects/new')
-  }
-
-  function handleManageProjects() {
-    onClose()
-    navigate('/projects')
-  }
-
-  const displayProjects = projects.slice(0, 5)
-  const showAllProjectsLink = projects.length > 1
-
-  return (
-    <div className="bg-white dark:bg-[#1a1d2e] border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl">
-      {/* Projects list */}
-      <div className="py-2">
-        {displayProjects.length > 0 ? (
-          displayProjects.map((project) => (
-            <button
-              key={project.id}
-              onClick={() => handleProjectSelect(project)}
-              className={`w-full px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
-                activeProject?.id === project.id ? 'bg-primary/10' : ''
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-gradient-coral flex items-center justify-center flex-shrink-0">
-                  <i className="fas fa-rocket text-white text-xs"></i>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
-                    {project.name}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {project.stage.charAt(0).toUpperCase() + project.stage.slice(1)} stage
-                  </p>
-                </div>
-                {activeProject?.id === project.id && (
-                  <i className="fas fa-check text-primary flex-shrink-0"></i>
-                )}
-              </div>
-            </button>
-          ))
-        ) : (
-          <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
-            No projects yet
-          </div>
-        )}
-      </div>
-
-      {/* All projects link */}
-      {showAllProjectsLink && (
-        <>
-          <div className="border-t border-gray-200 dark:border-gray-700" />
-          <button
-            onClick={handleManageProjects}
-            className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center gap-2"
-          >
-            <i className="fas fa-folder-open w-4"></i>
-            <span>All Projects ({projects.length})</span>
-          </button>
-        </>
-      )}
-
-      <div className="border-t border-gray-200 dark:border-gray-700" />
-
-      {/* New project button */}
-      <button
-        onClick={handleCreateNew}
-        className="w-full px-4 py-2.5 text-left text-sm font-medium text-primary hover:bg-primary/5 dark:hover:bg-primary/10 transition-colors flex items-center gap-2"
-      >
-        <i className="fas fa-plus w-4"></i>
-        <span>New Project</span>
-      </button>
-    </div>
-  )
-}
-
-function NavItem({
+function NavItemComponent({
   item,
   showIcons = true,
   compactMode = false
@@ -302,7 +179,7 @@ function CollapsibleSection({
 }) {
   return (
     <div className={compactMode ? 'mb-2' : 'mb-3'}>
-      {/* Section Header - More prominent */}
+      {/* Section Header */}
       <button
         onClick={onToggle}
         className={`w-full flex items-center gap-2 px-3 mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 hover:text-coral-600 dark:hover:text-coral-400 transition-all duration-200 ${
@@ -328,7 +205,7 @@ function CollapsibleSection({
       >
         <div className={`pl-2 ${compactMode ? 'space-y-0.5' : 'space-y-1'}`}>
           {section.items.map((item) => (
-            <NavItem key={item.path} item={item} showIcons={showIcons} compactMode={compactMode} />
+            <NavItemComponent key={item.path} item={item} showIcons={showIcons} compactMode={compactMode} />
           ))}
         </div>
       </div>
@@ -344,65 +221,43 @@ interface MenuPreferences {
   compactMode?: boolean
 }
 
+const DEFAULT_MENU_PREFS: MenuPreferences = {
+  collapsible: true,
+  showIcons: true,
+  compactMode: false,
+}
+
 export default function Sidebar() {
   const location = useLocation()
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
-  const [showProjectSelector, setShowProjectSelector] = useState(false)
-  const projectSelectorRef = useRef<HTMLDivElement>(null)
+  const [menuPrefs, setMenuPrefs] = useState<MenuPreferences>(DEFAULT_MENU_PREFS)
 
-  // Menu preferences (hardcoded for now - Firestore integration disabled)
-  const menuPrefs: MenuPreferences = {
-    collapsible: true,
-    showIcons: true,
-    compactMode: false,
-  }
-
-  // Load menu preferences from Firestore (TEMPORARILY DISABLED)
+  // Load menu preferences from Firestore
   useEffect(() => {
-    // Skip loading preferences for now to avoid Firestore rules errors
-    // TODO: Re-enable after fixing Firestore rules
-    return
+    async function loadMenuPrefs() {
+      if (!firebaseUser) return
 
-    // async function loadMenuPrefs() {
-    //   if (!firebaseUser) return
-
-    //   try {
-    //     const prefs = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
-    //     if (prefs) {
-    //       setMenuPrefs(prefs)
-    //     }
-    //   } catch (error) {
-    //     console.warn('Failed to load menu preferences:', error)
-    //   }
-    // }
-
-    // loadMenuPrefs()
-  }, [firebaseUser])
-
-  // Close project selector dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (projectSelectorRef.current && !projectSelectorRef.current.contains(event.target as Node)) {
-        setShowProjectSelector(false)
+      try {
+        const prefs = await getDocument<MenuPreferences>(`users/${firebaseUser.uid}/preferences`, 'menu')
+        if (prefs) {
+          setMenuPrefs(prefs)
+        }
+      } catch {
+        // Silently fallback to defaults - preferences may not exist yet
       }
     }
 
-    if (showProjectSelector) {
-      document.addEventListener('mousedown', handleClickOutside)
-      return () => document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [showProjectSelector])
+    loadMenuPrefs()
+  }, [firebaseUser])
 
   // Apply user menu preferences (filter and sort sections)
   const getFilteredSections = (): NavSection[] => {
     if (!menuPrefs.sections) return NAV_SECTIONS
 
-    // Create a map of section preferences
     const sectionMap = new Map(
       menuPrefs.sections.map(s => [s.id, s])
     )
 
-    // Filter out disabled sections and sort by order
     return NAV_SECTIONS
       .map(section => {
         const pref = sectionMap.get(section.title.toLowerCase())
@@ -428,17 +283,16 @@ export default function Sidebar() {
         }
       }
     }
-    return 'DASHBOARD' // Default to DASHBOARD if no match
+    return 'DASHBOARD'
   }
 
   // State: multiple sections can be open at the same time
   const [openSections, setOpenSections] = useState<Set<string>>(() => {
-    // Initialize with the active section
     const activeSection = getActiveSectionTitle(location.pathname)
     return new Set([activeSection])
   })
 
-  // Update open sections when route changes (add active section if not already open)
+  // Update open sections when route changes
   useEffect(() => {
     const activeSection = getActiveSectionTitle(location.pathname)
     setOpenSections((prev) => new Set(prev).add(activeSection))
@@ -459,27 +313,8 @@ export default function Sidebar() {
   return (
     <aside className="w-64 h-screen bg-white dark:bg-[#0f1117] border-r border-gray-200 dark:border-gray-800 flex flex-col">
       {/* Logo & Project Selector */}
-      <div className="p-6 flex-shrink-0" ref={projectSelectorRef}>
-        <button
-          onClick={() => setShowProjectSelector(!showProjectSelector)}
-          className="w-full flex items-center gap-3 group"
-        >
-          <div className="w-10 h-10 rounded-xl bg-gradient-coral flex items-center justify-center flex-shrink-0">
-            <i className="fas fa-rocket text-white text-lg"></i>
-          </div>
-          <div className="flex-1 min-w-0 text-left">
-            <span className="text-xl font-bold gradient-text block">Stairtup</span>
-            <ProjectNameDisplay />
-          </div>
-          <i className={`fas fa-chevron-down text-xs text-gray-400 transition-transform ${showProjectSelector ? 'rotate-180' : ''}`}></i>
-        </button>
-
-        {/* Project Selector Dropdown */}
-        {showProjectSelector && (
-          <div className="mt-2">
-            <ProjectSelectorDropdown onClose={() => setShowProjectSelector(false)} />
-          </div>
-        )}
+      <div className="p-6 flex-shrink-0">
+        <ProjectSelector />
       </div>
 
       {/* Navigation - Scrollable */}

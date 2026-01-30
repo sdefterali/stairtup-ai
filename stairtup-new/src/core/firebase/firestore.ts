@@ -36,14 +36,8 @@ export const queryCollection = async <T = DocumentData>(
   path: string,
   ...constraints: QueryConstraint[]
 ) => {
-  console.log('[queryCollection] Path:', path, 'Constraints:', constraints.length)
-
   const q = query(collection(db, path), ...constraints)
   const snap = await getDocs(q)
-
-  console.log('[queryCollection] Got', snap.size, 'documents')
-  console.log('[queryCollection] Docs:', snap.docs.map(d => ({ id: d.id, data: d.data() })))
-
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T & { id: string })
 }
 

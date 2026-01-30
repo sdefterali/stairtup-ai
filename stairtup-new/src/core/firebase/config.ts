@@ -19,20 +19,10 @@ export const db = getFirestore(app)
 export const storage = getStorage(app)
 export const functions = getFunctions(app)
 
-// Debug environment variables
-console.log('[Firebase Config] Environment:', {
-  USE_EMULATORS: import.meta.env.VITE_USE_EMULATORS,
-  PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  API_KEY: import.meta.env.VITE_FIREBASE_API_KEY?.substring(0, 10) + '...',
-})
-
 // Connect to emulators in development
 if (import.meta.env.VITE_USE_EMULATORS === 'true') {
-  console.log('[Firebase Config] ✅ Connecting to EMULATORS')
   connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, 'localhost', 8080)
   connectStorageEmulator(storage, 'localhost', 9199)
   connectFunctionsEmulator(functions, 'localhost', 5001)
-} else {
-  console.log('[Firebase Config] ❌ NOT using emulators - connecting to PRODUCTION')
 }

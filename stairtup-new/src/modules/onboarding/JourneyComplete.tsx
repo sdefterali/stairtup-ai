@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui'
 import { useAuthStore } from '@/core/store/authStore'
 import { useProjectStore } from '@/core/store/projectStore'
 import { useOnboardingStore } from './store'
-import { completeOnboarding, runFastInsight, inferCategory } from './api'
+import { completeOnboarding, runFastInsight, inferCategory, saveDraft } from './api'
 import { getUserProjects } from '@/modules/project/api'
 import { awardOnboardingXP } from '@/modules/progress/progressTracker'
 import { toast } from '@/shared/ui'
@@ -97,6 +97,9 @@ export default function JourneyComplete() {
     // Build local project from answers immediately — this is our guaranteed fallback
     const local = buildLocalProject()
 
+    // Check if we're resuming a partial project (from Save & Quit)
+    const existingProjectId = useOnboardingStore.getState().projectId
+
     try {
       // Try to persist to Firestore (may succeed via offline cache, may throw, may hang)
       const projectId = await Promise.race([
@@ -107,6 +110,7 @@ export default function JourneyComplete() {
           storyAnswer,
           storySkipped,
           questions,
+          existingProjectId,
         }),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('timeout')), 8000),
@@ -162,6 +166,18 @@ export default function JourneyComplete() {
       awardOnboardingXP(local.id, firebaseUser.uid).catch((err) =>
         console.warn('[onboarding] XP award failed:', err)
       )
+    }
+
+    // Clear draft so old projectId doesn't linger
+    if (firebaseUser) {
+      saveDraft(firebaseUser.uid, {
+        answers: {},
+        conditionalAnswers: {},
+        currentStepIndex: 0,
+        storyAnswer: '',
+        storySkipped: false,
+        projectId: null,
+      }).catch(() => {})
     }
 
     // Navigate to overview first, then clean up

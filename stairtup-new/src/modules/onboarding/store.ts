@@ -37,6 +37,7 @@ interface OnboardingState {
     currentStepIndex: number
     storyAnswer: string
     storySkipped: boolean
+    projectId?: string | null
   }) => void
   reset: () => void
 }
@@ -103,6 +104,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       currentStepIndex: data.currentStepIndex,
       storyAnswer: data.storyAnswer,
       storySkipped: data.storySkipped,
+      projectId: data.projectId || null,
       phase: 'questions',
       hasDraft: true,
     }),

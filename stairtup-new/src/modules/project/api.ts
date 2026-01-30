@@ -47,19 +47,13 @@ export async function createProject(userId: string, data: ProjectFormData): Prom
 }
 
 export async function getUserProjects(userId: string) {
-  console.log('[getUserProjects] Querying for userId:', userId)
-
   try {
-    const results = await queryCollection<Project>(
+    return await queryCollection<Project>(
       'projects',
       where('userId', '==', userId),
-      orderBy('createdAt', 'desc'),
     )
-
-    console.log('[getUserProjects] Query results:', results.length, results)
-    return results
   } catch (error) {
-    console.error('[getUserProjects] Query error:', error)
+    console.error('Failed to fetch user projects:', error)
     return []
   }
 }

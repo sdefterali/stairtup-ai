@@ -14,22 +14,6 @@ const DEFAULT_PREFERENCES: UserProfile['preferences'] = {
   },
 }
 
-async function createUserDocument(uid: string, email: string, displayName: string) {
-  const profile: UserProfile = {
-    email,
-    displayName: displayName || email.split('@')[0],
-    photoURL: null,
-    role: 'user',
-    createdAt: serverTimestamp(),
-    lastLoginAt: serverTimestamp(),
-    preferences: DEFAULT_PREFERENCES,
-    totalProjects: 0,
-    activeProjectId: null,
-  }
-  await setDocument('users', uid, profile)
-  return profile
-}
-
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const { setFirebaseUser, setUserProfile, setLoading, setInitialized } = useAuthStore()
 
@@ -41,17 +25,42 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         if (user) {
           setFirebaseUser(user)
 
-          // Fetch or create user profile in Firestore
           let profile: UserProfile | null = null
           try {
-            profile = await getDocument<UserProfile>('users', user.uid)
+            // Wait for onCreate trigger to create document (with retry)
+            let retries = 0
+            const maxRetries = 5
+            const retryDelay = 500 // ms
+
+            while (retries < maxRetries) {
+              profile = await getDocument<UserProfile>('users', user.uid)
+              if (profile) break
+              await new Promise((resolve) => setTimeout(resolve, retryDelay))
+              retries++
+            }
 
             if (!profile) {
-              profile = await createUserDocument(
-                user.uid,
-                user.email || '',
-                user.displayName || '',
-              )
+              // onCreate trigger didn't fire - create the document ourselves
+              const fallbackProfile: UserProfile = {
+                email: user.email || '',
+                displayName: user.displayName || user.email?.split('@')[0] || 'User',
+                photoURL: user.photoURL || null,
+                role: 'user',
+                createdAt: null,
+                lastLoginAt: null,
+                preferences: DEFAULT_PREFERENCES,
+                totalProjects: 0,
+                activeProjectId: null,
+              }
+
+              // Try to create the user document so it exists for next login
+              await setDocument('users', user.uid, {
+                ...fallbackProfile,
+                createdAt: serverTimestamp(),
+                lastLoginAt: serverTimestamp(),
+              }).catch(() => {})
+
+              profile = fallbackProfile
             } else {
               // Update last login (fire-and-forget)
               setDocument('users', user.uid, {
@@ -60,7 +69,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
               }).catch(() => {})
             }
           } catch {
-            // Firestore unavailable — build a minimal local profile
+            // Firestore unavailable - build a minimal local profile
             profile = {
               email: user.email || '',
               displayName: user.displayName || user.email?.split('@')[0] || 'User',

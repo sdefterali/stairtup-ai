@@ -242,10 +242,14 @@ export interface CompleteOnboardingParams {
   storyAnswer: string
   storySkipped: boolean
   questions: OnboardingQuestion[]
+  /** If true, project is created but onboarding is NOT marked as complete */
+  partial?: boolean
+  /** If set, update this existing project instead of creating a new one */
+  existingProjectId?: string | null
 }
 
 export async function completeOnboarding(params: CompleteOnboardingParams): Promise<string> {
-  const { uid, answers, conditionalAnswers, storyAnswer, storySkipped, questions } = params
+  const { uid, answers, conditionalAnswers, storyAnswer, storySkipped, questions, partial, existingProjectId } = params
 
   // 1. Extract mapped values
   const projectFields: Record<string, string | string[]> = {}
@@ -277,16 +281,30 @@ export async function completeOnboarding(params: CompleteOnboardingParams): Prom
     }
   }
 
-  // 2. Create project
   const stage = (projectFields.stage as string) || 'idea'
   const name = (projectFields.name as string) || 'My Startup'
+  let projectId: string
 
-  const projectId = await createProject(uid, {
-    name,
-    description: (coreProfileFields.problem as string) || '',
-    stage: stage as ProjectStage,
-    category: inferCategory(coreProfileFields),
-  })
+  // 2. Create new project OR update existing partial project
+  if (existingProjectId) {
+    // Resuming a partial project — update instead of create
+    projectId = existingProjectId
+    await updateDocument('projects', projectId, {
+      name,
+      description: (coreProfileFields.problem as string) || '',
+      stage,
+      category: inferCategory(coreProfileFields),
+      updatedAt: serverTimestamp(),
+    })
+  } else {
+    // Brand new project
+    projectId = await createProject(uid, {
+      name,
+      description: (coreProfileFields.problem as string) || '',
+      stage: stage as ProjectStage,
+      category: inferCategory(coreProfileFields),
+    })
+  }
 
   // 3. Write core profile to idea-forge module
   await setDocument(`projects/${projectId}/modules`, 'idea-forge', {
@@ -302,16 +320,21 @@ export async function completeOnboarding(params: CompleteOnboardingParams): Prom
   })
 
   // 4. Write onboarding meta
-  await setDocument(`projects/${projectId}/meta`, 'onboarding', {
+  const onboardingMeta: Record<string, unknown> = {
     ...metaFields,
     storyAnswer: storySkipped ? '' : storyAnswer,
     storySkipped,
-    completedAt: serverTimestamp(),
-  })
+    savedAt: serverTimestamp(),
+  }
+  // Only mark as completed if not partial (Save & Quit = partial)
+  if (!partial) {
+    onboardingMeta.completedAt = serverTimestamp()
+  }
+  await setDocument(`projects/${projectId}/meta`, 'onboarding', onboardingMeta)
 
-  // 5. Update overall progress to 1% after onboarding
+  // 5. Update overall progress
   await updateDocument('projects', projectId, {
-    'progress.overall': 1,
+    'progress.overall': partial ? 0 : 1,
   })
 
   // 6. Set active project on user

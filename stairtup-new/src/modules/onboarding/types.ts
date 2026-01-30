@@ -50,6 +50,8 @@ export interface OnboardingDraft {
   storyAnswer: string
   storySkipped: boolean
   updatedAt: Timestamp | null
+  /** ID of a partially created project (Save & Quit) */
+  projectId?: string | null
 }
 
 // --- Firestore document shape ---
