@@ -14,7 +14,7 @@ const admin = require('firebase-admin');
 process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = 'localhost:9099';
 
-admin.initializeApp({ projectId: 'stairtup-staging' });
+admin.initializeApp({ projectId: 'demo-test' });
 
 const auth = admin.auth();
 const db = admin.firestore();

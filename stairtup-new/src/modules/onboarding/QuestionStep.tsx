@@ -63,11 +63,20 @@ export default function QuestionStep({ question }: QuestionStepProps) {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] w-full max-w-2xl mx-auto px-4">
-      {/* Title */}
+      {/* Title with Back Icon */}
       <div className="text-center mb-8 w-full">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-          {question.title}
-        </h2>
+        <div className="flex items-center justify-center gap-4 mb-2">
+          <button
+            onClick={handleBack}
+            className="text-gray-400 hover:text-white transition-colors"
+            title="Previous question"
+          >
+            <i className="fas fa-arrow-left text-xl"></i>
+          </button>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">
+            {question.title}
+          </h2>
+        </div>
         {question.subtitle && (
           <p className="text-gray-400 text-sm sm:text-base">{question.subtitle}</p>
         )}
@@ -191,11 +200,7 @@ export default function QuestionStep({ question }: QuestionStepProps) {
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center gap-4 w-full">
-        <Button variant="ghost" onClick={handleBack} className="text-gray-400 hover:text-white">
-          Back
-        </Button>
-        <div className="flex-1" />
+      <div className="flex items-center justify-center w-full">
         <Button onClick={handleContinue} disabled={!canContinue} size="lg">
           Continue
         </Button>

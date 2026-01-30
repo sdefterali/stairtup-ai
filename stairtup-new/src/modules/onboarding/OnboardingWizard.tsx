@@ -197,24 +197,27 @@ export default function OnboardingWizard() {
       {/* Header - Always visible */}
       <header className="bg-white dark:bg-[#0f1117] border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-4 sticky top-0 z-10">
         <div className="flex items-center justify-between">
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-coral flex items-center justify-center">
-              <i className="fas fa-rocket text-white text-lg"></i>
+          {/* Left side - Logo & Quit button */}
+          <div className="flex items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-coral flex items-center justify-center">
+                <i className="fas fa-rocket text-white text-lg"></i>
+              </div>
+              <span className="text-xl font-bold gradient-text">Stairtup</span>
             </div>
-            <span className="text-xl font-bold gradient-text">Stairtup</span>
-          </div>
 
-          {/* Right side actions */}
-          <div className="flex items-center gap-3">
             {/* Quit / Save & Quit button */}
             <button
               onClick={handleQuit}
               disabled={isSaving}
-              className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving ? 'Saving...' : quitButtonText}
             </button>
+          </div>
+
+          {/* Right side actions */}
+          <div className="flex items-center gap-3">
 
             {/* Theme Toggle */}
             <button
