@@ -31,12 +31,15 @@ export default function DashboardAlt() {
   // Load all user projects on mount
   useEffect(() => {
     async function loadProjects() {
+      console.log('[DashboardAlt] firebaseUser:', firebaseUser?.email)
       if (firebaseUser) {
         try {
+          console.log('[DashboardAlt] Loading projects for:', firebaseUser.uid)
           const projects = await getUserProjects(firebaseUser.uid)
+          console.log('[DashboardAlt] Projects loaded:', projects.length, projects)
           setProjects(projects)
         } catch (error) {
-          console.warn('[DashboardAlt] Failed to load projects:', error)
+          console.error('[DashboardAlt] Failed to load projects:', error)
         }
       }
     }

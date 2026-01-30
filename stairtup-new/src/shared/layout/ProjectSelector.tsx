@@ -14,6 +14,9 @@ export default function ProjectSelector() {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
+  // Debug
+  console.log('[ProjectSelector] Rendering - Projects:', projects.length, 'Active:', activeProject?.name)
+
   // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
