@@ -8,6 +8,11 @@ import ChatWidget from '@/modules/mentor/chat/ChatWidget'
 export default function MainLayout() {
   const { sidebarOpen, setSidebarOpen, isTransitioning } = useUIStore()
 
+  // Debug
+  if (isTransitioning) {
+    console.log('[MainLayout] isTransitioning = TRUE - overlay should be visible')
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-[#1a1d2e]">
       {/* Desktop sidebar */}

@@ -58,13 +58,17 @@ export default function ProjectSelector() {
     }
 
     // Onboarding complete - animate the transition
+    console.log('[ProjectSelector] Starting transition animation...')
+
     // 1. Start transition (fade out current page)
     setTransitioning(true)
+    console.log('[ProjectSelector] Transition state set to TRUE')
 
     // 2. Wait for fade out
     await new Promise((resolve) => setTimeout(resolve, 400))
 
     // 3. Switch project and navigate
+    console.log('[ProjectSelector] Switching project to:', project.name)
     setActiveProject(project)
     await updateDocument('users', firebaseUser.uid, { activeProjectId: project.id }).catch(() => {})
     navigate('/dashboard/overview')
@@ -73,6 +77,7 @@ export default function ProjectSelector() {
     await new Promise((resolve) => setTimeout(resolve, 100))
 
     // 5. End transition (fade in new page)
+    console.log('[ProjectSelector] Transition state set to FALSE')
     setTransitioning(false)
   }
 

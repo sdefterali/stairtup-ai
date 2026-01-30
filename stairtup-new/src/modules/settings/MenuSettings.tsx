@@ -24,6 +24,9 @@ const defaultSections: MenuSection[] = [
   { id: 'settings', title: 'SETTINGS', icon: 'fa-cog', enabled: true, order: 8 },
 ]
 
+// Sections that cannot be disabled or reordered
+const LOCKED_SECTIONS = ['dashboard', 'settings']
+
 export default function MenuSettings() {
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const [sections, setSections] = useState<MenuSection[]>(defaultSections)
@@ -33,6 +36,36 @@ export default function MenuSettings() {
   const [compactMode, setCompactMode] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [autoSaving, setAutoSaving] = useState(false)
+
+  // Auto-save function (called on every change)
+  const autoSave = async (updates: Partial<{
+    sections: MenuSection[]
+    sidebarPosition: 'left' | 'right'
+    collapsible: boolean
+    showIcons: boolean
+    compactMode: boolean
+  }>) => {
+    if (!firebaseUser) return
+
+    setAutoSaving(true)
+
+    try {
+      await updateDocument(
+        `users/${firebaseUser.uid}/preferences`,
+        'menu',
+        {
+          ...updates,
+          updatedAt: new Date().toISOString(),
+        }
+      )
+    } catch (error) {
+      console.error('Failed to auto-save menu settings:', error)
+      toast.error('Failed to save changes')
+    } finally {
+      setAutoSaving(false)
+    }
+  }
 
   // Load menu settings from Firestore
   useEffect(() => {
@@ -60,19 +93,32 @@ export default function MenuSettings() {
   }, [firebaseUser])
 
   const toggleSection = (id: string) => {
-    setSections(sections.map(section =>
+    // Don't allow toggling locked sections
+    if (LOCKED_SECTIONS.includes(id)) return
+
+    const newSections = sections.map(section =>
       section.id === id ? { ...section, enabled: !section.enabled } : section
-    ))
+    )
+    setSections(newSections)
+    autoSave({ sections: newSections })
   }
 
   const moveSection = (id: string, direction: 'up' | 'down') => {
+    // Don't allow moving locked sections
+    if (LOCKED_SECTIONS.includes(id)) return
+
     const index = sections.findIndex(s => s.id === id)
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === sections.length - 1)) {
       return
     }
 
-    const newSections = [...sections]
+    // Don't swap with locked sections
     const targetIndex = direction === 'up' ? index - 1 : index + 1
+    if (LOCKED_SECTIONS.includes(sections[targetIndex].id)) {
+      return
+    }
+
+    const newSections = [...sections]
     ;[newSections[index], newSections[targetIndex]] = [newSections[targetIndex], newSections[index]]
 
     // Update order
@@ -81,6 +127,7 @@ export default function MenuSettings() {
     })
 
     setSections(newSections)
+    autoSave({ sections: newSections })
   }
 
   const handleSave = async () => {
@@ -125,6 +172,10 @@ export default function MenuSettings() {
       return
     }
 
+    if (!confirm('Are you sure you want to reset all menu settings to default?')) {
+      return
+    }
+
     setSaving(true)
 
     try {
@@ -135,7 +186,7 @@ export default function MenuSettings() {
       setShowIcons(true)
       setCompactMode(false)
 
-      // Delete from Firestore (or save default values)
+      // Save default values to Firestore
       await updateDocument(
         `users/${firebaseUser.uid}/preferences`,
         'menu',
@@ -149,12 +200,7 @@ export default function MenuSettings() {
         }
       )
 
-      toast.success('Menu settings reset to default!')
-
-      // Trigger a page reload to apply changes to sidebar
-      setTimeout(() => {
-        window.location.reload()
-      }, 500)
+      toast.success('Menu settings reset to default! Refresh the page to see changes.')
     } catch (error) {
       console.error('Failed to reset menu settings:', error)
       toast.error('Failed to reset menu settings')
@@ -213,11 +259,15 @@ export default function MenuSettings() {
             </div>
 
             <div className="space-y-3">
-              {sections.map((section, index) => (
-                <div
+              {sections.map((section, index) => {
+                const isLocked = LOCKED_SECTIONS.includes(section.id)
+                return (
+                  <div
                   key={section.id}
                   className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
-                    section.enabled
+                    isLocked
+                      ? 'border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800/30 opacity-50'
+                      : section.enabled
                       ? 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50'
                       : 'border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/30 opacity-60'
                   }`}
@@ -240,11 +290,20 @@ export default function MenuSettings() {
 
                   {/* Title */}
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                      {section.title}
-                    </h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                        {section.title}
+                      </h3>
+                      {isLocked && (
+                        <i className="fas fa-lock text-xs text-gray-400" title="Cannot be disabled or reordered"></i>
+                      )}
+                    </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {section.enabled ? 'Visible in sidebar' : 'Hidden from sidebar'}
+                      {isLocked
+                        ? 'Required section - always visible'
+                        : section.enabled
+                        ? 'Visible in sidebar'
+                        : 'Hidden from sidebar'}
                     </p>
                   </div>
 
@@ -253,9 +312,9 @@ export default function MenuSettings() {
                     {/* Move Up */}
                     <button
                       onClick={() => moveSection(section.id, 'up')}
-                      disabled={index === 0}
+                      disabled={isLocked || index === 0}
                       className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                      title="Move up"
+                      title={isLocked ? 'Locked section' : 'Move up'}
                     >
                       <i className="fas fa-chevron-up text-xs text-gray-600 dark:text-gray-400"></i>
                     </button>
@@ -263,9 +322,9 @@ export default function MenuSettings() {
                     {/* Move Down */}
                     <button
                       onClick={() => moveSection(section.id, 'down')}
-                      disabled={index === sections.length - 1}
+                      disabled={isLocked || index === sections.length - 1}
                       className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                      title="Move down"
+                      title={isLocked ? 'Locked section' : 'Move down'}
                     >
                       <i className="fas fa-chevron-down text-xs text-gray-600 dark:text-gray-400"></i>
                     </button>
@@ -273,12 +332,13 @@ export default function MenuSettings() {
                     {/* Toggle Visibility */}
                     <button
                       onClick={() => toggleSection(section.id)}
-                      className={`w-12 h-6 rounded-full transition-colors relative ${
+                      disabled={isLocked}
+                      className={`w-12 h-6 rounded-full transition-colors relative disabled:cursor-not-allowed ${
                         section.enabled
                           ? 'bg-gradient-coral'
                           : 'bg-gray-300 dark:bg-gray-600'
                       }`}
-                      title={section.enabled ? 'Hide section' : 'Show section'}
+                      title={isLocked ? 'Locked section' : section.enabled ? 'Hide section' : 'Show section'}
                     >
                       <div
                         className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
@@ -288,24 +348,17 @@ export default function MenuSettings() {
                     </button>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
 
-            <div className="mt-6 flex justify-end">
-              <Button onClick={handleSave} disabled={saving}>
-                {saving ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <i className="fas fa-save mr-2"></i>
-                    Save All Settings
-                  </>
-                )}
-              </Button>
-            </div>
+            {/* Auto-save indicator */}
+            {autoSaving && (
+              <div className="mt-6 flex items-center justify-end gap-2 text-sm text-gray-500 dark:text-gray-400">
+                <div className="w-4 h-4 border-2 border-coral-500 border-t-transparent rounded-full animate-spin"></div>
+                <span>Saving...</span>
+              </div>
+            )}
           </Card>
         </div>
 
@@ -323,7 +376,11 @@ export default function MenuSettings() {
                   name="position"
                   value="left"
                   checked={sidebarPosition === 'left'}
-                  onChange={(e) => setSidebarPosition(e.target.value as 'left' | 'right')}
+                  onChange={(e) => {
+                    const value = e.target.value as 'left' | 'right'
+                    setSidebarPosition(value)
+                    autoSave({ sidebarPosition: value })
+                  }}
                   className="w-4 h-4 text-primary"
                 />
                 <div className="flex-1">
@@ -337,7 +394,11 @@ export default function MenuSettings() {
                   name="position"
                   value="right"
                   checked={sidebarPosition === 'right'}
-                  onChange={(e) => setSidebarPosition(e.target.value as 'left' | 'right')}
+                  onChange={(e) => {
+                    const value = e.target.value as 'left' | 'right'
+                    setSidebarPosition(value)
+                    autoSave({ sidebarPosition: value })
+                  }}
                   className="w-4 h-4 text-primary"
                 />
                 <div className="flex-1">
@@ -365,7 +426,11 @@ export default function MenuSettings() {
                   </div>
                 </div>
                 <button
-                  onClick={() => setCollapsible(!collapsible)}
+                  onClick={() => {
+                    const newValue = !collapsible
+                    setCollapsible(newValue)
+                    autoSave({ collapsible: newValue })
+                  }}
                   className={`w-12 h-6 rounded-full transition-colors relative ${
                     collapsible
                       ? 'bg-gradient-coral'
@@ -391,7 +456,11 @@ export default function MenuSettings() {
                   </div>
                 </div>
                 <button
-                  onClick={() => setShowIcons(!showIcons)}
+                  onClick={() => {
+                    const newValue = !showIcons
+                    setShowIcons(newValue)
+                    autoSave({ showIcons: newValue })
+                  }}
                   className={`w-12 h-6 rounded-full transition-colors relative ${
                     showIcons
                       ? 'bg-gradient-coral'
@@ -417,7 +486,11 @@ export default function MenuSettings() {
                   </div>
                 </div>
                 <button
-                  onClick={() => setCompactMode(!compactMode)}
+                  onClick={() => {
+                    const newValue = !compactMode
+                    setCompactMode(newValue)
+                    autoSave({ compactMode: newValue })
+                  }}
                   className={`w-12 h-6 rounded-full transition-colors relative ${
                     compactMode
                       ? 'bg-gradient-coral'
@@ -435,15 +508,15 @@ export default function MenuSettings() {
           </Card>
 
           {/* Info Card */}
-          <Card padding="lg" className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+          <Card padding="lg" className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
             <div className="flex gap-3">
-              <i className="fas fa-info-circle text-blue-600 dark:text-blue-400 mt-1"></i>
+              <i className="fas fa-check-circle text-green-600 dark:text-green-400 mt-1"></i>
               <div>
-                <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">
-                  Preview Changes
+                <h4 className="font-semibold text-green-900 dark:text-green-100 mb-1">
+                  Auto-Save Enabled
                 </h4>
-                <p className="text-sm text-blue-700 dark:text-blue-300">
-                  Changes will be applied after saving. You can reset to default settings anytime.
+                <p className="text-sm text-green-700 dark:text-green-300">
+                  All changes are saved automatically. Refresh the page to see changes applied to the sidebar.
                 </p>
               </div>
             </div>
