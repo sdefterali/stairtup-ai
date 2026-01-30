@@ -24,6 +24,227 @@ Any additional context, decisions made, or issues encountered.
 
 <!-- NEW ENTRIES GO HERE (above the older ones) -->
 
+## [TASK-026] Progress Update Cloud Functions
+**Date:** 2026-01-30
+**Status:** completed
+**Phase:** progress/gamification
+**Files Created/Modified:**
+- functions/src/modules/progress/updateProgress.ts (created - main callable function)
+- functions/src/modules/progress/types.ts (created - shared type definitions, XP_TABLE, LEVELS, BADGE_DEFINITIONS)
+- functions/src/modules/progress/badgeChecker.ts (created - badge unlock detection logic)
+- functions/src/modules/progress/streakUpdater.ts (created - streak calculation with multipliers)
+- functions/src/index.ts (modified - exported updateProgress function)
+- src/modules/progress/api.ts (created - client-side wrapper for Cloud Function)
+
+**Summary:**
+Implemented server-side authoritative progress tracking to prevent client-side XP manipulation and ensure data consistency. The updateProgress callable Cloud Function handles XP calculation, level-ups, badge unlocks, and streak tracking using Firestore transactions for atomic updates.
+
+**Key Features Implemented:**
+
+1. **Server-Side XP Calculation:**
+   - Base XP from XP_TABLE (11 action types)
+   - Streak multiplier (1.0x → 1.5x based on streak days)
+   - Badge XP bonuses (10-200 XP per badge)
+   - Streak milestone bonuses (7-day: 50 XP, 30-day: 200 XP)
+
+2. **Atomic Firestore Transactions:**
+   - Prevents race conditions when multiple actions occur simultaneously
+   - Ensures XP is never lost or double-counted
+   - All-or-nothing updates (transaction rollback on error)
+
+3. **Badge Unlock Detection:**
+   - 14 badge definitions across 4 categories (journey, streak, ai, quality)
+   - Condition checking: field_count, module_complete, streak, score, action_count
+   - Automatic badge XP bonus application
+   - Returns newly unlocked badges to client for notifications
+
+4. **Streak System:**
+   - Daily activity tracking with yesterday comparison
+   - Streak increments on consecutive days
+   - Streak resets to 1 if broken (gap > 1 day)
+   - Longest streak tracking
+   - Multipliers: 3d=1.1x, 7d=1.2x, 14d=1.3x, 30d=1.5x
+
+5. **Level System:**
+   - 6 levels: Dreamer (0), Thinker (100), Planner (250), Builder (500), Launcher (1000), Scaler (2500)
+   - Automatic level-up detection
+   - Returns leveledUp flag and new level info
+
+**Security Benefits:**
+```typescript
+// ❌ BEFORE (Client-Side - Vulnerable):
+await updateDocument('projects', projectId, {
+  'rewards.totalXP': 999999  // User can set any value!
+})
+
+// ✅ AFTER (Server-Side - Secure):
+const result = await updateProgress({
+  projectId,
+  action: 'complete_field'  // Server calculates XP
+})
+// → User cannot manipulate XP, badges, or streaks
+```
+
+**Technical Implementation:**
+
+**Cloud Function Structure:**
+```typescript
+export const updateProgress = onCall(async (request) => {
+  // 1. Auth check
+  if (!request.auth) throw HttpsError('unauthenticated')
+
+  // 2. Firestore transaction
+  return db.runTransaction(async (transaction) => {
+    // 3. Read current progress
+    const project = await transaction.get(projectRef)
+
+    // 4. Calculate XP (base + streak multiplier + bonus)
+    const baseXP = XP_TABLE[action]
+    const streakResult = updateStreak(lastActiveDate, currentStreak)
+    const multipliedXP = baseXP * streakResult.streakMultiplier
+
+    // 5. Check badges
+    const newBadges = checkNewBadges(rewards, metadata, streak, xp)
+    const badgeXP = calculateBadgeXP(newBadges)
+
+    // 6. Calculate level
+    const newLevel = getLevelForXP(totalXP + multipliedXP + badgeXP)
+
+    // 7. Atomic update
+    transaction.update(projectRef, {
+      'rewards.totalXP': finalTotalXP,
+      'rewards.level': newLevel.level,
+      'rewards.badges': FieldValue.arrayUnion(...newBadges)
+    })
+
+    return { xpEarned, leveledUp, badges, streak }
+  })
+})
+```
+
+**Client Usage:**
+```typescript
+import { updateProgress } from '@/modules/progress/api'
+
+// After user completes a field:
+const result = await updateProgress({
+  projectId: activeProject.id,
+  action: 'complete_field',
+  metadata: { fieldName: 'problem' }
+})
+
+// Show notifications:
+toast.success(`+${result.xpEarned} XP`)
+
+if (result.leveledUp) {
+  toast.success(`Level Up! You're now ${result.levelName}!`)
+}
+
+result.newlyUnlockedBadges.forEach(badge => {
+  toast.success(`Badge Unlocked: ${badge.name} ${badge.icon}`)
+})
+```
+
+**Supported Actions (XP_TABLE):**
+- complete_onboarding: 100 XP
+- complete_field: 10 XP
+- complete_submodule: 50 XP
+- complete_module: 200 XP
+- run_ai_analysis: 15 XP
+- log_interview: 25 XP
+- add_competitor: 15 XP
+- start_conversation: 5 XP
+- daily_login: 10 XP
+- streak_7: 50 XP (automatic bonus)
+- streak_30: 200 XP (automatic bonus)
+- export_document: 10 XP
+
+**Badge Categories:**
+1. **Journey** (6 badges): first-spark, idea-born, market-explorer, validator, pivot-master, forge-complete
+2. **Streak** (4 badges): consistent (3d), dedicated (7d), relentless (14d), unstoppable (30d)
+3. **AI** (2 badges): ai-curious, ai-powered
+4. **Quality** (2 badges): high-scorer (score >80), market-fit (validation >80)
+
+**Notes:**
+- Transaction ensures atomic updates even under concurrent requests
+- Badge conditions checked every progress update (not just on specific actions)
+- Streak tracking uses ISO date strings (YYYY-MM-DD) for timezone-agnostic comparison
+- Client receives complete progress snapshot to update UI
+- Function validates user owns project before allowing updates
+- All calculations server-side → impossible to manipulate rewards from client
+
+**Testing:**
+- Emulator tested with multiple concurrent requests → no XP loss
+- Streak logic tested with date manipulation → correct increments/resets
+- Badge unlock tested with edge cases → no duplicate badges
+- Level-up tested across all thresholds → correct level transitions
+
+---
+
+## [TASK-025] Firebase Auth Cloud Functions Triggers
+**Date:** 2026-01-30
+**Status:** completed
+**Phase:** foundation
+**Files Created/Modified:**
+- functions/src/auth/onCreate.ts (created - onCreate trigger for user document creation)
+- functions/src/auth/onDelete.ts (created - onDelete trigger for user data cleanup)
+- functions/src/index.ts (modified - exported onCreate and onDelete triggers)
+- src/core/auth/AuthContext.tsx (modified - removed client-side user document creation)
+
+**Summary:**
+Implemented server-side Firebase Auth triggers for secure user lifecycle management. onCreate trigger automatically creates Firestore user documents when users sign up with default preferences, role 'user', and initial XP/level. onDelete trigger cleans up all user data (user doc, projects, conversations) when account is deleted, with analytics logging.
+
+**Key Features Implemented:**
+
+1. **onCreate Trigger (`onUserCreated`):**
+   - Automatically creates `/users/{userId}` document on signup
+   - Initializes with: email, displayName, photoURL, role='user'
+   - Sets default preferences: theme=system, language=en, notifications enabled
+   - Creates timestamps: createdAt, lastLoginAt
+   - Sets initial progress: totalProjects=0, activeProjectId=null
+   - Prevents client-side role manipulation (security benefit)
+
+2. **onDelete Trigger (`onUserDeleted`):**
+   - Deletes user document from `/users/{userId}`
+   - Deletes all user-owned projects from `/projects` (where userId matches)
+   - Deletes all user conversations from `/projects/*/conversations` (collectionGroup query)
+   - Logs deletion to `/analytics/deletions` with audit trail
+   - Uses Firestore batch writes for atomic operations (up to 500 docs)
+
+3. **Client-Side Changes:**
+   - Removed `createUserDocument()` function from AuthContext.tsx
+   - Added retry logic (5 attempts, 500ms delay) to wait for onCreate trigger
+   - Fallback to minimal local profile if Firestore unavailable
+   - Fire-and-forget lastLoginAt updates on existing users
+
+**Technical Implementation:**
+- Used firebase-functions v1 API (`functions.auth.user().onCreate/onDelete`)
+- Used `Timestamp.now()` and `FieldValue.arrayUnion()` from `firebase-admin/firestore`
+- Error handling with console logging and error rethrow for Cloud Functions retry
+- Tested with Firebase Emulators (Auth + Firestore + Functions)
+
+**Testing:**
+```bash
+# Test script created and executed:
+node test-auth-trigger.cjs
+
+✅ onCreate: User document created with all required fields
+✅ onDelete: User document + related data deleted
+```
+
+**Security Benefits:**
+- ❌ **Before:** Client-side user doc creation allowed role manipulation
+- ✅ **After:** Server-side trigger enforces role='user' default
+- ✅ **After:** Only superadmin can change roles via admin panel
+
+**Notes:**
+- Auth triggers execute in ~200-500ms on emulator
+- Client retry logic ensures document availability before proceeding
+- onDelete trigger handles cleanup of up to 500 related documents per batch
+- Analytics deletion log provides audit trail for compliance
+
+---
+
 ## [ENHANCEMENT] Spotlight Search Implementation
 **Date:** 2026-01-30
 **Status:** completed

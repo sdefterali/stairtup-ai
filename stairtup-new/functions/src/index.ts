@@ -12,12 +12,12 @@ admin.initializeApp()
 // AI Functions
 export { aiChat, aiAnalyze, aiGenerate, aiSuggest } from './ai/chat'
 
-// Auth Triggers (will be implemented in TASK-004+)
-// export { onUserCreated } from './auth/onCreate'
-// export { onUserDeleted } from './auth/onDelete'
+// Auth Triggers (TASK-025)
+export { onUserCreated } from './auth/onCreate'
+export { onUserDeleted } from './auth/onDelete'
 
-// Module Functions (will be implemented in TASK-010+)
-// export { updateProgress } from './modules/progress/updateProgress'
+// Progress Functions (TASK-026)
+export { updateProgress } from './modules/progress/updateProgress'
 
 // Admin Functions (will be implemented in TASK-016/017)
 // export { setUserRole } from './admin/users'

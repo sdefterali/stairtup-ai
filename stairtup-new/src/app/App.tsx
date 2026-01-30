@@ -23,6 +23,7 @@ const OnboardingWizard = lazy(() => import('@/modules/onboarding/OnboardingWizar
 // Overview
 const DashboardPage = lazy(() => import('@/modules/dashboard/DashboardPage'))
 const DashboardAlt = lazy(() => import('@/modules/dashboard/DashboardAlt'))
+const DashboardAlt3 = lazy(() => import('@/modules/dashboard/DashboardAlt3'))
 
 // Idea Forge
 const IdeaForgePage = lazy(() => import('@/modules/build/idea-forge/IdeaForgePage'))
@@ -112,6 +113,12 @@ function AppRoutes() {
           <Route
             path="/projects/new"
             element={<AuthGuard><ProjectCreatePage /></AuthGuard>}
+          />
+
+          {/* Dashboard Alt3 (full-screen Slack-like layout) */}
+          <Route
+            path="/dashboard/alt3"
+            element={<AuthGuard><DashboardAlt3 /></AuthGuard>}
           />
 
           {/* App shell with sidebar */}
