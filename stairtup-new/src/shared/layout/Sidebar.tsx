@@ -110,6 +110,9 @@ function ProjectSelectorDropdown({ onClose }: { onClose: () => void }) {
   const firebaseUser = useAuthStore((s) => s.firebaseUser)
   const { projects, activeProject, setActiveProject } = useProjectStore()
 
+  // Debug
+  console.log('[ProjectSelectorDropdown] Projects:', projects.length, projects)
+
   async function handleProjectSelect(project: typeof activeProject) {
     if (!project || !firebaseUser) return
 
