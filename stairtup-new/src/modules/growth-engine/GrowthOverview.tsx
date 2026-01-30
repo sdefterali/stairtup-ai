@@ -2,7 +2,7 @@ import { useGrowthEngineStore } from './store'
 import { Card } from '@/shared/ui'
 
 export default function GrowthOverview() {
-  const { channels, contentCalendar, seoKeywords, socialPosts, analytics, progress } =
+  const { channels, contentCalendar, seoKeywords, socialPosts, analytics: _analytics, progress } =
     useGrowthEngineStore()
 
   const activeChannels = Object.values(channels).filter((c) => c.status === 'active')

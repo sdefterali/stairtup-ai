@@ -94,7 +94,7 @@ export default function ProjectSelector() {
   if (!activeProject) return null
 
   const displayProjects = projects.slice(0, 5)
-  const hasMoreProjects = projects.length > 5
+  const _hasMoreProjects = projects.length > 5
   const showAllProjectsLink = projects.length > 1 // Show "All Projects" if more than 1 project
 
   return (

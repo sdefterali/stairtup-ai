@@ -22,8 +22,7 @@ const BEST_TIMES = {
 }
 
 export default function SocialMediaPage() {
-  const activeProject = useProjectStore((s) => s.activeProject)
-  const { socialPosts, addSocialPost } = useGrowthEngineStore()
+  const { socialPosts } = useGrowthEngineStore()
   const [selectedPlatform, setSelectedPlatform] = useState<Platform>('twitter')
   const [showScheduleModal, setShowScheduleModal] = useState(false)
   const [showAIModal, setShowAIModal] = useState(false)

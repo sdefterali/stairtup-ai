@@ -21,8 +21,7 @@ const SEO_CHECKLIST = [
 ]
 
 export default function SEOPage() {
-  const activeProject = useProjectStore((s) => s.activeProject)
-  const { seoKeywords, addKeyword } = useGrowthEngineStore()
+  const { seoKeywords } = useGrowthEngineStore()
   const [showResearchModal, setShowResearchModal] = useState(false)
   const [showAddModal, setShowAddModal] = useState(false)
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set())

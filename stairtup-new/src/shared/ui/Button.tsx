@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes, type ReactNode } from 'react'
 
-type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'danger'
+type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'outline' | 'ghost' | 'danger'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -16,6 +16,8 @@ const variantStyles: Record<ButtonVariant, string> = {
   gradient: 'bg-gradient-coral text-white hover:opacity-90 focus:ring-primary/50',
   secondary:
     'border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 focus:ring-primary/50',
+  outline:
+    'border-2 border-primary text-primary bg-transparent hover:bg-primary/10 dark:hover:bg-primary/20 focus:ring-primary/50',
   ghost: 'text-primary bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-primary/50',
   danger: 'bg-danger text-white hover:bg-red-600 focus:ring-danger/50',
 }

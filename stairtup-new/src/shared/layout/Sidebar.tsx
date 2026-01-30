@@ -352,22 +352,26 @@ export default function Sidebar() {
     compactMode: false,
   })
 
-  // Load menu preferences from Firestore
+  // Load menu preferences from Firestore (TEMPORARILY DISABLED)
   useEffect(() => {
-    async function loadMenuPrefs() {
-      if (!firebaseUser) return
+    // Skip loading preferences for now to avoid Firestore rules errors
+    // TODO: Re-enable after fixing Firestore rules
+    return
 
-      try {
-        const prefs = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
-        if (prefs) {
-          setMenuPrefs(prefs)
-        }
-      } catch (error) {
-        console.warn('Failed to load menu preferences:', error)
-      }
-    }
+    // async function loadMenuPrefs() {
+    //   if (!firebaseUser) return
 
-    loadMenuPrefs()
+    //   try {
+    //     const prefs = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
+    //     if (prefs) {
+    //       setMenuPrefs(prefs)
+    //     }
+    //   } catch (error) {
+    //     console.warn('Failed to load menu preferences:', error)
+    //   }
+    // }
+
+    // loadMenuPrefs()
   }, [firebaseUser])
 
   // Close project selector dropdown when clicking outside

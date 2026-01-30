@@ -27,7 +27,6 @@ const PLATFORMS: { value: Platform; label: string }[] = [
 ]
 
 export default function ContentCalendarPage() {
-  const activeProject = useProjectStore((s) => s.activeProject)
   const { contentCalendar, addContent } = useGrowthEngineStore()
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showAIModal, setShowAIModal] = useState(false)

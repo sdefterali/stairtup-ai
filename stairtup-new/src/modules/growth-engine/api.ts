@@ -1,4 +1,4 @@
-import { getDocument, setDocument, updateDocument } from '@/core/firebase/firestore'
+import { getDocument, setDocument } from '@/core/firebase/firestore'
 import { generate, analyze } from '@/core/ai-engine/engine'
 import type {
   GrowthEngineData,

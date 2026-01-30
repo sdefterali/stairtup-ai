@@ -67,29 +67,33 @@ export default function MenuSettings() {
     }
   }
 
-  // Load menu settings from Firestore
+  // Load menu settings from Firestore (TEMPORARILY DISABLED)
   useEffect(() => {
-    async function loadSettings() {
-      if (!firebaseUser) return
+    // Skip loading for now to avoid Firestore rules errors
+    setLoading(false)
+    return
 
-      try {
-        const menuSettings = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
+    // async function loadSettings() {
+    //   if (!firebaseUser) return
 
-        if (menuSettings) {
-          if (menuSettings.sections) setSections(menuSettings.sections)
-          if (menuSettings.sidebarPosition) setSidebarPosition(menuSettings.sidebarPosition)
-          if (menuSettings.collapsible !== undefined) setCollapsible(menuSettings.collapsible)
-          if (menuSettings.showIcons !== undefined) setShowIcons(menuSettings.showIcons)
-          if (menuSettings.compactMode !== undefined) setCompactMode(menuSettings.compactMode)
-        }
-      } catch (error) {
-        console.warn('Failed to load menu settings:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
+    //   try {
+    //     const menuSettings = await getDocument(`users/${firebaseUser.uid}/preferences`, 'menu')
 
-    loadSettings()
+    //     if (menuSettings) {
+    //       if (menuSettings.sections) setSections(menuSettings.sections)
+    //       if (menuSettings.sidebarPosition) setSidebarPosition(menuSettings.sidebarPosition)
+    //       if (menuSettings.collapsible !== undefined) setCollapsible(menuSettings.collapsible)
+    //       if (menuSettings.showIcons !== undefined) setShowIcons(menuSettings.showIcons)
+    //       if (menuSettings.compactMode !== undefined) setCompactMode(menuSettings.compactMode)
+    //     }
+    //   } catch (error) {
+    //     console.warn('Failed to load menu settings:', error)
+    //   } finally {
+    //     setLoading(false)
+    //   }
+    // }
+
+    // loadSettings()
   }, [firebaseUser])
 
   const toggleSection = (id: string) => {
@@ -130,7 +134,7 @@ export default function MenuSettings() {
     autoSave({ sections: newSections })
   }
 
-  const handleSave = async () => {
+  const _handleSave = async () => {
     if (!firebaseUser) {
       toast.error('User not authenticated')
       return
